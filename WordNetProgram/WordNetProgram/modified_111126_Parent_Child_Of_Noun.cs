@@ -77,7 +77,8 @@ namespace WordNetProgram
         private FlowLayoutPanel pnlNewFilterSections = null;
         private Panel pnlNewFilterApply = null;
         private readonly List<DropdownSection> newFilterDropdownSections = new List<DropdownSection>();
-        private int currentNewHierarchyCount = 0;
+        private int currentAncestorLayerCount = 0;
+        private int currentDescendantLayerCount = 0;
         private const int MaxNewHierarchy = 20;
 
         private class SavedDropdownState
@@ -126,7 +127,7 @@ namespace WordNetProgram
             // Initialize the split layout inside tpEntities (Buttons List on top, Details Panel at bottom)
             InitializeEntitiesTabLayout();
 
-            // Initialize the dynamic nested dropdown area inside tpNewFilter below tbNewHierarchy
+            // Initialize the dynamic nested dropdown area inside tpNewFilter below tbNewHierarchy / tbLayerOfDescendants
             InitializeNewFilterTabLayout();
 
             // Enable pressing 'F' for Full Screen
@@ -142,9 +143,11 @@ namespace WordNetProgram
         {
             if (pnlNewFilterMainFlow != null) return;
 
-            // Wire validation and Enter-key handling to tbNewHierarchy
-            tbNewHierarchy.KeyPress += TbNewHierarchy_KeyPress;
-            tbNewHierarchy.KeyDown += TbNewHierarchy_KeyDown;
+            // Wire validation and Enter-key handling to both Ancestor and Descendant layer textboxes
+            tbNewHierarchy.KeyPress += TbLayerCount_KeyPress;
+            tbNewHierarchy.KeyDown += TbLayerCount_KeyDown;
+            tbLayerOfDescendants.KeyPress += TbLayerCount_KeyPress;
+            tbLayerOfDescendants.KeyDown += TbLayerCount_KeyDown;
 
             // Position the scrollable container below any existing Designer controls in tpNewFilter
             int topOffset = 10;
@@ -211,8 +214,8 @@ namespace WordNetProgram
             tpNewFilter.Controls.Add(pnlNewFilterMainFlow);
         }
 
-        // Allow only digits and control keys (e.g., Backspace) in tbNewHierarchy
-        private void TbNewHierarchy_KeyPress(object sender, KeyPressEventArgs e)
+        // Allow only digits and control keys (e.g., Backspace) in layer textboxes
+        private void TbLayerCount_KeyPress(object sender, KeyPressEventArgs e)
         {
             if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
             {
@@ -220,14 +223,14 @@ namespace WordNetProgram
             }
         }
 
-        // Pressing Enter in tbNewHierarchy creates the nested dropdowns AND generates the graph if a word is entered
-        private async void TbNewHierarchy_KeyDown(object sender, KeyEventArgs e)
+        // Pressing Enter in either layer textbox creates the nested dropdowns AND generates the graph if a word is entered
+        private async void TbLayerCount_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
 
-                if (!TrySyncNewFilterDropdownsFromInput(out _, forceRegenerate: true))
+                if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: true))
                     return;
 
                 string query = tbSynsetWord.Text.Trim();
@@ -244,43 +247,57 @@ namespace WordNetProgram
             }
         }
 
-        private bool TrySyncNewFilterDropdownsFromInput(out int? newHierarchyLevel, bool forceRegenerate = false)
+        private bool TryParseLayerTextBox(TextBox textBox, string fieldLabel, out int count)
         {
-            InitializeNewFilterTabLayout();
-            string rawText = tbNewHierarchy.Text.Trim();
-
-            // Default to 0 when tbNewHierarchy is left blank
+            string rawText = textBox.Text.Trim();
             if (string.IsNullOrEmpty(rawText))
             {
-                if (currentNewHierarchyCount != 0)
-                {
-                    GenerateNewFilterDropdowns(0);
-                }
-                newHierarchyLevel = 0;
+                count = 0;
                 return true;
             }
 
-            if (int.TryParse(rawText, out int count) && count >= 0 && count <= MaxNewHierarchy)
+            if (int.TryParse(rawText, out int parsed) && parsed >= 0 && parsed <= MaxNewHierarchy)
             {
-                if (forceRegenerate || count != currentNewHierarchyCount)
-                {
-                    GenerateNewFilterDropdowns(count);
-                }
-                newHierarchyLevel = count;
+                count = parsed;
                 return true;
             }
 
             MessageBox.Show(
-                $"Please enter a valid number between 0 and {MaxNewHierarchy} in New Hierarchy.",
+                $"Please enter a valid number between 0 and {MaxNewHierarchy} in {fieldLabel}.",
                 "Invalid Input",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Warning
             );
-            tbNewHierarchy.Focus();
-            tbNewHierarchy.SelectAll();
+            textBox.Focus();
+            textBox.SelectAll();
 
-            newHierarchyLevel = null;
+            count = 0;
             return false;
+        }
+
+        private bool TrySyncNewFilterDropdownsFromInput(out int ancestorLayers, out int descendantLayers, bool forceRegenerate = false)
+        {
+            InitializeNewFilterTabLayout();
+
+            if (!TryParseLayerTextBox(tbNewHierarchy, "Layer of Ancestors", out ancestorLayers))
+            {
+                descendantLayers = 0;
+                return false;
+            }
+
+            if (!TryParseLayerTextBox(tbLayerOfDescendants, "Layer of Descendants", out descendantLayers))
+            {
+                return false;
+            }
+
+            if (forceRegenerate ||
+                ancestorLayers != currentAncestorLayerCount ||
+                descendantLayers != currentDescendantLayerCount)
+            {
+                GenerateNewFilterDropdowns(ancestorLayers, descendantLayers);
+            }
+
+            return true;
         }
 
         private void DisposeNewFilterDropdowns()
@@ -370,7 +387,7 @@ namespace WordNetProgram
             }
         }
 
-        private void GenerateNewFilterDropdowns(int count)
+        private void GenerateNewFilterDropdowns(int ancestorCount, int descendantCount)
         {
             InitializeNewFilterTabLayout();
             pnlNewFilterSections.SuspendLayout();
@@ -387,25 +404,26 @@ namespace WordNetProgram
                 ctrl.Dispose();
             }
 
-            currentNewHierarchyCount = count;
+            currentAncestorLayerCount = ancestorCount;
+            currentDescendantLayerCount = descendantCount;
 
-            if (count > 0)
+            int sectionWidth = Math.Max(320, pnlNewFilterMainFlow.ClientSize.Width - 28);
+
+            // 1. Ancestors in descending order: Nth Ancestor -> ... -> 1st Ancestor
+            for (int i = ancestorCount; i >= 1; i--)
             {
-                int sectionWidth = Math.Max(320, pnlNewFilterMainFlow.ClientSize.Width - 28);
+                string title = $"{GetOrdinal(i)} Ancestor";
+                DropdownSection section = CreateDropdownSection(title, true, i, sectionWidth);
+                RestoreSectionState(section);
+                newFilterDropdownSections.Add(section);
 
-                // 1. Ancestors in descending order: Nth Ancestor -> ... -> 1st Ancestor
-                for (int i = count; i >= 1; i--)
-                {
-                    string title = $"{GetOrdinal(i)} Ancestor";
-                    DropdownSection section = CreateDropdownSection(title, true, i, sectionWidth);
-                    RestoreSectionState(section);
-                    newFilterDropdownSections.Add(section);
+                pnlNewFilterSections.Controls.Add(section.HeaderPanel);
+                pnlNewFilterSections.Controls.Add(section.ContentPanel);
+            }
 
-                    pnlNewFilterSections.Controls.Add(section.HeaderPanel);
-                    pnlNewFilterSections.Controls.Add(section.ContentPanel);
-                }
-
-                // Visual gap between Ancestors and Descendants
+            // Visual gap between Ancestors and Descendants when both are present
+            if (ancestorCount > 0 && descendantCount > 0)
+            {
                 Panel groupSpacer = new Panel
                 {
                     Size = new Size(sectionWidth, 16),
@@ -413,21 +431,21 @@ namespace WordNetProgram
                     Margin = new Padding(0)
                 };
                 pnlNewFilterSections.Controls.Add(groupSpacer);
-
-                // 2. Descendants in ascending order: 1st Descendant -> ... -> Nth Descendant
-                for (int i = 1; i <= count; i++)
-                {
-                    string title = $"{GetOrdinal(i)} Descendant";
-                    DropdownSection section = CreateDropdownSection(title, false, i, sectionWidth);
-                    RestoreSectionState(section);
-                    newFilterDropdownSections.Add(section);
-
-                    pnlNewFilterSections.Controls.Add(section.HeaderPanel);
-                    pnlNewFilterSections.Controls.Add(section.ContentPanel);
-                }
             }
 
-            pnlNewFilterApply.Visible = count > 0;
+            // 2. Descendants in ascending order: 1st Descendant -> ... -> Mth Descendant
+            for (int i = 1; i <= descendantCount; i++)
+            {
+                string title = $"{GetOrdinal(i)} Descendant";
+                DropdownSection section = CreateDropdownSection(title, false, i, sectionWidth);
+                RestoreSectionState(section);
+                newFilterDropdownSections.Add(section);
+
+                pnlNewFilterSections.Controls.Add(section.HeaderPanel);
+                pnlNewFilterSections.Controls.Add(section.ContentPanel);
+            }
+
+            pnlNewFilterApply.Visible = (ancestorCount > 0 || descendantCount > 0);
             pnlNewFilterSections.ResumeLayout(true);
         }
 
@@ -1006,7 +1024,7 @@ namespace WordNetProgram
             return row;
         }
 
-        private string BuildNewFilterConfigBase64(int hierarchyLevel)
+        private string BuildNewFilterConfigBase64(int ancestorLayers, int descendantLayers)
         {
             string FormatAncestorJson(DropdownSection section)
             {
@@ -1070,7 +1088,8 @@ namespace WordNetProgram
                 .Where(s => !s.IsAncestor)
                 .Select(FormatDescendantJson);
 
-            string json = $"{{\"hierarchy\":{hierarchyLevel}," +
+            string json = $"{{\"ancestor_layers\":{ancestorLayers}," +
+                          $"\"descendant_layers\":{descendantLayers}," +
                           $"\"ancestors\":{{{string.Join(",", ancEntries)}}}," +
                           $"\"descendants\":{{{string.Join(",", descEntries)}}}}}";
 
@@ -1283,8 +1302,8 @@ namespace WordNetProgram
             string query = tbSynsetWord.Text.Trim();
             if (string.IsNullOrEmpty(query)) return;
 
-            int hierarchyLevel = currentNewHierarchyCount;
-            if (hierarchyLevel <= 0) return;
+            int descendantLayers = currentDescendantLayerCount;
+            if (descendantLayers <= 0) return;
 
             var descEntries = newFilterDropdownSections
                 .Where(s => !s.IsAncestor)
@@ -1304,7 +1323,7 @@ namespace WordNetProgram
                 });
 
             string escapedQuery = query.Replace("\\", "\\\\").Replace("\"", "\\\"");
-            string json = $"{{\"query\":\"{escapedQuery}\",\"hierarchy\":{hierarchyLevel},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
+            string json = $"{{\"query\":\"{escapedQuery}\",\"descendant_layers\":{descendantLayers},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
             string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
             string args = $"\"{jsonFile}\" --descendant-options {configBase64}";
 
@@ -1391,7 +1410,7 @@ namespace WordNetProgram
                 return;
             }
 
-            if (!TrySyncNewFilterDropdownsFromInput(out _))
+            if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
             btGenGraph.Enabled = false;
@@ -2097,7 +2116,7 @@ namespace WordNetProgram
 
         private async Task TriggerGraphForOffsetAsync(string targetOffset)
         {
-            if (!TrySyncNewFilterDropdownsFromInput(out _))
+            if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
             tbSynsetWord.Text = targetOffset;
@@ -2182,8 +2201,8 @@ namespace WordNetProgram
                 return;
             }
 
-            // Build or update nested dropdowns in tpNewFilter according to tbNewHierarchy
-            if (!TrySyncNewFilterDropdownsFromInput(out _))
+            // Build or update nested dropdowns in tpNewFilter according to tbNewHierarchy and tbLayerOfDescendants
+            if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
             btGenGraph.Enabled = false;
@@ -2203,16 +2222,24 @@ namespace WordNetProgram
                 ResetDescendantAutoSelection();
             }
 
-            // Default to 0 when tbNewHierarchy is left blank
-            int newHVal = 0;
+            // Default to 0 when either textbox is left blank
+            int ancestorLayers = 0;
             if (!string.IsNullOrWhiteSpace(tbNewHierarchy.Text) &&
-                int.TryParse(tbNewHierarchy.Text.Trim(), out int parsedNewH) &&
-                parsedNewH >= 0)
+                int.TryParse(tbNewHierarchy.Text.Trim(), out int parsedAnc) &&
+                parsedAnc >= 0)
             {
-                newHVal = parsedNewH;
+                ancestorLayers = parsedAnc;
             }
 
-            string configBase64 = BuildNewFilterConfigBase64(newHVal);
+            int descendantLayers = 0;
+            if (!string.IsNullOrWhiteSpace(tbLayerOfDescendants.Text) &&
+                int.TryParse(tbLayerOfDescendants.Text.Trim(), out int parsedDesc) &&
+                parsedDesc >= 0)
+            {
+                descendantLayers = parsedDesc;
+            }
+
+            string configBase64 = BuildNewFilterConfigBase64(ancestorLayers, descendantLayers);
             string args = $"\"{jsonFile}\" \"{query}\" --new-filter {configBase64}";
 
             try

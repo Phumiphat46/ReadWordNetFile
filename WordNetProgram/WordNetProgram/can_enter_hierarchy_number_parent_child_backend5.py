@@ -317,7 +317,7 @@ def traverse_downward_new(data_dict, current_offset, edges, current_depth, max_d
 
     hyponyms = entry.get("Hyponyms", [])
 
-    # When downward traversal stops at the hierarchy limit, show an "Others (+N more)" clue if hidden children exist
+    # When downward traversal stops at the descendant layer limit, show an "Others (+N more)" clue if hidden children exist
     if current_depth > max_depth:
         if len(hyponyms) > 0:
             edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{len(hyponyms)}"))
@@ -362,7 +362,7 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
 
     hypernyms = entry.get("Hypernyms", [])
 
-    # When upward traversal stops at the hierarchy limit, show an "Others (+N more)" clue if hidden parents exist
+    # When upward traversal stops at the ancestor layer limit, show an "Others (+N more)" clue if hidden parents exist
     if current_depth > max_depth:
         if len(hypernyms) > 0:
             edges.add((f"OTHERS_ANC_OF_{current_offset}_{len(hypernyms)}", current_offset))
@@ -411,15 +411,20 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
     if not data_dict.get(target_offset):
         return
 
-    hierarchy_level = config.get("hierarchy", 0)
-    if hierarchy_level < 0:
-        hierarchy_level = 0
+    fallback_hierarchy = config.get("hierarchy", 0)
+    ancestor_layers = config.get("ancestor_layers", fallback_hierarchy)
+    descendant_layers = config.get("descendant_layers", fallback_hierarchy)
+
+    if ancestor_layers is None or ancestor_layers < 0:
+        ancestor_layers = 0
+    if descendant_layers is None or descendant_layers < 0:
+        descendant_layers = 0
 
     anc_cfg = config.get("ancestors", {})
     desc_cfg = config.get("descendants", {})
 
-    traverse_downward_new(data_dict, target_offset, edges, 1, hierarchy_level, desc_cfg, set(), dropdown_options)
-    traverse_upward_new(data_dict, target_offset, edges, 1, hierarchy_level, anc_cfg, set(), set(), dropdown_options)
+    traverse_downward_new(data_dict, target_offset, edges, 1, descendant_layers, desc_cfg, set(), dropdown_options)
+    traverse_upward_new(data_dict, target_offset, edges, 1, ancestor_layers, anc_cfg, set(), set(), dropdown_options)
 
 def parse_limit(arg):
     try:
@@ -491,7 +496,7 @@ def main():
             sys.exit(1)
 
         target_query = req.get("query", "")
-        hierarchy_level = req.get("hierarchy", 0) or 0
+        descendant_layers = req.get("descendant_layers", req.get("hierarchy", 0)) or 0
         desc_cfg = req.get("descendants", {})
 
         matches = find_target_synsets(data_dict, target_query)
@@ -505,7 +510,7 @@ def main():
 
         dummy_edges = set()
         dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
-        traverse_downward_new(data_dict, target_offset, dummy_edges, 1, hierarchy_level, desc_cfg, set(), dropdown_options)
+        traverse_downward_new(data_dict, target_offset, dummy_edges, 1, descendant_layers, desc_cfg, set(), dropdown_options)
 
         print("DROPDOWN_OPTIONS_START")
         for level, child_map in sorted(dropdown_options["descendants"].items()):
