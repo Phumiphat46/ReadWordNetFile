@@ -330,12 +330,16 @@ def traverse_downward_new(data_dict, current_offset, edges, current_depth, max_d
 
     cfg = desc_cfg.get(str(current_depth), {})
     show_desc = cfg.get("show_descendants", True)
+    use_custom = cfg.get("use_custom_selection", False)
     selected_desc = set(cfg.get("selected_descendants", []))
 
-    if show_desc and selected_desc:
+    if not show_desc:
+        shown_hyps = []
+    elif use_custom:
         shown_hyps = [h for h in hyponyms if h["Target"] in selected_desc]
     else:
-        shown_hyps = []
+        # Auto-select and display all descendants by default
+        shown_hyps = hyponyms
 
     remaining = len(hyponyms) - len(shown_hyps)
     if remaining > 0:

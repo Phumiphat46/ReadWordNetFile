@@ -1,4 +1,5 @@
-﻿using System;
+﻿// This is the program that let a user watch Parent and Child of Noun with Advance filter.
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -17,6 +18,7 @@ namespace WordNetProgram
     {
         private string currentSvgPath = string.Empty;
         private string currentHtmlFilePath = string.Empty;
+        private string lastRenderedQuery = string.Empty;
         private WebBrowser svgViewer = null;
         private double zoomFactor = 1.0;
 
@@ -94,6 +96,7 @@ namespace WordNetProgram
 
             // Descendant state
             public bool DescendantNodesChecked { get; set; } = true;
+            public bool HasCustomDescendantSelection { get; set; } = false;
             public List<SynsetDropdownItem> DescendantNodeItems { get; set; } = new List<SynsetDropdownItem>();
             public HashSet<string> CheckedDescendantNodeOffsets { get; set; } = new HashSet<string>();
         }
@@ -322,6 +325,7 @@ namespace WordNetProgram
                 else
                 {
                     state.DescendantNodesChecked = section.ChkDescendantNodes.Checked;
+                    state.HasCustomDescendantSelection = section.HasCustomDescendantSelection;
                     state.DescendantNodeItems = section.DescendantNodeItems
                         .Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText })
                         .ToList();
@@ -361,6 +365,7 @@ namespace WordNetProgram
             else
             {
                 section.ChkDescendantNodes.Checked = state.DescendantNodesChecked;
+                section.HasCustomDescendantSelection = state.HasCustomDescendantSelection;
                 section.PopulateDescendantNodeOptions(state.DescendantNodeItems, state.CheckedDescendantNodeOffsets);
             }
         }
@@ -431,6 +436,21 @@ namespace WordNetProgram
             foreach (var sec in newFilterDropdownSections.Where(s => !s.IsAncestor))
             {
                 sec.DescendantOptionsDirty = true;
+            }
+        }
+
+        private void ResetDescendantAutoSelection()
+        {
+            foreach (var sec in newFilterDropdownSections.Where(s => !s.IsAncestor))
+            {
+                sec.HasCustomDescendantSelection = false;
+                sec.CheckedDescendantNodeOffsets.Clear();
+            }
+
+            foreach (var kv in savedFilterStates.Where(kv => !kv.Key.IsAncestor))
+            {
+                kv.Value.HasCustomDescendantSelection = false;
+                kv.Value.CheckedDescendantNodeOffsets.Clear();
             }
         }
 
@@ -590,6 +610,7 @@ namespace WordNetProgram
             {
                 if (picker.IsUpdatingChecks) return;
 
+                section.HasCustomDescendantSelection = true;
                 picker.IsUpdatingChecks = true;
                 bool checkAll = picker.ChkSelectAll.Checked;
                 for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
@@ -611,6 +632,7 @@ namespace WordNetProgram
             {
                 if (picker.IsUpdatingChecks) return;
 
+                section.HasCustomDescendantSelection = true;
                 bool isChecked = (e.NewValue == CheckState.Checked);
                 object clickedObj = picker.ClbNodes.Items[e.Index];
 
@@ -1025,9 +1047,10 @@ namespace WordNetProgram
             string FormatDescendantJson(DropdownSection section)
             {
                 bool showDescendants = section.ChkDescendantNodes != null && section.ChkDescendantNodes.Checked;
+                bool useCustom = section.HasCustomDescendantSelection;
 
                 var selectedDescOffsets = new List<string>();
-                if (showDescendants)
+                if (showDescendants && useCustom)
                 {
                     foreach (string off in section.CheckedDescendantNodeOffsets)
                     {
@@ -1036,7 +1059,7 @@ namespace WordNetProgram
                 }
                 string selectedDescJson = $"[{string.Join(",", selectedDescOffsets)}]";
 
-                return $"\"{section.Level}\":{{\"show_descendants\":{(showDescendants ? "true" : "false")},\"selected_descendants\":{selectedDescJson}}}";
+                return $"\"{section.Level}\":{{\"show_descendants\":{(showDescendants ? "true" : "false")},\"use_custom_selection\":{(useCustom ? "true" : "false")},\"selected_descendants\":{selectedDescJson}}}";
             }
 
             var ancEntries = newFilterDropdownSections
@@ -1268,15 +1291,16 @@ namespace WordNetProgram
                 .Select(section =>
                 {
                     bool showDescendants = section.ChkDescendantNodes != null && section.ChkDescendantNodes.Checked;
+                    bool useCustom = section.HasCustomDescendantSelection;
 
                     var selectedDescOffsets = new List<string>();
-                    if (showDescendants)
+                    if (showDescendants && useCustom)
                     {
                         foreach (string off in section.CheckedDescendantNodeOffsets)
                             selectedDescOffsets.Add($"\"{off}\"");
                     }
 
-                    return $"\"{section.Level}\":{{\"show_descendants\":{(showDescendants ? "true" : "false")},\"selected_descendants\":[{string.Join(",", selectedDescOffsets)}]}}";
+                    return $"\"{section.Level}\":{{\"show_descendants\":{(showDescendants ? "true" : "false")},\"use_custom_selection\":{(useCustom ? "true" : "false")},\"selected_descendants\":[{string.Join(",", selectedDescOffsets)}]}}";
                 });
 
             string escapedQuery = query.Replace("\\", "\\\\").Replace("\"", "\\\"");
@@ -1446,6 +1470,7 @@ namespace WordNetProgram
             // Descendant controls
             public CheckBox ChkDescendantNodes { get; set; }
             public DepthPickerControl DescendantPicker { get; set; }
+            public bool HasCustomDescendantSelection { get; set; } = false;
             public List<SynsetDropdownItem> DescendantNodeItems { get; set; } = new List<SynsetDropdownItem>();
             public HashSet<string> CheckedDescendantNodeOffsets { get; set; } = new HashSet<string>();
 
@@ -1863,10 +1888,21 @@ namespace WordNetProgram
             public void PopulateDescendantNodeOptions(List<SynsetDropdownItem> items, HashSet<string> explicitChecked = null)
             {
                 var validOffsets = new HashSet<string>(items.Select(x => x.Offset));
-                var sourceChecked = explicitChecked ?? CheckedDescendantNodeOffsets;
-
                 DescendantNodeItems = items.ToList();
-                CheckedDescendantNodeOffsets = new HashSet<string>(sourceChecked.Where(off => validOffsets.Contains(off)));
+
+                if (explicitChecked != null)
+                {
+                    CheckedDescendantNodeOffsets = new HashSet<string>(explicitChecked.Where(off => validOffsets.Contains(off)));
+                }
+                else if (!HasCustomDescendantSelection)
+                {
+                    // Automatically select all available descendants by default
+                    CheckedDescendantNodeOffsets = new HashSet<string>(validOffsets);
+                }
+                else
+                {
+                    CheckedDescendantNodeOffsets = new HashSet<string>(CheckedDescendantNodeOffsets.Where(off => validOffsets.Contains(off)));
+                }
 
                 if (DescendantPicker != null)
                 {
@@ -2161,6 +2197,12 @@ namespace WordNetProgram
 
         private async Task RunPythonBackendAsync(string query)
         {
+            // When searching for a new word/offset, reset descendant selections so all descendants auto-select
+            if (!string.Equals(query, lastRenderedQuery, StringComparison.OrdinalIgnoreCase))
+            {
+                ResetDescendantAutoSelection();
+            }
+
             // Default to 0 when tbNewHierarchy is left blank
             int newHVal = 0;
             if (!string.IsNullOrWhiteSpace(tbNewHierarchy.Text) &&
@@ -2224,6 +2266,8 @@ namespace WordNetProgram
                 }
                 else if (output.Contains("SUCCESS:"))
                 {
+                    lastRenderedQuery = query;
+
                     displayedSynsets.Clear();
                     if (output.Contains("SYNSETS_START"))
                     {
