@@ -76,6 +76,10 @@ namespace WordNetProgram
         private FlowLayoutPanel pnlNewFilterMainFlow = null;
         private FlowLayoutPanel pnlNewFilterSections = null;
         private Panel pnlNewFilterApply = null;
+		private Panel pnlBasicFilterHeader = null;
+        private FlowLayoutPanel pnlBasicFilterContent = null;
+        private Label lblBasicFilterChevron = null;
+        private NumericUpDown nudExpand = null;
         private Panel pnlAdvanceFilterHeader = null;
         private FlowLayoutPanel pnlAdvanceFilterContent = null;
         private Label lblAdvanceFilterChevron = null;
@@ -164,6 +168,30 @@ namespace WordNetProgram
             int sectionWidth = Math.Max(320, tpNewFilter.ClientSize.Width - 28);
 
             // ==========================================
+            // COLLAPSIBLE "Filter" SECTION
+            // ==========================================
+            pnlBasicFilterContent = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 8),
+                Padding = new Padding(0),
+                BackColor = Color.White
+            };
+
+            pnlBasicFilterHeader = CreateHeaderRow("Filter", 0, sectionWidth, out lblBasicFilterChevron, () =>
+            {
+                ToggleSection(pnlBasicFilterContent, lblBasicFilterChevron);
+            });
+
+            pnlBasicFilterContent.Controls.Add(
+                CreateLabeledNumericUpDownRow("Expand:", sectionWidth, out nudExpand));
+
+            pnlNewFilterMainFlow.Controls.Add(pnlBasicFilterHeader);
+            pnlNewFilterMainFlow.Controls.Add(pnlBasicFilterContent);
+
+            // ==========================================
             // COLLAPSIBLE "Advance Filter" SECTION
             // ==========================================
             pnlAdvanceFilterContent = new FlowLayoutPanel
@@ -229,6 +257,45 @@ namespace WordNetProgram
             pnlNewFilterMainFlow.Controls.Add(pnlAdvanceFilterContent);
 
             tpNewFilter.Controls.Add(pnlNewFilterMainFlow);
+        }
+
+        private Panel CreateLabeledNumericUpDownRow(string labelText, int rowWidth, out NumericUpDown numericUpDown)
+        {
+            Font rowFont = new Font("Segoe UI", 9f);
+            int labelWidth = GetFilterLabelColumnWidth(rowFont, "Layer of Descendants:");
+            int inputLeft = 20 + labelWidth + 6;
+            int inputWidth = Math.Max(80, rowWidth - inputLeft - 15);
+
+            Panel row = new Panel
+            {
+                Size = new Size(rowWidth, 40),
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+
+            Label lbl = new Label
+            {
+                Text = labelText,
+                AutoSize = true,
+                Location = new Point(20, 11),
+                ForeColor = Color.FromArgb(50, 50, 50),
+                Font = rowFont
+            };
+
+            NumericUpDown nud = new NumericUpDown
+            {
+                Location = new Point(inputLeft, 8),
+                Width = inputWidth,
+                Font = rowFont,
+                Minimum = 0,
+                Maximum = MaxNewHierarchy,
+                Value = 0
+            };
+
+            numericUpDown = nud;
+            row.Controls.Add(lbl);
+            row.Controls.Add(nud);
+            return row;
         }
 
         private Panel CreateLabeledTextBoxRow(string labelText, int rowWidth, out TextBox textBox)
