@@ -76,6 +76,11 @@ namespace WordNetProgram
         private FlowLayoutPanel pnlNewFilterMainFlow = null;
         private FlowLayoutPanel pnlNewFilterSections = null;
         private Panel pnlNewFilterApply = null;
+        private Panel pnlAdvanceFilterHeader = null;
+        private FlowLayoutPanel pnlAdvanceFilterContent = null;
+        private Label lblAdvanceFilterChevron = null;
+        private TextBox txtLayerOfAncestors = null;
+        private TextBox txtLayerOfDescendants = null;
         private readonly List<DropdownSection> newFilterDropdownSections = new List<DropdownSection>();
         private int currentAncestorLayerCount = 0;
         private int currentDescendantLayerCount = 0;
@@ -127,7 +132,7 @@ namespace WordNetProgram
             // Initialize the split layout inside tpEntities (Buttons List on top, Details Panel at bottom)
             InitializeEntitiesTabLayout();
 
-            // Initialize the dynamic nested dropdown area inside tpNewFilter below tbNewHierarchy / tbLayerOfDescendants
+            // Initialize the dynamic nested dropdown area inside tpNewFilter
             InitializeNewFilterTabLayout();
 
             // Enable pressing 'F' for Full Screen
@@ -143,35 +148,12 @@ namespace WordNetProgram
         {
             if (pnlNewFilterMainFlow != null) return;
 
-            // Wire validation and Enter-key handling to both Ancestor and Descendant layer textboxes
-            tbNewHierarchy.KeyPress += TbLayerCount_KeyPress;
-            tbNewHierarchy.KeyDown += TbLayerCount_KeyDown;
-            tbLayerOfDescendants.KeyPress += TbLayerCount_KeyPress;
-            tbLayerOfDescendants.KeyDown += TbLayerCount_KeyDown;
-
-            // Position the scrollable container below any existing Designer controls in tpNewFilter
-            int topOffset = 10;
-            foreach (Control ctrl in tpNewFilter.Controls)
-            {
-                if (ctrl.Bottom + 10 > topOffset)
-                {
-                    topOffset = ctrl.Bottom + 10;
-                }
-            }
-
-            Panel topDivider = new Panel
-            {
-                Location = new Point(0, topOffset - 2),
-                Size = new Size(tpNewFilter.ClientSize.Width, 1),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
-                BackColor = Color.FromArgb(225, 225, 225)
-            };
+            // Remove any old static Designer controls from tpNewFilter
+            tpNewFilter.Controls.Clear();
 
             pnlNewFilterMainFlow = new FlowLayoutPanel
             {
-                Location = new Point(0, topOffset),
-                Size = new Size(tpNewFilter.ClientSize.Width, Math.Max(120, tpNewFilter.ClientSize.Height - topOffset)),
-                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
+                Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoScroll = true,
@@ -179,15 +161,48 @@ namespace WordNetProgram
                 BackColor = Color.White
             };
 
+            int sectionWidth = Math.Max(320, tpNewFilter.ClientSize.Width - 28);
+
+            // ==========================================
+            // COLLAPSIBLE "Advance Filter" SECTION
+            // ==========================================
+            pnlAdvanceFilterContent = new FlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                Margin = new Padding(0, 0, 0, 8),
+                Padding = new Padding(0),
+                BackColor = Color.White
+            };
+
+            pnlAdvanceFilterHeader = CreateHeaderRow("Advance Filter", 0, sectionWidth, out lblAdvanceFilterChevron, () =>
+            {
+                ToggleSection(pnlAdvanceFilterContent, lblAdvanceFilterChevron);
+            });
+
+            // Dynamic Layer of Ancestors & Layer of Descendants rows
+            pnlAdvanceFilterContent.Controls.Add(
+                CreateLabeledTextBoxRow("Layer of Ancestors:", sectionWidth, out txtLayerOfAncestors));
+            pnlAdvanceFilterContent.Controls.Add(
+                CreateLabeledTextBoxRow("Layer of Descendants:", sectionWidth, out txtLayerOfDescendants));
+
+            txtLayerOfAncestors.KeyPress += TbLayerCount_KeyPress;
+            txtLayerOfAncestors.KeyDown += TbLayerCount_KeyDown;
+            txtLayerOfDescendants.KeyPress += TbLayerCount_KeyPress;
+            txtLayerOfDescendants.KeyDown += TbLayerCount_KeyDown;
+
+            // Dynamic Ancestor / Descendant dropdown sections INSIDE "Advance Filter"
             pnlNewFilterSections = new FlowLayoutPanel
             {
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoSize = true,
-                Margin = new Padding(0),
-                Padding = new Padding(0)
+                Margin = new Padding(0, 6, 0, 0),
+                Padding = new Padding(0),
+                BackColor = Color.White
             };
-            pnlNewFilterMainFlow.Controls.Add(pnlNewFilterSections);
+            pnlAdvanceFilterContent.Controls.Add(pnlNewFilterSections);
 
             pnlNewFilterApply = new Panel
             {
@@ -208,10 +223,48 @@ namespace WordNetProgram
             };
             btnApplyNewFilter.Click += BtnApplyNewFilter_Click;
             pnlNewFilterApply.Controls.Add(btnApplyNewFilter);
-            pnlNewFilterMainFlow.Controls.Add(pnlNewFilterApply);
+            pnlAdvanceFilterContent.Controls.Add(pnlNewFilterApply);
 
-            tpNewFilter.Controls.Add(topDivider);
+            pnlNewFilterMainFlow.Controls.Add(pnlAdvanceFilterHeader);
+            pnlNewFilterMainFlow.Controls.Add(pnlAdvanceFilterContent);
+
             tpNewFilter.Controls.Add(pnlNewFilterMainFlow);
+        }
+
+        private Panel CreateLabeledTextBoxRow(string labelText, int rowWidth, out TextBox textBox)
+        {
+            Font rowFont = new Font("Segoe UI", 9f);
+            int labelWidth = GetFilterLabelColumnWidth(rowFont, "Layer of Descendants:");
+            int inputLeft = 20 + labelWidth + 6;
+            int inputWidth = Math.Max(80, rowWidth - inputLeft - 15);
+
+            Panel row = new Panel
+            {
+                Size = new Size(rowWidth, 40),
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+
+            Label lbl = new Label
+            {
+                Text = labelText,
+                AutoSize = true,
+                Location = new Point(20, 11),
+                ForeColor = Color.FromArgb(50, 50, 50),
+                Font = rowFont
+            };
+
+            TextBox tb = new TextBox
+            {
+                Location = new Point(inputLeft, 8),
+                Width = inputWidth,
+                Font = rowFont
+            };
+
+            textBox = tb;
+            row.Controls.Add(lbl);
+            row.Controls.Add(tb);
+            return row;
         }
 
         // Allow only digits and control keys (e.g., Backspace) in layer textboxes
@@ -279,13 +332,13 @@ namespace WordNetProgram
         {
             InitializeNewFilterTabLayout();
 
-            if (!TryParseLayerTextBox(tbNewHierarchy, "Layer of Ancestors", out ancestorLayers))
+            if (!TryParseLayerTextBox(txtLayerOfAncestors, "Layer of Ancestors", out ancestorLayers))
             {
                 descendantLayers = 0;
                 return false;
             }
 
-            if (!TryParseLayerTextBox(tbLayerOfDescendants, "Layer of Descendants", out descendantLayers))
+            if (!TryParseLayerTextBox(txtLayerOfDescendants, "Layer of Descendants", out descendantLayers))
             {
                 return false;
             }
@@ -494,8 +547,8 @@ namespace WordNetProgram
                 Padding = new Padding(0)
             };
 
-            // Header
-            section.HeaderPanel = CreateHeaderRow(title, 0, rowWidth, out Label chevron, () =>
+            // Indented header so Ancestor/Descendant sections appear nested inside "Advance Filter"
+            section.HeaderPanel = CreateHeaderRow(title, 14, rowWidth, out Label chevron, () =>
             {
                 ToggleSection(section.ContentPanel, section.ChevronLabel);
             });
@@ -2201,7 +2254,7 @@ namespace WordNetProgram
                 return;
             }
 
-            // Build or update nested dropdowns in tpNewFilter according to tbNewHierarchy and tbLayerOfDescendants
+            // Build or update nested dropdowns in tpNewFilter according to txtLayerOfAncestors and txtLayerOfDescendants
             if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
@@ -2224,16 +2277,18 @@ namespace WordNetProgram
 
             // Default to 0 when either textbox is left blank
             int ancestorLayers = 0;
-            if (!string.IsNullOrWhiteSpace(tbNewHierarchy.Text) &&
-                int.TryParse(tbNewHierarchy.Text.Trim(), out int parsedAnc) &&
+            if (txtLayerOfAncestors != null &&
+                !string.IsNullOrWhiteSpace(txtLayerOfAncestors.Text) &&
+                int.TryParse(txtLayerOfAncestors.Text.Trim(), out int parsedAnc) &&
                 parsedAnc >= 0)
             {
                 ancestorLayers = parsedAnc;
             }
 
             int descendantLayers = 0;
-            if (!string.IsNullOrWhiteSpace(tbLayerOfDescendants.Text) &&
-                int.TryParse(tbLayerOfDescendants.Text.Trim(), out int parsedDesc) &&
+            if (txtLayerOfDescendants != null &&
+                !string.IsNullOrWhiteSpace(txtLayerOfDescendants.Text) &&
+                int.TryParse(txtLayerOfDescendants.Text.Trim(), out int parsedDesc) &&
                 parsedDesc >= 0)
             {
                 descendantLayers = parsedDesc;
