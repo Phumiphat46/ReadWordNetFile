@@ -11,6 +11,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WordNetProgram.Test_Arrow_Button_30_Nov_26;
 
 namespace WordNetProgram
 {
@@ -69,6 +70,15 @@ namespace WordNetProgram
         private Panel pnlEntityButtons = null;
         private Panel pnlEntityDetails = null;
         private RichTextBox rtbEntityDetails = null;
+
+        // ==========================================
+        // TOP-RIGHT ARROW BUTTONS CONTROLS
+        // ==========================================
+        private Panel pnlArrowButtons = null;
+        private ArrowKeyButton btnArrowUp = null;
+        private ArrowKeyButton btnArrowDown = null;
+        private ArrowKeyButton btnArrowLeft = null;
+        private ArrowKeyButton btnArrowRight = null;
 
         // ==========================================
         // NEW FILTER TAB (tpNewFilter) CONTROLS
@@ -142,10 +152,126 @@ namespace WordNetProgram
             // Initialize the dynamic nested dropdown area inside tpNewFilter
             InitializeNewFilterTabLayout();
 
+            // Initialize the floating arrow buttons in the top-right corner of the form
+            InitializeArrowButtons();
+
             // Enable pressing 'F' for Full Screen
             this.KeyPreview = true;
             this.KeyDown += modified_111126_Parent_Child_Of_Noun_KeyDown;
             this.FormClosed += (s, e) => DisposeNewFilterDropdowns();
+        }
+
+        // ==========================================
+        // TOP-RIGHT ARROW BUTTONS OVERLAY
+        // ==========================================
+        private void InitializeArrowButtons()
+        {
+            if (pnlArrowButtons != null) return;
+
+            int btnSize = 36;
+            int gap = 4;
+            int pad = 6;
+
+            int panelWidth = (pad * 2) + (btnSize * 3) + (gap * 2);
+            int panelHeight = (pad * 2) + (btnSize * 2) + gap;
+
+            pnlArrowButtons = new Panel
+            {
+                Size = new Size(panelWidth, panelHeight),
+                Location = new Point(this.ClientSize.Width - panelWidth - 16, 12),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                BackColor = Color.FromArgb(245, 245, 245),
+                BorderStyle = BorderStyle.FixedSingle
+            };
+
+            btnArrowUp = CreateNavArrowButton(
+                ArrowDirectionKP.Up,
+                new Point(pad + btnSize + gap, pad),
+                btnSize);
+
+            btnArrowLeft = CreateNavArrowButton(
+                ArrowDirectionKP.Left,
+                new Point(pad, pad + btnSize + gap),
+                btnSize);
+
+            btnArrowDown = CreateNavArrowButton(
+                ArrowDirectionKP.Down,
+                new Point(pad + btnSize + gap, pad + btnSize + gap),
+                btnSize);
+
+            btnArrowRight = CreateNavArrowButton(
+                ArrowDirectionKP.Right,
+                new Point(pad + (btnSize + gap) * 2, pad + btnSize + gap),
+                btnSize);
+
+            pnlArrowButtons.Controls.AddRange(new Control[]
+            {
+                btnArrowUp,
+                btnArrowLeft,
+                btnArrowDown,
+                btnArrowRight
+            });
+
+            this.Controls.Add(pnlArrowButtons);
+            pnlArrowButtons.BringToFront();
+        }
+
+        private ArrowKeyButton CreateNavArrowButton(ArrowDirectionKP direction, Point location, int size)
+        {
+            ArrowKeyButton btn = new ArrowKeyButton
+            {
+                Direction = direction,
+                Size = new Size(size, size),
+                Location = location,
+                CornerRadius = 6
+            };
+
+            btn.Click += (s, e) => OnArrowButtonClicked(direction);
+            return btn;
+        }
+
+        private void OnArrowButtonClicked(ArrowDirectionKP direction)
+        {
+            switch (direction)
+            {
+                case ArrowDirectionKP.Up:
+                    MessageBox.Show("You are clicking on the Up arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+                case ArrowDirectionKP.Down:
+                    MessageBox.Show("You are clicking on the Down arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+                case ArrowDirectionKP.Left:
+                    MessageBox.Show("You are clicking on the Left arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+                case ArrowDirectionKP.Right:
+                    MessageBox.Show("You are clicking on the Right arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    break;
+            }
+
+            if (svgViewer?.Document?.Body == null) return;
+
+            const int step = 100;
+            var docElem = svgViewer.Document.GetElementsByTagName("html")[0];
+
+            switch (direction)
+            {
+                case ArrowDirectionKP.Up:
+                    svgViewer.Document.Body.ScrollTop = Math.Max(0, svgViewer.Document.Body.ScrollTop - step);
+                    if (docElem != null) docElem.ScrollTop = Math.Max(0, docElem.ScrollTop - step);
+                    break;
+                case ArrowDirectionKP.Down:
+                    svgViewer.Document.Body.ScrollTop += step;
+                    if (docElem != null) docElem.ScrollTop += step;
+                    break;
+                case ArrowDirectionKP.Left:
+                    svgViewer.Document.Body.ScrollLeft = Math.Max(0, svgViewer.Document.Body.ScrollLeft - step);
+                    if (docElem != null) docElem.ScrollLeft = Math.Max(0, docElem.ScrollLeft - step);
+                    break;
+                case ArrowDirectionKP.Right:
+                    svgViewer.Document.Body.ScrollLeft += step;
+                    if (docElem != null) docElem.ScrollLeft += step;
+                    break;
+            }
         }
 
         // ==========================================

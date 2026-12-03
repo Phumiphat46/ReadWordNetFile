@@ -298,6 +298,16 @@
         "Target": "01466257",
         "POS": "n",
         "SourceTarget": "0000"
+      },
+	  {
+        "Target": "01314388",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01314663",
+        "POS": "n",
+        "SourceTarget": "0000"
       }
     ],
     "InstanceHypernyms": [],
@@ -610,6 +620,135 @@
     "MemberDomainUsage": []
   },
   {
+    "Offset": "01314388",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "pest"
+    ],
+    "Gloss": "any unwanted and destructive insect or other animal that attacks food or crops or livestock etc.; \"he sprayed the garden to get rid of pests\"; \"many pests have developed resistance to the common pesticides",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ศัตรูพืช"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00015388",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "01315980",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "01315980",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "vermin"
+    ],
+    "Gloss": "any of various small animals or insects that are pests; e.g. cockroaches or rats; \"cereals must be protected from mice and other vermin\"; \"he examined the child's head for vermin\"; \"boys in the village have probably been shooting vermin",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สัตว์ที่เป็นอันตราย"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01314388",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "01627315",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "01314663",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "critter"
+    ],
+    "Gloss": "a regional term for `creature' (especially for domestic animals)",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สัตว์"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00015388",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
     "Offset": "01471682",
     "LexFileNum": "05",
     "SynsetType": "n",
@@ -634,6 +773,16 @@
     "Hyponyms": [
       {
         "Target": "01861778",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+	  {
+        "Target": "01472303",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+	  {
+        "Target": "02156732",
         "POS": "n",
         "SourceTarget": "0000"
       }
@@ -997,6 +1146,16 @@
         "Target": "01886756",
         "POS": "n",
         "SourceTarget": "0000"
+      },
+	  {
+        "Target": "01873982",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+	  {
+        "Target": "01871543",
+        "POS": "n",
+        "SourceTarget": "0000"
       }
     ],
     "InstanceHypernyms": [],
@@ -1096,6 +1255,108 @@
     "MemberDomainUsage": []
   },
   {
+    "Offset": "01472303",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "Amniota"
+    ],
+    "Gloss": "higher vertebrates (reptiles, birds and mammals) possessing an amnion during development",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "แอมนิโอตา"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01471682",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [
+      {
+        "Target": "01471070",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [
+      {
+        "Target": "01472502",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [
+      {
+        "Target": "01861778",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "02156732",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "tetrapod"
+    ],
+    "Gloss": "a vertebrate animal having four feet or legs or leglike appendages",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สัตว์สี่ขา"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01471682",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "02156871",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
     "Offset": "01886756",
     "LexFileNum": "05",
     "SynsetType": "n",
@@ -1149,6 +1410,137 @@
         "SourceTarget": "0101"
       }
     ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "01873982",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "metatherian"
+    ],
+    "Gloss": "primitive pouched mammals found mainly in Australia and the Americas",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "เมตาเธอเรียน"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01861778",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "01874434",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "01871543",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "prototherian"
+    ],
+    "Gloss": "primitive oviparous mammals found only in Australia and Tasmania and New Guinea",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "โพรโทเธอเรียน"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01861778",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "01874434",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "marsupial",
+      "pouched_mammal"
+    ],
+    "Gloss": "mammals of which the females have a pouch (the marsupium) containing the teats where the young are fed and carried",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "มาร์ซูเปียล",
+      "สัตว์ที่มีกระเป๋าหน้าท้อง"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "01873982",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [
+      {
+        "Target": "01874126",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
     "DomainTopic": [],
     "DomainRegion": [],
     "DomainUsage": [],
