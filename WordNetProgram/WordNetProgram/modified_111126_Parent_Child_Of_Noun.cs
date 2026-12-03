@@ -76,10 +76,13 @@ namespace WordNetProgram
         private FlowLayoutPanel pnlNewFilterMainFlow = null;
         private FlowLayoutPanel pnlNewFilterSections = null;
         private Panel pnlNewFilterApply = null;
-		private Panel pnlBasicFilterHeader = null;
+        private Panel pnlBasicFilterHeader = null;
         private FlowLayoutPanel pnlBasicFilterContent = null;
         private Label lblBasicFilterChevron = null;
         private NumericUpDown nudExpand = null;
+        private bool isBasicExpandMode = true;
+        private bool isRunningBackend = false;
+        private bool hasPendingExpandRefresh = false;
         private Panel pnlAdvanceFilterHeader = null;
         private FlowLayoutPanel pnlAdvanceFilterContent = null;
         private Label lblAdvanceFilterChevron = null;
@@ -187,6 +190,7 @@ namespace WordNetProgram
 
             pnlBasicFilterContent.Controls.Add(
                 CreateLabeledNumericUpDownRow("Expand:", sectionWidth, out nudExpand));
+            nudExpand.ValueChanged += NudExpand_ValueChanged;
 
             pnlNewFilterMainFlow.Controls.Add(pnlBasicFilterHeader);
             pnlNewFilterMainFlow.Controls.Add(pnlBasicFilterContent);
@@ -219,6 +223,8 @@ namespace WordNetProgram
             txtLayerOfAncestors.KeyDown += TbLayerCount_KeyDown;
             txtLayerOfDescendants.KeyPress += TbLayerCount_KeyPress;
             txtLayerOfDescendants.KeyDown += TbLayerCount_KeyDown;
+            txtLayerOfAncestors.TextChanged += (s, e) => isBasicExpandMode = false;
+            txtLayerOfDescendants.TextChanged += (s, e) => isBasicExpandMode = false;
 
             // Dynamic Ancestor / Descendant dropdown sections INSIDE "Advance Filter"
             pnlNewFilterSections = new FlowLayoutPanel
@@ -334,6 +340,58 @@ namespace WordNetProgram
             return row;
         }
 
+        private async void NudExpand_ValueChanged(object sender, EventArgs e)
+        {
+            isBasicExpandMode = true;
+
+            string query = tbSynsetWord.Text.Trim();
+            if (string.IsNullOrEmpty(query))
+                return;
+
+            // If a render is already running, queue one more refresh so rapid clicks land on the final value
+            if (isRunningBackend)
+            {
+                hasPendingExpandRefresh = true;
+                return;
+            }
+
+            await RunExpandRefreshLoopAsync(query);
+        }
+
+        private async Task RunExpandRefreshLoopAsync(string initialQuery)
+        {
+            isRunningBackend = true;
+            btGenGraph.Enabled = false;
+            this.Cursor = Cursors.WaitCursor;
+
+            try
+            {
+                string query = initialQuery;
+                do
+                {
+                    hasPendingExpandRefresh = false;
+                    await RunPythonBackendAsync(query);
+                    if (!string.IsNullOrEmpty(tbSynsetWord.Text.Trim()))
+                    {
+                        query = tbSynsetWord.Text.Trim();
+                    }
+                }
+                while (hasPendingExpandRefresh && isBasicExpandMode);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btGenGraph.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
+        }
+
+        private string BuildExpandFilterConfigBase64(int expandLevel)
+        {
+            string json = $"{{\"mode\":\"expand\",\"expand\":{expandLevel}}}";
+            return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+        }
+
         // Allow only digits and control keys (e.g., Backspace) in layer textboxes
         private void TbLayerCount_KeyPress(object sender, KeyPressEventArgs e)
         {
@@ -349,6 +407,7 @@ namespace WordNetProgram
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
+                isBasicExpandMode = false;
 
                 if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: true))
                     return;
@@ -356,13 +415,20 @@ namespace WordNetProgram
                 string query = tbSynsetWord.Text.Trim();
                 if (!string.IsNullOrEmpty(query))
                 {
+                    isRunningBackend = true;
                     btGenGraph.Enabled = false;
                     this.Cursor = Cursors.WaitCursor;
 
-                    await RunPythonBackendAsync(query);
-
-                    btGenGraph.Enabled = true;
-                    this.Cursor = Cursors.Default;
+                    try
+                    {
+                        await RunPythonBackendAsync(query);
+                    }
+                    finally
+                    {
+                        isRunningBackend = false;
+                        btGenGraph.Enabled = true;
+                        this.Cursor = Cursors.Default;
+                    }
                 }
             }
         }
@@ -1530,16 +1596,25 @@ namespace WordNetProgram
                 return;
             }
 
+            isBasicExpandMode = false;
+
             if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
+            isRunningBackend = true;
             btGenGraph.Enabled = false;
             this.Cursor = Cursors.WaitCursor;
 
-            await RunPythonBackendAsync(query);
-
-            btGenGraph.Enabled = true;
-            this.Cursor = Cursors.Default;
+            try
+            {
+                await RunPythonBackendAsync(query);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btGenGraph.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
         }
 
         private static string GetOrdinal(int number)
@@ -2236,17 +2311,24 @@ namespace WordNetProgram
 
         private async Task TriggerGraphForOffsetAsync(string targetOffset)
         {
-            if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
+            if (!isBasicExpandMode && !TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
             tbSynsetWord.Text = targetOffset;
+            isRunningBackend = true;
             btGenGraph.Enabled = false;
             this.Cursor = Cursors.WaitCursor;
 
-            await RunPythonBackendAsync(targetOffset);
-
-            btGenGraph.Enabled = true;
-            this.Cursor = Cursors.Default;
+            try
+            {
+                await RunPythonBackendAsync(targetOffset);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btGenGraph.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
         }
 
         private void modified_111126_Parent_Child_Of_Noun_KeyDown(object sender, KeyEventArgs e)
@@ -2321,17 +2403,23 @@ namespace WordNetProgram
                 return;
             }
 
-            // Build or update nested dropdowns in tpNewFilter according to txtLayerOfAncestors and txtLayerOfDescendants
-            if (!TrySyncNewFilterDropdownsFromInput(out _, out _))
+            if (!isBasicExpandMode && !TrySyncNewFilterDropdownsFromInput(out _, out _))
                 return;
 
+            isRunningBackend = true;
             btGenGraph.Enabled = false;
             this.Cursor = Cursors.WaitCursor;
 
-            await RunPythonBackendAsync(query);
-
-            btGenGraph.Enabled = true;
-            this.Cursor = Cursors.Default;
+            try
+            {
+                await RunPythonBackendAsync(query);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btGenGraph.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
         }
 
         private async Task RunPythonBackendAsync(string query)
@@ -2342,26 +2430,36 @@ namespace WordNetProgram
                 ResetDescendantAutoSelection();
             }
 
-            // Default to 0 when either textbox is left blank
-            int ancestorLayers = 0;
-            if (txtLayerOfAncestors != null &&
-                !string.IsNullOrWhiteSpace(txtLayerOfAncestors.Text) &&
-                int.TryParse(txtLayerOfAncestors.Text.Trim(), out int parsedAnc) &&
-                parsedAnc >= 0)
+            string configBase64;
+            if (isBasicExpandMode)
             {
-                ancestorLayers = parsedAnc;
+                int expandLevel = nudExpand != null ? (int)nudExpand.Value : 0;
+                configBase64 = BuildExpandFilterConfigBase64(expandLevel);
+            }
+            else
+            {
+                // Default to 0 when either textbox is left blank
+                int ancestorLayers = 0;
+                if (txtLayerOfAncestors != null &&
+                    !string.IsNullOrWhiteSpace(txtLayerOfAncestors.Text) &&
+                    int.TryParse(txtLayerOfAncestors.Text.Trim(), out int parsedAnc) &&
+                    parsedAnc >= 0)
+                {
+                    ancestorLayers = parsedAnc;
+                }
+
+                int descendantLayers = 0;
+                if (txtLayerOfDescendants != null &&
+                    !string.IsNullOrWhiteSpace(txtLayerOfDescendants.Text) &&
+                    int.TryParse(txtLayerOfDescendants.Text.Trim(), out int parsedDesc) &&
+                    parsedDesc >= 0)
+                {
+                    descendantLayers = parsedDesc;
+                }
+
+                configBase64 = BuildNewFilterConfigBase64(ancestorLayers, descendantLayers);
             }
 
-            int descendantLayers = 0;
-            if (txtLayerOfDescendants != null &&
-                !string.IsNullOrWhiteSpace(txtLayerOfDescendants.Text) &&
-                int.TryParse(txtLayerOfDescendants.Text.Trim(), out int parsedDesc) &&
-                parsedDesc >= 0)
-            {
-                descendantLayers = parsedDesc;
-            }
-
-            string configBase64 = BuildNewFilterConfigBase64(ancestorLayers, descendantLayers);
             string args = $"\"{jsonFile}\" \"{query}\" --new-filter {configBase64}";
 
             try

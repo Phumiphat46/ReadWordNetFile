@@ -407,10 +407,112 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
 
             traverse_upward_new(data_dict, parent_offset, edges, current_depth + 1, max_depth, anc_cfg, visited_up, visited_lat, dropdown_options)
 
+
+# ==========================================
+# BASIC FILTER (Expand: N) TRAVERSAL HELPERS
+# ==========================================
+def traverse_downward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_down, dropdown_options):
+    if (current_offset, current_depth) in visited_down:
+        return
+    visited_down.add((current_offset, current_depth))
+
+    entry = data_dict.get(current_offset)
+    if not entry:
+        return
+
+    hyponyms = entry.get("Hyponyms", [])
+
+    # When downward traversal stops at expand_level, show "Others (+N more)" if hidden children exist
+    if current_depth > expand_level:
+        if len(hyponyms) > 0:
+            edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{len(hyponyms)}"))
+        return
+
+    # Keep dropdown options populated
+    desc_bucket = dropdown_options["descendants"].setdefault(current_depth, {})
+    for hyp in hyponyms:
+        desc_bucket.setdefault(hyp["Target"], set()).add(current_offset)
+
+    # Show up to `expand_level` children at this level
+    shown_hyps = hyponyms[:expand_level]
+    remaining = len(hyponyms) - len(shown_hyps)
+    if remaining > 0:
+        edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
+
+    for hyp in shown_hyps:
+        child_offset = hyp["Target"]
+        edges.add((current_offset, child_offset))
+        traverse_downward_expand(
+            data_dict, child_offset, edges, current_depth + 1, expand_level, visited_down, dropdown_options
+        )
+
+
+def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_up, dropdown_options):
+    if (current_offset, current_depth) in visited_up:
+        return
+    visited_up.add((current_offset, current_depth))
+
+    entry = data_dict.get(current_offset)
+    if not entry:
+        return
+
+    hypernyms = entry.get("Hypernyms", [])
+
+    # When upward traversal stops at expand_level, show "Others (+N more)" if hidden parents exist
+    if current_depth > expand_level:
+        if len(hypernyms) > 0:
+            edges.add((f"OTHERS_ANC_OF_{current_offset}_{len(hypernyms)}", current_offset))
+        return
+
+    for parent_hyp in hypernyms:
+        parent_offset = parent_hyp["Target"]
+        edges.add((parent_offset, current_offset))
+
+        parent_entry = data_dict.get(parent_offset)
+        if parent_entry:
+            all_sibs = parent_entry.get("Hyponyms", [])
+            actual_sibs = [h for h in all_sibs if h["Target"] != current_offset]
+
+            for sib_hyp in actual_sibs:
+                dropdown_options["ancestors"].setdefault(current_depth, set()).add(sib_hyp["Target"])
+
+            # Show up to `expand_level` other children (siblings) of this ancestor
+            displayed_sibs = actual_sibs[:expand_level]
+            rem_sibs = len(actual_sibs) - len(displayed_sibs)
+            if rem_sibs > 0:
+                edges.add((parent_offset, f"OTHERS_{parent_offset}_{rem_sibs}"))
+
+            for sib_hyp in displayed_sibs:
+                sib_offset = sib_hyp["Target"]
+                edges.add((parent_offset, sib_offset))
+
+                # Show "Others (+N more)" clue if this sibling has hidden children
+                sib_entry = data_dict.get(sib_offset)
+                if sib_entry:
+                    sib_hyps = sib_entry.get("Hyponyms", [])
+                    if len(sib_hyps) > 0:
+                        edges.add((sib_offset, f"OTHERS_DES_OF_{sib_offset}_{len(sib_hyps)}"))
+
+            traverse_upward_expand(
+                data_dict, parent_offset, edges, current_depth + 1, expand_level, visited_up, dropdown_options
+            )
+
+
 def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, dropdown_options):
     if not data_dict.get(target_offset):
         return
 
+    # Basic Filter (Expand: N) mode
+    if config.get("mode") == "expand":
+        expand_level = config.get("expand", 0)
+        if expand_level is None or expand_level < 0:
+            expand_level = 0
+
+        traverse_downward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options)
+        traverse_upward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options)
+        return
+
+    # Advance Filter mode
     fallback_hierarchy = config.get("hierarchy", 0)
     ancestor_layers = config.get("ancestor_layers", fallback_hierarchy)
     descendant_layers = config.get("descendant_layers", fallback_hierarchy)

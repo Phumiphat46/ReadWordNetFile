@@ -79,11 +79,12 @@
             tbMaxChild = new TextBox();
             label5 = new Label();
             tpNewFilter = new TabPage();
+            tbLayerOfAncestors = new TextBox();
+            label29 = new Label();
+            tbLayerOfDescendants = new TextBox();
             tbNewHierarchy = new TextBox();
             label27 = new Label();
             label28 = new Label();
-            label29 = new Label();
-            tbLayerOfDescendants = new TextBox();
             panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)splitContainer1).BeginInit();
             splitContainer1.Panel1.SuspendLayout();
@@ -617,6 +618,7 @@
             // 
             // tpNewFilter
             // 
+            tpNewFilter.Controls.Add(tbLayerOfAncestors);
             tpNewFilter.Controls.Add(label29);
             tpNewFilter.Controls.Add(tbLayerOfDescendants);
             tpNewFilter.Controls.Add(tbNewHierarchy);
@@ -628,6 +630,29 @@
             tpNewFilter.TabIndex = 2;
             tpNewFilter.Text = "New Filter";
             tpNewFilter.UseVisualStyleBackColor = true;
+            // 
+            // tbLayerOfAncestors
+            // 
+            tbLayerOfAncestors.Location = new Point(41, 103);
+            tbLayerOfAncestors.Name = "tbLayerOfAncestors";
+            tbLayerOfAncestors.Size = new Size(239, 27);
+            tbLayerOfAncestors.TabIndex = 86;
+            // 
+            // label29
+            // 
+            label29.AutoSize = true;
+            label29.Location = new Point(42, 152);
+            label29.Name = "label29";
+            label29.Size = new Size(224, 20);
+            label29.TabIndex = 85;
+            label29.Text = "Number of Layers of Lower Side:";
+            // 
+            // tbLayerOfDescendants
+            // 
+            tbLayerOfDescendants.Location = new Point(41, 184);
+            tbLayerOfDescendants.Name = "tbLayerOfDescendants";
+            tbLayerOfDescendants.Size = new Size(239, 27);
+            tbLayerOfDescendants.TabIndex = 84;
             // 
             // tbNewHierarchy
             // 
@@ -655,22 +680,6 @@
             label28.Size = new Size(72, 32);
             label28.TabIndex = 78;
             label28.Text = "Filter";
-            // 
-            // label29
-            // 
-            label29.AutoSize = true;
-            label29.Location = new Point(42, 152);
-            label29.Name = "label29";
-            label29.Size = new Size(224, 20);
-            label29.TabIndex = 85;
-            label29.Text = "Number of Layers of Lower Side:";
-            // 
-            // tbLayerOfDescendants
-            // 
-            tbLayerOfDescendants.Location = new Point(41, 184);
-            tbLayerOfDescendants.Name = "tbLayerOfDescendants";
-            tbLayerOfDescendants.Size = new Size(239, 27);
-            tbLayerOfDescendants.TabIndex = 84;
             // 
             // modified_111126_Parent_Child_Of_Noun
             // 
@@ -756,5 +765,6 @@
         private Label label28;
         private Label label29;
         private TextBox tbLayerOfDescendants;
+        private TextBox tbLayerOfAncestors;
     }
 }
