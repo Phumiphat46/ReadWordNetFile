@@ -250,19 +250,24 @@ namespace WordNetProgram
 
                     if (nextDepth > 0)
                     {
+                        bool createdNewLayer = false;
                         if (currentDescendantLayerCount < nextDepth)
                         {
                             txtLayerOfDescendants.Text = nextDepth.ToString();
                             if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: false))
                                 return;
+                            createdNewLayer = true;
                         }
 
                         var descSec = newFilterDropdownSections.FirstOrDefault(s => !s.IsAncestor && s.Level == nextDepth);
                         if (descSec != null)
                         {
                             descSec.ChkDescendantNodes.Checked = true;
-                            descSec.HasCustomDescendantSelection = true;
-                            descSec.CheckedDescendantNodeOffsets = new HashSet<string> { nextFocused };
+                            if (createdNewLayer || descSec.HasCustomDescendantSelection)
+                            {
+                                descSec.HasCustomDescendantSelection = true;
+                                descSec.CheckedDescendantNodeOffsets.Add(nextFocused);
+                            }
                             descSec.UpdateDescendantPickerButtonText();
                         }
                     }
@@ -307,8 +312,10 @@ namespace WordNetProgram
                         if (descSec != null)
                         {
                             descSec.ChkDescendantNodes.Checked = true;
-                            descSec.HasCustomDescendantSelection = true;
-                            descSec.CheckedDescendantNodeOffsets = new HashSet<string> { nextFocused };
+                            if (descSec.HasCustomDescendantSelection)
+                            {
+                                descSec.CheckedDescendantNodeOffsets.Add(nextFocused);
+                            }
                             descSec.UpdateDescendantPickerButtonText();
                         }
                     }
@@ -326,7 +333,10 @@ namespace WordNetProgram
                         if (ancSec != null)
                         {
                             ancSec.ChkOtherChildren.Checked = true;
-                            ancSec.CheckedOtherChildrenOffsets = new HashSet<string> { nextFocused };
+                            if (nextFocused != currentRootOffset)
+                            {
+                                ancSec.CheckedOtherChildrenOffsets.Add(nextFocused);
+                            }
                             ancSec.UpdateOtherChildrenButtonText();
                         }
                     }
