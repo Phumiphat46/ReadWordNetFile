@@ -72,13 +72,20 @@ namespace WordNetProgram
         private RichTextBox rtbEntityDetails = null;
 
         // ==========================================
-        // TOP-RIGHT ARROW BUTTONS CONTROLS
+        // TOP-RIGHT ARROW BUTTONS CONTROLS & NAV STATE
         // ==========================================
         private Panel pnlArrowButtons = null;
         private ArrowKeyButton btnArrowUp = null;
         private ArrowKeyButton btnArrowDown = null;
         private ArrowKeyButton btnArrowLeft = null;
         private ArrowKeyButton btnArrowRight = null;
+
+        private string currentRootOffset = string.Empty;
+        private string currentFocusedOffset = string.Empty;
+        private int currentFocusDepth = 0; // 0 = root, >0 = descendant level, <0 = ancestor level
+        private List<string> focusedParents = new List<string>();
+        private List<string> focusedChildren = new List<string>();
+        private List<string> focusedSiblings = new List<string>();
 
         // ==========================================
         // NEW FILTER TAB (tpNewFilter) CONTROLS
@@ -126,14 +133,8 @@ namespace WordNetProgram
 
         private readonly Dictionary<(bool IsAncestor, int Level), SavedDropdownState> savedFilterStates = new Dictionary<(bool IsAncestor, int Level), SavedDropdownState>();
 
-        // Define paths (Use backend4.py if you want SVG-only generation without the 10-node limit)
-        //private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\backend5.py";
-        // default backend path private string pythonScript = System.IO.Path.Combine(AppContext.BaseDirectory, "parent_child_backend5.py");
         private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\can_enter_hierarchy_number_parent_child_backend5.py";
-        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\No_Gemini_Merged_Thai_Noun.json";
-        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\Test_Case_Mammal_to_Offspring_of_Working_dog.noun.json";
-        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
-        private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
+        private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
 
         public modified_111126_Parent_Child_Of_Noun()
         {
@@ -230,47 +231,175 @@ namespace WordNetProgram
             return btn;
         }
 
-        private void OnArrowButtonClicked(ArrowDirectionKP direction)
+        private async void OnArrowButtonClicked(ArrowDirectionKP direction)
         {
+            if (isRunningBackend || string.IsNullOrEmpty(currentRootOffset))
+                return;
+
+            string nextFocused = null;
+            int nextDepth = currentFocusDepth;
+
             switch (direction)
             {
-                case ArrowDirectionKP.Up:
-                    MessageBox.Show("You are clicking on the Up arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    break;
                 case ArrowDirectionKP.Down:
-                    MessageBox.Show("You are clicking on the Down arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    if (focusedChildren.Count == 0) return;
+
+                    nextFocused = focusedChildren[0];
+                    nextDepth = currentFocusDepth + 1;
+                    isBasicExpandMode = false;
+
+                    if (nextDepth > 0)
+                    {
+                        if (currentDescendantLayerCount < nextDepth)
+                        {
+                            txtLayerOfDescendants.Text = nextDepth.ToString();
+                            if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: false))
+                                return;
+                        }
+
+                        var descSec = newFilterDropdownSections.FirstOrDefault(s => !s.IsAncestor && s.Level == nextDepth);
+                        if (descSec != null)
+                        {
+                            descSec.ChkDescendantNodes.Checked = true;
+                            descSec.HasCustomDescendantSelection = true;
+                            descSec.CheckedDescendantNodeOffsets = new HashSet<string> { nextFocused };
+                            descSec.UpdateDescendantPickerButtonText();
+                        }
+                    }
                     break;
-                case ArrowDirectionKP.Left:
-                    MessageBox.Show("You are clicking on the Left arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+                case ArrowDirectionKP.Up:
+                    if (focusedParents.Count == 0) return;
+
+                    nextFocused = focusedParents[0];
+                    nextDepth = currentFocusDepth - 1;
+                    isBasicExpandMode = false;
+
+                    if (nextDepth < 0)
+                    {
+                        int neededAncLayers = Math.Abs(nextDepth);
+                        if (currentAncestorLayerCount < neededAncLayers)
+                        {
+                            txtLayerOfAncestors.Text = neededAncLayers.ToString();
+                            if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: false))
+                                return;
+                        }
+                    }
                     break;
+
                 case ArrowDirectionKP.Right:
-                    MessageBox.Show("You are clicking on the Right arrow button.", "Button Notification", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                case ArrowDirectionKP.Left:
+                    if (focusedSiblings.Count <= 1) return;
+
+                    int idx = focusedSiblings.IndexOf(currentFocusedOffset);
+                    if (idx < 0) return;
+
+                    int nextIdx = (direction == ArrowDirectionKP.Right)
+                        ? (idx + 1) % focusedSiblings.Count
+                        : (idx - 1 + focusedSiblings.Count) % focusedSiblings.Count;
+
+                    nextFocused = focusedSiblings[nextIdx];
+                    isBasicExpandMode = false;
+
+                    if (currentFocusDepth > 0)
+                    {
+                        var descSec = newFilterDropdownSections.FirstOrDefault(s => !s.IsAncestor && s.Level == currentFocusDepth);
+                        if (descSec != null)
+                        {
+                            descSec.ChkDescendantNodes.Checked = true;
+                            descSec.HasCustomDescendantSelection = true;
+                            descSec.CheckedDescendantNodeOffsets = new HashSet<string> { nextFocused };
+                            descSec.UpdateDescendantPickerButtonText();
+                        }
+                    }
+                    else
+                    {
+                        int ancLevel = Math.Abs(currentFocusDepth) + 1;
+                        if (currentAncestorLayerCount < ancLevel)
+                        {
+                            txtLayerOfAncestors.Text = ancLevel.ToString();
+                            if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: false))
+                                return;
+                        }
+
+                        var ancSec = newFilterDropdownSections.FirstOrDefault(s => s.IsAncestor && s.Level == ancLevel);
+                        if (ancSec != null)
+                        {
+                            ancSec.ChkOtherChildren.Checked = true;
+                            ancSec.CheckedOtherChildrenOffsets = new HashSet<string> { nextFocused };
+                            ancSec.UpdateOtherChildrenButtonText();
+                        }
+                    }
                     break;
             }
 
-            if (svgViewer?.Document?.Body == null) return;
+            if (string.IsNullOrEmpty(nextFocused))
+                return;
 
-            const int step = 100;
-            var docElem = svgViewer.Document.GetElementsByTagName("html")[0];
+            currentFocusedOffset = nextFocused;
+            currentFocusDepth = nextDepth;
 
-            switch (direction)
+            isRunningBackend = true;
+            btGenGraph.Enabled = false;
+            this.Cursor = Cursors.WaitCursor;
+
+            try
             {
-                case ArrowDirectionKP.Up:
-                    svgViewer.Document.Body.ScrollTop = Math.Max(0, svgViewer.Document.Body.ScrollTop - step);
-                    if (docElem != null) docElem.ScrollTop = Math.Max(0, docElem.ScrollTop - step);
-                    break;
-                case ArrowDirectionKP.Down:
-                    svgViewer.Document.Body.ScrollTop += step;
-                    if (docElem != null) docElem.ScrollTop += step;
-                    break;
-                case ArrowDirectionKP.Left:
-                    svgViewer.Document.Body.ScrollLeft = Math.Max(0, svgViewer.Document.Body.ScrollLeft - step);
-                    if (docElem != null) docElem.ScrollLeft = Math.Max(0, docElem.ScrollLeft - step);
-                    break;
-                case ArrowDirectionKP.Right:
-                    svgViewer.Document.Body.ScrollLeft += step;
-                    if (docElem != null) docElem.ScrollLeft += step;
-                    break;
+                await RunPythonBackendAsync(lastRenderedQuery);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btGenGraph.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
+        }
+
+        private void ParseNavInfo(string pythonOutput)
+        {
+            focusedParents.Clear();
+            focusedChildren.Clear();
+            focusedSiblings.Clear();
+
+            if (!pythonOutput.Contains("NAV_START")) return;
+
+            string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            bool capture = false;
+
+            foreach (string line in lines)
+            {
+                if (line == "NAV_END") capture = false;
+                if (capture)
+                {
+                    int sep = line.IndexOf('|');
+                    if (sep <= 0) continue;
+
+                    string key = line.Substring(0, sep).Trim();
+                    string val = line.Substring(sep + 1).Trim();
+
+                    switch (key)
+                    {
+                        case "ROOT":
+                            currentRootOffset = val;
+                            break;
+                        case "FOCUSED":
+                            currentFocusedOffset = val;
+                            break;
+                        case "PARENTS":
+                            if (!string.IsNullOrEmpty(val))
+                                focusedParents = val.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                            break;
+                        case "CHILDREN":
+                            if (!string.IsNullOrEmpty(val))
+                                focusedChildren = val.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                            break;
+                        case "SIBLINGS":
+                            if (!string.IsNullOrEmpty(val))
+                                focusedSiblings = val.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                            break;
+                    }
+                }
+                if (line == "NAV_START") capture = true;
             }
         }
 
@@ -1400,7 +1529,11 @@ namespace WordNetProgram
                 .Where(s => !s.IsAncestor)
                 .Select(FormatDescendantJson);
 
-            string json = $"{{\"ancestor_layers\":{ancestorLayers}," +
+            string focusedJson = string.IsNullOrEmpty(currentFocusedOffset)
+                ? ""
+                : $"\"focused_offset\":\"{currentFocusedOffset}\",";
+
+            string json = $"{{{focusedJson}\"ancestor_layers\":{ancestorLayers}," +
                           $"\"descendant_layers\":{descendantLayers}," +
                           $"\"ancestors\":{{{string.Join(",", ancEntries)}}}," +
                           $"\"descendants\":{{{string.Join(",", descEntries)}}}}}";
@@ -2550,10 +2683,13 @@ namespace WordNetProgram
 
         private async Task RunPythonBackendAsync(string query)
         {
-            // When searching for a new word/offset, reset descendant selections so all descendants auto-select
+            // When searching for a new word/offset, reset descendant selections and navigation focus
             if (!string.Equals(query, lastRenderedQuery, StringComparison.OrdinalIgnoreCase))
             {
                 ResetDescendantAutoSelection();
+                currentRootOffset = string.Empty;
+                currentFocusedOffset = string.Empty;
+                currentFocusDepth = 0;
             }
 
             string configBase64;
@@ -2640,6 +2776,7 @@ namespace WordNetProgram
                 else if (output.Contains("SUCCESS:"))
                 {
                     lastRenderedQuery = query;
+                    ParseNavInfo(output);
 
                     displayedSynsets.Clear();
                     if (output.Contains("SYNSETS_START"))

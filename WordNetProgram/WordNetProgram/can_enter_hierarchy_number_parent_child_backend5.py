@@ -646,6 +646,7 @@ def main():
         target_synset = target_synsets[0]
 
     target_offset = target_synset["Offset"]
+    focused_offset = target_offset
     edges = set()
     dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
 
@@ -656,6 +657,10 @@ def main():
         except Exception as e:
             print(f"ERROR: Invalid new-filter config. {e}")
             sys.exit(1)
+
+        req_focused = new_filter_config.get("focused_offset")
+        if req_focused and req_focused in data_dict:
+            focused_offset = req_focused
 
         build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options)
     else:
@@ -689,9 +694,13 @@ def main():
         all_nodes.add(parent_offset)
         all_nodes.add(child_offset)
 
+    # Fallback to target_offset if the previously focused node is no longer displayed
+    if focused_offset not in all_nodes:
+        focused_offset = target_offset
+
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
-        if node_id == target_offset:
+        if node_id == focused_offset:
             dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFE0B2" penwidth=2]')
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
@@ -703,13 +712,33 @@ def main():
 
     # Collect all real synsets displayed in the graph (excluding "OTHERS_" summary nodes)
     real_synsets = [n for n in all_nodes if not str(n).startswith("OTHERS_")]
-    other_synsets = sorted([n for n in real_synsets if n != target_offset], reverse=True)
-    ordered_synsets = [target_offset] + other_synsets
+    other_synsets = sorted([n for n in real_synsets if n != focused_offset], reverse=True)
+    ordered_synsets = [focused_offset] + other_synsets
+
+    # Gather navigation neighbors for the focused node
+    focused_entry = data_dict.get(focused_offset, {})
+    focused_parents = [h["Target"] for h in focused_entry.get("Hypernyms", [])]
+    focused_children = [h["Target"] for h in focused_entry.get("Hyponyms", [])]
+
+    focused_siblings = []
+    if focused_parents:
+        visible_parents = [p for p in focused_parents if p in all_nodes]
+        nav_parent = visible_parents[0] if visible_parents else focused_parents[0]
+        parent_entry = data_dict.get(nav_parent, {})
+        focused_siblings = [h["Target"] for h in parent_entry.get("Hyponyms", [])]
 
     output_filename = f"hypernym_tree_{target_offset}"
     try:
         dot.render(output_filename, format="svg", view=False)
         output_path = os.path.abspath(output_filename + ".svg")
+
+        print("NAV_START")
+        print(f"ROOT|{target_offset}")
+        print(f"FOCUSED|{focused_offset}")
+        print(f"PARENTS|{','.join(focused_parents)}")
+        print(f"CHILDREN|{','.join(focused_children)}")
+        print(f"SIBLINGS|{','.join(focused_siblings)}")
+        print("NAV_END")
 
         print("SYNSETS_START")
         for synset_id in ordered_synsets:
