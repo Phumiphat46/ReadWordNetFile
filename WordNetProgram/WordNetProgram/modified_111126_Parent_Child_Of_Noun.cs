@@ -83,6 +83,8 @@ namespace WordNetProgram
         private string currentRootOffset = string.Empty;
         private string currentFocusedOffset = string.Empty;
         private int currentFocusDepth = 0; // 0 = root, >0 = descendant level, <0 = ancestor level
+        private int currentLateralAncestorLevel = 0; // 0 = main trunk; >0 = Other Child branch of this Ancestor level
+        private int currentLateralDepth = 0;         // 0 = on the Other Child itself; >0 = depth below that Other Child
         private List<string> focusedParents = new List<string>();
         private List<string> focusedChildren = new List<string>();
         private List<string> focusedSiblings = new List<string>();
@@ -133,8 +135,14 @@ namespace WordNetProgram
 
         private readonly Dictionary<(bool IsAncestor, int Level), SavedDropdownState> savedFilterStates = new Dictionary<(bool IsAncestor, int Level), SavedDropdownState>();
 
+        // Define paths (Use backend4.py if you want SVG-only generation without the 10-node limit)
+        //private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\backend5.py";
+        // default backend path private string pythonScript = System.IO.Path.Combine(AppContext.BaseDirectory, "parent_child_backend5.py");
         private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\can_enter_hierarchy_number_parent_child_backend5.py";
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\No_Gemini_Merged_Thai_Noun.json";
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\Test_Case_Mammal_to_Offspring_of_Working_dog.noun.json";
         private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
+        //private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
 
         public modified_111126_Parent_Child_Of_Noun()
         {
@@ -238,6 +246,8 @@ namespace WordNetProgram
 
             string nextFocused = null;
             int nextDepth = currentFocusDepth;
+            int nextLateralAncLevel = currentLateralAncestorLevel;
+            int nextLateralDepth = currentLateralDepth;
 
             switch (direction)
             {
@@ -248,8 +258,35 @@ namespace WordNetProgram
                     nextDepth = currentFocusDepth + 1;
                     isBasicExpandMode = false;
 
-                    if (nextDepth > 0)
+                    if (currentLateralAncestorLevel > 0)
                     {
+                        // Expanding downward inside an Ancestor's "Other Children" lateral branch
+                        nextLateralDepth = currentLateralDepth + 1;
+
+                        var ancSec = newFilterDropdownSections.FirstOrDefault(
+                            s => s.IsAncestor && s.Level == currentLateralAncestorLevel);
+
+                        if (ancSec != null)
+                        {
+                            ancSec.ChkDepth.Checked = true;
+
+                            int existingDepth = 0;
+                            int.TryParse(ancSec.TxtDepth.Text.Trim(), out existingDepth);
+                            if (existingDepth < nextLateralDepth)
+                            {
+                                ancSec.TxtDepth.Text = nextLateralDepth.ToString();
+                            }
+
+                            if (!ancSec.CheckedDepthNodeOffsets.ContainsKey(nextLateralDepth))
+                                ancSec.CheckedDepthNodeOffsets[nextLateralDepth] = new HashSet<string>();
+
+                            ancSec.CheckedDepthNodeOffsets[nextLateralDepth].Add(nextFocused);
+                            ancSec.UpdateDepthPickerButtonText(nextLateralDepth);
+                        }
+                    }
+                    else if (nextDepth > 0)
+                    {
+                        // Expanding downward on the main trunk (descendants of root)
                         bool createdNewLayer = false;
                         if (currentDescendantLayerCount < nextDepth)
                         {
@@ -280,7 +317,21 @@ namespace WordNetProgram
                     nextDepth = currentFocusDepth - 1;
                     isBasicExpandMode = false;
 
-                    if (nextDepth < 0)
+                    if (currentLateralAncestorLevel > 0)
+                    {
+                        if (currentLateralDepth > 0)
+                        {
+                            // Moving up within the lateral branch
+                            nextLateralDepth = currentLateralDepth - 1;
+                        }
+                        else
+                        {
+                            // Moving up from an Other Child back to the main-trunk Ancestor
+                            nextLateralAncLevel = 0;
+                            nextLateralDepth = 0;
+                        }
+                    }
+                    else if (nextDepth < 0)
                     {
                         int neededAncLayers = Math.Abs(nextDepth);
                         if (currentAncestorLayerCount < neededAncLayers)
@@ -306,8 +357,24 @@ namespace WordNetProgram
                     nextFocused = focusedSiblings[nextIdx];
                     isBasicExpandMode = false;
 
-                    if (currentFocusDepth > 0)
+                    if (currentLateralAncestorLevel > 0 && currentLateralDepth > 0)
                     {
+                        // Moving among siblings inside a lateral branch's depth level
+                        var ancSec = newFilterDropdownSections.FirstOrDefault(
+                            s => s.IsAncestor && s.Level == currentLateralAncestorLevel);
+
+                        if (ancSec != null)
+                        {
+                            if (!ancSec.CheckedDepthNodeOffsets.ContainsKey(currentLateralDepth))
+                                ancSec.CheckedDepthNodeOffsets[currentLateralDepth] = new HashSet<string>();
+
+                            ancSec.CheckedDepthNodeOffsets[currentLateralDepth].Add(nextFocused);
+                            ancSec.UpdateDepthPickerButtonText(currentLateralDepth);
+                        }
+                    }
+                    else if (currentLateralAncestorLevel == 0 && currentFocusDepth > 0)
+                    {
+                        // Moving among siblings on the main trunk's descendant levels
                         var descSec = newFilterDropdownSections.FirstOrDefault(s => !s.IsAncestor && s.Level == currentFocusDepth);
                         if (descSec != null)
                         {
@@ -321,7 +388,11 @@ namespace WordNetProgram
                     }
                     else
                     {
-                        int ancLevel = Math.Abs(currentFocusDepth) + 1;
+                        // Moving among Other Children of an Ancestor (or back to the main-trunk node)
+                        int ancLevel = (currentLateralAncestorLevel > 0)
+                            ? currentLateralAncestorLevel
+                            : Math.Abs(currentFocusDepth) + 1;
+
                         if (currentAncestorLayerCount < ancLevel)
                         {
                             txtLayerOfAncestors.Text = ancLevel.ToString();
@@ -330,14 +401,27 @@ namespace WordNetProgram
                         }
 
                         var ancSec = newFilterDropdownSections.FirstOrDefault(s => s.IsAncestor && s.Level == ancLevel);
-                        if (ancSec != null)
+                        bool isMainTrunkNode = (nextFocused == currentRootOffset) ||
+                                               (ancSec != null &&
+                                                ancSec.AllOtherChildrenItems.Count > 0 &&
+                                                !ancSec.AllOtherChildrenItems.Any(item => item.Offset == nextFocused));
+
+                        if (isMainTrunkNode)
                         {
-                            ancSec.ChkOtherChildren.Checked = true;
-                            if (nextFocused != currentRootOffset)
+                            nextLateralAncLevel = 0;
+                            nextLateralDepth = 0;
+                        }
+                        else
+                        {
+                            nextLateralAncLevel = ancLevel;
+                            nextLateralDepth = 0;
+
+                            if (ancSec != null)
                             {
+                                ancSec.ChkOtherChildren.Checked = true;
                                 ancSec.CheckedOtherChildrenOffsets.Add(nextFocused);
+                                ancSec.UpdateOtherChildrenButtonText();
                             }
-                            ancSec.UpdateOtherChildrenButtonText();
                         }
                     }
                     break;
@@ -348,6 +432,8 @@ namespace WordNetProgram
 
             currentFocusedOffset = nextFocused;
             currentFocusDepth = nextDepth;
+            currentLateralAncestorLevel = nextLateralAncLevel;
+            currentLateralDepth = nextLateralDepth;
 
             isRunningBackend = true;
             btGenGraph.Enabled = false;
@@ -2700,6 +2786,8 @@ namespace WordNetProgram
                 currentRootOffset = string.Empty;
                 currentFocusedOffset = string.Empty;
                 currentFocusDepth = 0;
+                currentLateralAncestorLevel = 0;
+                currentLateralDepth = 0;
             }
 
             string configBase64;
