@@ -102,6 +102,7 @@ namespace WordNetProgram
         private bool isBasicExpandMode = true;
         private bool isRunningBackend = false;
         private bool hasPendingExpandRefresh = false;
+        private bool isResettingFilters = false;
         private Panel pnlAdvanceFilterHeader = null;
         private FlowLayoutPanel pnlAdvanceFilterContent = null;
         private Label lblAdvanceFilterChevron = null;
@@ -574,8 +575,8 @@ namespace WordNetProgram
             txtLayerOfAncestors.KeyDown += TbLayerCount_KeyDown;
             txtLayerOfDescendants.KeyPress += TbLayerCount_KeyPress;
             txtLayerOfDescendants.KeyDown += TbLayerCount_KeyDown;
-            txtLayerOfAncestors.TextChanged += (s, e) => isBasicExpandMode = false;
-            txtLayerOfDescendants.TextChanged += (s, e) => isBasicExpandMode = false;
+            txtLayerOfAncestors.TextChanged += (s, e) => { if (!isResettingFilters) isBasicExpandMode = false; };
+            txtLayerOfDescendants.TextChanged += (s, e) => { if (!isResettingFilters) isBasicExpandMode = false; };
 
             // Dynamic Ancestor / Descendant dropdown sections INSIDE "Advance Filter"
             pnlNewFilterSections = new FlowLayoutPanel
@@ -613,7 +614,43 @@ namespace WordNetProgram
             pnlNewFilterMainFlow.Controls.Add(pnlAdvanceFilterHeader);
             pnlNewFilterMainFlow.Controls.Add(pnlAdvanceFilterContent);
 
+            // ==========================================
+            // BOTTOM CLEAR FILTER BAR
+            // ==========================================
+            Panel pnlClearFilterBar = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = 48,
+                BackColor = Color.FromArgb(245, 245, 245),
+                Padding = new Padding(12, 9, 12, 9)
+            };
+
+            Panel topBorder = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 1,
+                BackColor = Color.FromArgb(220, 220, 220)
+            };
+
+            Button btnClearNewFilter = new Button
+            {
+                Text = "Clear Filter",
+                Size = new Size(110, 30),
+                Location = new Point(12, 9),
+                BackColor = Color.White,
+                ForeColor = Color.FromArgb(40, 40, 40),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 9f),
+                Cursor = Cursors.Hand
+            };
+            btnClearNewFilter.FlatAppearance.BorderColor = Color.FromArgb(180, 180, 180);
+            btnClearNewFilter.Click += BtnClearNewFilter_Click;
+
+            pnlClearFilterBar.Controls.Add(btnClearNewFilter);
+            pnlClearFilterBar.Controls.Add(topBorder);
+
             tpNewFilter.Controls.Add(pnlNewFilterMainFlow);
+            tpNewFilter.Controls.Add(pnlClearFilterBar);
         }
 
         private Panel CreateLabeledNumericUpDownRow(string labelText, int rowWidth, out NumericUpDown numericUpDown)
@@ -693,6 +730,9 @@ namespace WordNetProgram
 
         private async void NudExpand_ValueChanged(object sender, EventArgs e)
         {
+            if (isResettingFilters)
+                return;
+
             isBasicExpandMode = true;
 
             string query = tbSynsetWord.Text.Trim();
@@ -1969,6 +2009,61 @@ namespace WordNetProgram
                 isRunningBackend = false;
                 btGenGraph.Enabled = true;
                 this.Cursor = Cursors.Default;
+            }
+        }
+
+        private async void BtnClearNewFilter_Click(object sender, EventArgs e)
+        {
+            if (isRunningBackend)
+                return;
+
+            isResettingFilters = true;
+            try
+            {
+                if (nudExpand != null)
+                    nudExpand.Value = 0;
+
+                if (txtLayerOfAncestors != null)
+                    txtLayerOfAncestors.Text = string.Empty;
+
+                if (txtLayerOfDescendants != null)
+                    txtLayerOfDescendants.Text = string.Empty;
+
+                // Dispose dynamic Ancestor/Descendant sections and clear remembered checkbox/depth states
+                GenerateNewFilterDropdowns(0, 0);
+                savedFilterStates.Clear();
+
+                isBasicExpandMode = true;
+
+                // Reset arrow-key navigation state back to the root node
+                currentFocusedOffset = currentRootOffset;
+                currentFocusDepth = 0;
+                currentLateralAncestorLevel = 0;
+                currentLateralDepth = 0;
+            }
+            finally
+            {
+                isResettingFilters = false;
+            }
+
+            // Re-render the graph with cleared filters if a synset is already searched
+            string query = tbSynsetWord.Text.Trim();
+            if (!string.IsNullOrEmpty(query))
+            {
+                isRunningBackend = true;
+                btGenGraph.Enabled = false;
+                this.Cursor = Cursors.WaitCursor;
+
+                try
+                {
+                    await RunPythonBackendAsync(query);
+                }
+                finally
+                {
+                    isRunningBackend = false;
+                    btGenGraph.Enabled = true;
+                    this.Cursor = Cursors.Default;
+                }
             }
         }
 
