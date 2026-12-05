@@ -1,5 +1,387 @@
 [
 {
+    "Offset": "00001740",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "entity"
+    ],
+    "Gloss": "that which is perceived or known or inferred to have its own distinct existence (living or nonliving)",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "เอกลักษณ์"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
+    "Offset": "00001930",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "physical_entity"
+    ],
+    "Gloss": "an entity that has physical existence",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "รูปธรรม",
+      "สิ่งที่เป็นรูปธรรม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001740",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00002452",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "00002684",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "00007347",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "00020827",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "00029677",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "14580597",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00002452",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "thing"
+    ],
+    "Gloss": "a separate and self-contained entity",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "ของ",
+      "สิ่ง"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
+    "Offset": "00002684",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "object",
+      "physical_object"
+    ],
+    "Gloss": "a tangible and visible entity; an entity that can cast a shadow; \"it was full of rackets, balls and other objects",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "ของ",
+      "วัตถุ"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00003553",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00532607",
+        "POS": "v",
+        "SourceTarget": "0105"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00007347",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "causal_agent",
+      "cause",
+      "causal_agency"
+    ],
+    "Gloss": "any entity that produces an effect or is responsible for events or results",
+    "ThaiWordsCount": "3",
+    "ThaiWords": [
+      "ผู้กระทำเหตุการณ์",
+      "ผู้เป็นสาเหตุ",
+      "ผู้ก่อให้เกิดเหตุการณ์"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00323199",
+        "POS": "a",
+        "SourceTarget": "0201"
+      },
+      {
+        "Target": "01645601",
+        "POS": "v",
+        "SourceTarget": "0201"
+      },
+      {
+        "Target": "00770437",
+        "POS": "v",
+        "SourceTarget": "0203"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00020827",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "matter"
+    ],
+    "Gloss": "that which has mass and occupies space; \"physicists study both the nature of matter and the forces which govern it",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "วัตถุ",
+      "สสาร"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00029677",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "process",
+      "physical_process"
+    ],
+    "Gloss": "a sustained phenomenon or one marked by gradual changes through a series of states; \"events now in process\"; \"the process of calcification begins later for boys than for girls",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "กระบวนการ",
+      "กระบวนการทางกายภาพ"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "14580597",
+    "LexFileNum": "27",
+    "SynsetType": "n",
+    "Words": [
+      "substance"
+    ],
+    "Gloss": "material of a particular kind or constitution; \"the immune response recognizes invading substances",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สาร"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
     "Offset": "00003553",
     "LexFileNum": "03",
     "SynsetType": "n",
@@ -14,7 +396,13 @@
     ],
     "ThaiWordsSource": "Dhanon",
     "Antonyms": [],
-    "Hypernyms": [],
+    "Hypernyms": [
+	  {
+        "Target": "00002684",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+	],
     "Hyponyms": [
       {
         "Target": "00004258",
