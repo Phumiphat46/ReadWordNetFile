@@ -89,6 +89,13 @@ namespace WordNetProgram
         private List<string> focusedChildren = new List<string>();
         private List<string> focusedSiblings = new List<string>();
 
+        // Snapshot of the latest Expand mode state so switching to Advance Filter preserves displayed nodes
+        private int lastExpandSnapshotLevel = 0;
+        private readonly Dictionary<int, HashSet<string>> lastExpandAncSelected = new Dictionary<int, HashSet<string>>();
+        private readonly Dictionary<int, HashSet<string>> lastExpandDescSelected = new Dictionary<int, HashSet<string>>();
+        private readonly Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>> lastDropdownOptionsCache =
+            new Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>>();
+
         // ==========================================
         // NEW FILTER TAB (tpNewFilter) CONTROLS
         // ==========================================
@@ -240,10 +247,90 @@ namespace WordNetProgram
             return btn;
         }
 
+        // Snapshots the current Expand mode state into Advance Filter controls before switching modes
+        private void SnapshotExpandModeToAdvanceFilter()
+        {
+            int level = lastExpandSnapshotLevel;
+
+            isResettingFilters = true;
+            try
+            {
+                if (txtLayerOfAncestors != null)
+                    txtLayerOfAncestors.Text = level.ToString();
+
+                if (txtLayerOfDescendants != null)
+                    txtLayerOfDescendants.Text = level.ToString();
+
+                GenerateNewFilterDropdowns(level, level);
+
+                foreach (var section in newFilterDropdownSections)
+                {
+                    var cacheKey = (section.IsAncestor, section.Level);
+                    var cachedItems = lastDropdownOptionsCache.TryGetValue(cacheKey, out var list)
+                        ? list.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList()
+                        : new List<SynsetDropdownItem>();
+
+                    if (section.IsAncestor)
+                    {
+                        section.ChkOtherChildren.Checked = true;
+                        section.ChkDepth.Checked = true;
+                        section.TxtDepth.Text = "0";
+                        section.RebuildDepthLimitRows();
+
+                        var selectedAnc = lastExpandAncSelected.TryGetValue(section.Level, out var ancSet)
+                            ? new HashSet<string>(ancSet)
+                            : new HashSet<string>();
+
+                        section.PopulateOtherChildrenOptions(cachedItems, selectedAnc);
+                        section.DepthOptionsDirty = false;
+                    }
+                    else
+                    {
+                        section.ChkDescendantNodes.Checked = true;
+                        section.HasCustomDescendantSelection = true;
+
+                        var selectedDesc = lastExpandDescSelected.TryGetValue(section.Level, out var descSet)
+                            ? new HashSet<string>(descSet)
+                            : new HashSet<string>();
+
+                        section.PopulateDescendantNodeOptions(cachedItems, selectedDesc);
+                        section.DescendantOptionsDirty = false;
+                    }
+                }
+
+                isBasicExpandMode = false;
+            }
+            finally
+            {
+                isResettingFilters = false;
+            }
+        }
+
         private async void OnArrowButtonClicked(ArrowDirectionKP direction)
         {
             if (isRunningBackend || string.IsNullOrEmpty(currentRootOffset))
                 return;
+
+            // Validate whether movement in the requested direction is possible before snapshotting
+            switch (direction)
+            {
+                case ArrowDirectionKP.Down:
+                    if (focusedChildren.Count == 0) return;
+                    break;
+                case ArrowDirectionKP.Up:
+                    if (focusedParents.Count == 0) return;
+                    break;
+                case ArrowDirectionKP.Right:
+                case ArrowDirectionKP.Left:
+                    if (focusedSiblings.Count <= 1 || focusedSiblings.IndexOf(currentFocusedOffset) < 0) return;
+                    break;
+            }
+
+            // If currently in Expand mode, snapshot all displayed Expand filters into Advance Filter mode first
+            if (isBasicExpandMode)
+            {
+                SnapshotExpandModeToAdvanceFilter();
+            }
 
             string nextFocused = null;
             int nextDepth = currentFocusDepth;
@@ -253,11 +340,8 @@ namespace WordNetProgram
             switch (direction)
             {
                 case ArrowDirectionKP.Down:
-                    if (focusedChildren.Count == 0) return;
-
                     nextFocused = focusedChildren[0];
                     nextDepth = currentFocusDepth + 1;
-                    isBasicExpandMode = false;
 
                     if (currentLateralAncestorLevel > 0)
                     {
@@ -312,11 +396,8 @@ namespace WordNetProgram
                     break;
 
                 case ArrowDirectionKP.Up:
-                    if (focusedParents.Count == 0) return;
-
                     nextFocused = focusedParents[0];
                     nextDepth = currentFocusDepth - 1;
-                    isBasicExpandMode = false;
 
                     if (currentLateralAncestorLevel > 0)
                     {
@@ -346,17 +427,12 @@ namespace WordNetProgram
 
                 case ArrowDirectionKP.Right:
                 case ArrowDirectionKP.Left:
-                    if (focusedSiblings.Count <= 1) return;
-
                     int idx = focusedSiblings.IndexOf(currentFocusedOffset);
-                    if (idx < 0) return;
-
                     int nextIdx = (direction == ArrowDirectionKP.Right)
                         ? (idx + 1) % focusedSiblings.Count
                         : (idx - 1 + focusedSiblings.Count) % focusedSiblings.Count;
 
                     nextFocused = focusedSiblings[nextIdx];
-                    isBasicExpandMode = false;
 
                     if (currentLateralAncestorLevel > 0 && currentLateralDepth > 0)
                     {
@@ -497,6 +573,50 @@ namespace WordNetProgram
                     }
                 }
                 if (line == "NAV_START") capture = true;
+            }
+        }
+
+        private void ParseExpandSnapshot(string pythonOutput)
+        {
+            if (!pythonOutput.Contains("SNAPSHOT_START")) return;
+
+            lastExpandSnapshotLevel = 0;
+            lastExpandAncSelected.Clear();
+            lastExpandDescSelected.Clear();
+
+            string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            bool capture = false;
+
+            foreach (string line in lines)
+            {
+                if (line == "SNAPSHOT_END") capture = false;
+                if (capture)
+                {
+                    string[] fields = line.Split('|');
+                    if (fields.Length >= 2 && fields[0].Trim() == "EXPAND_LEVEL" && int.TryParse(fields[1].Trim(), out int lvl))
+                    {
+                        lastExpandSnapshotLevel = lvl;
+                    }
+                    else if (fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int depthLvl))
+                    {
+                        string kind = fields[0].Trim();
+                        string offset = fields[2].Trim();
+
+                        if (kind == "ANC")
+                        {
+                            if (!lastExpandAncSelected.ContainsKey(depthLvl))
+                                lastExpandAncSelected[depthLvl] = new HashSet<string>();
+                            lastExpandAncSelected[depthLvl].Add(offset);
+                        }
+                        else if (kind == "DESC")
+                        {
+                            if (!lastExpandDescSelected.ContainsKey(depthLvl))
+                                lastExpandDescSelected[depthLvl] = new HashSet<string>();
+                            lastExpandDescSelected[depthLvl].Add(offset);
+                        }
+                    }
+                }
+                if (line == "SNAPSHOT_START") capture = true;
             }
         }
 
@@ -1727,6 +1847,15 @@ namespace WordNetProgram
                 }
             }
 
+            // Cache the latest dropdown options so Expand -> Advance Filter snapshotting has full labels
+            lastDropdownOptionsCache.Clear();
+            foreach (var kv in optionsBySection)
+            {
+                lastDropdownOptionsCache[kv.Key] = kv.Value
+                    .Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText })
+                    .ToList();
+            }
+
             foreach (var section in newFilterDropdownSections)
             {
                 var key = (section.IsAncestor, section.Level);
@@ -2032,6 +2161,11 @@ namespace WordNetProgram
                 // Dispose dynamic Ancestor/Descendant sections and clear remembered checkbox/depth states
                 GenerateNewFilterDropdowns(0, 0);
                 savedFilterStates.Clear();
+
+                lastExpandSnapshotLevel = 0;
+                lastExpandAncSelected.Clear();
+                lastExpandDescSelected.Clear();
+                lastDropdownOptionsCache.Clear();
 
                 isBasicExpandMode = true;
 
@@ -2970,6 +3104,7 @@ namespace WordNetProgram
                 {
                     lastRenderedQuery = query;
                     ParseNavInfo(output);
+                    ParseExpandSnapshot(output);
 
                     displayedSynsets.Clear();
                     if (output.Contains("SYNSETS_START"))

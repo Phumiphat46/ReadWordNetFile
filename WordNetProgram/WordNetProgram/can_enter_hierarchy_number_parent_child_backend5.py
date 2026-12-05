@@ -411,7 +411,7 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
 # ==========================================
 # BASIC FILTER (Expand: N) TRAVERSAL HELPERS
 # ==========================================
-def traverse_downward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_down, dropdown_options):
+def traverse_downward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_down, dropdown_options, expand_snapshot):
     if (current_offset, current_depth) in visited_down:
         return
     visited_down.add((current_offset, current_depth))
@@ -441,13 +441,14 @@ def traverse_downward_expand(data_dict, current_offset, edges, current_depth, ex
 
     for hyp in shown_hyps:
         child_offset = hyp["Target"]
+        expand_snapshot["descendants"].setdefault(current_depth, set()).add(child_offset)
         edges.add((current_offset, child_offset))
         traverse_downward_expand(
-            data_dict, child_offset, edges, current_depth + 1, expand_level, visited_down, dropdown_options
+            data_dict, child_offset, edges, current_depth + 1, expand_level, visited_down, dropdown_options, expand_snapshot
         )
 
 
-def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_up, dropdown_options):
+def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expand_level, visited_up, dropdown_options, expand_snapshot):
     if (current_offset, current_depth) in visited_up:
         return
     visited_up.add((current_offset, current_depth))
@@ -484,6 +485,7 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
 
             for sib_hyp in displayed_sibs:
                 sib_offset = sib_hyp["Target"]
+                expand_snapshot["ancestors"].setdefault(current_depth, set()).add(sib_offset)
                 edges.add((parent_offset, sib_offset))
 
                 # Show "Others (+N more)" clue if this sibling has hidden children
@@ -494,11 +496,11 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
                         edges.add((sib_offset, f"OTHERS_DES_OF_{sib_offset}_{len(sib_hyps)}"))
 
             traverse_upward_expand(
-                data_dict, parent_offset, edges, current_depth + 1, expand_level, visited_up, dropdown_options
+                data_dict, parent_offset, edges, current_depth + 1, expand_level, visited_up, dropdown_options, expand_snapshot
             )
 
 
-def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, dropdown_options):
+def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, dropdown_options, expand_snapshot):
     if not data_dict.get(target_offset):
         return
 
@@ -508,8 +510,11 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
         if expand_level is None or expand_level < 0:
             expand_level = 0
 
-        traverse_downward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options)
-        traverse_upward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options)
+        expand_snapshot["active"] = True
+        expand_snapshot["expand_level"] = expand_level
+
+        traverse_downward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options, expand_snapshot)
+        traverse_upward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options, expand_snapshot)
         return
 
     # Advance Filter mode
@@ -649,6 +654,7 @@ def main():
     focused_offset = target_offset
     edges = set()
     dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
+    expand_snapshot = {"active": False, "expand_level": 0, "ancestors": {}, "descendants": {}}
 
     if len(sys.argv) >= 5 and sys.argv[3] == "--new-filter":
         try:
@@ -662,7 +668,7 @@ def main():
         if req_focused and req_focused in data_dict:
             focused_offset = req_focused
 
-        build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options)
+        build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
     else:
         max_children = parse_limit(sys.argv[3]) if len(sys.argv) > 3 else None
         max_grandchildren = parse_limit(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -739,6 +745,17 @@ def main():
         print(f"CHILDREN|{','.join(focused_children)}")
         print(f"SIBLINGS|{','.join(focused_siblings)}")
         print("NAV_END")
+
+        if expand_snapshot["active"]:
+            print("SNAPSHOT_START")
+            print(f"EXPAND_LEVEL|{expand_snapshot['expand_level']}")
+            for level, offsets in sorted(expand_snapshot["ancestors"].items()):
+                for off in sorted(list(offsets), reverse=True):
+                    print(f"ANC|{level}|{off}")
+            for level, offsets in sorted(expand_snapshot["descendants"].items()):
+                for off in sorted(list(offsets), reverse=True):
+                    print(f"DESC|{level}|{off}")
+            print("SNAPSHOT_END")
 
         print("SYNSETS_START")
         for synset_id in ordered_synsets:
