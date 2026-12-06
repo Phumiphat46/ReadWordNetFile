@@ -721,15 +721,17 @@ def main():
     other_synsets = sorted([n for n in real_synsets if n != focused_offset], reverse=True)
     ordered_synsets = [focused_offset] + other_synsets
 
-    # Gather navigation neighbors for the focused node
+    # Gather navigation neighbors for the focused node (prioritizing currently visible nodes)
     focused_entry = data_dict.get(focused_offset, {})
-    focused_parents = [h["Target"] for h in focused_entry.get("Hypernyms", [])]
-    focused_children = [h["Target"] for h in focused_entry.get("Hyponyms", [])]
+    raw_parents = [h["Target"] for h in focused_entry.get("Hypernyms", [])]
+    raw_children = [h["Target"] for h in focused_entry.get("Hyponyms", [])]
+
+    focused_parents = [p for p in raw_parents if p in all_nodes] + [p for p in raw_parents if p not in all_nodes]
+    focused_children = [c for c in raw_children if c in all_nodes] + [c for c in raw_children if c not in all_nodes]
 
     focused_siblings = []
     if focused_parents:
-        visible_parents = [p for p in focused_parents if p in all_nodes]
-        nav_parent = visible_parents[0] if visible_parents else focused_parents[0]
+        nav_parent = focused_parents[0]
         parent_entry = data_dict.get(nav_parent, {})
         focused_siblings = [h["Target"] for h in parent_entry.get("Hyponyms", [])]
 
