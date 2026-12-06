@@ -142,7 +142,7 @@ def format_parent_menu_option(data_dict, offset):
         return f"{offset}: {eng_str}"
     return f"{offset}: unknown"
 
-# Formats a depth/descendant synset option with its parent name(s) so mixed branches stay clear
+# Formats a depth/descendant/ancestor synset option with its parent name(s) so mixed branches stay clear
 def format_depth_dropdown_option(data_dict, offset, parent_offsets):
     base_text = format_dropdown_option(data_dict, offset)
     parent_names = []
@@ -396,9 +396,10 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
             all_sibs = parent_entry.get("Hyponyms", [])
             actual_sibs = [h for h in all_sibs if h["Target"] != current_offset]
 
-            # Always send all available siblings so the Other Children dropdown is populated on the first run
+            # Always send all available siblings with their parent so the Other Children dropdown is grouped by parent
+            anc_bucket = dropdown_options["ancestors"].setdefault(current_depth, {})
             for sib_hyp in actual_sibs:
-                dropdown_options["ancestors"].setdefault(current_depth, set()).add(sib_hyp["Target"])
+                anc_bucket.setdefault(sib_hyp["Target"], set()).add(parent_offset)
 
             if show_other and selected_other:
                 displayed_sibs = [h for h in actual_sibs if h["Target"] in selected_other]
@@ -487,8 +488,9 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
             all_sibs = parent_entry.get("Hyponyms", [])
             actual_sibs = [h for h in all_sibs if h["Target"] != current_offset]
 
+            anc_bucket = dropdown_options["ancestors"].setdefault(current_depth, {})
             for sib_hyp in actual_sibs:
-                dropdown_options["ancestors"].setdefault(current_depth, set()).add(sib_hyp["Target"])
+                anc_bucket.setdefault(sib_hyp["Target"], set()).add(parent_offset)
 
             # Show up to `expand_level` other children (siblings) of this ancestor
             displayed_sibs = actual_sibs[:expand_level]
@@ -781,9 +783,9 @@ def main():
         print("SYNSETS_END")
 
         print("DROPDOWN_OPTIONS_START")
-        for level, offsets in sorted(dropdown_options["ancestors"].items()):
-            for off in sorted(list(offsets), reverse=True):
-                display_text = format_dropdown_option(data_dict, off).replace("|", "/")
+        for level, child_map in sorted(dropdown_options["ancestors"].items()):
+            for off in sorted(list(child_map.keys()), reverse=True):
+                display_text = format_depth_dropdown_option(data_dict, off, child_map[off]).replace("|", "/")
                 print(f"ANC|{level}|{off}|{display_text}")
 
         for level, child_map in sorted(dropdown_options["descendants"].items()):

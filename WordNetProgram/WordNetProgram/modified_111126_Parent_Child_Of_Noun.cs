@@ -44,14 +44,14 @@ namespace WordNetProgram
             public override string ToString() => DisplayText;
         }
 
-        // Group header row inside the Depth / Descendant picker (e.g., "Parent: tunicate")
+        // Group header row inside the Depth / Descendant / Ancestor picker (e.g., "Parent: tunicate")
         private class DepthParentHeaderItem
         {
             public string ParentLabel { get; set; }
             public override string ToString() => $"Parent: {ParentLabel}";
         }
 
-        // Indented child row inside the Depth / Descendant picker
+        // Indented child row inside the Depth / Descendant / Ancestor picker
         private class IndentedSynsetDropdownItem
         {
             public SynsetDropdownItem Item { get; set; }
@@ -1641,7 +1641,7 @@ namespace WordNetProgram
             int labelWidth = GetFilterLabelColumnWidth(rowFont);
             int inputLeft = 20 + labelWidth + 6;
             int inputWidth = Math.Max(100, rowWidth - inputLeft - 15);
-            int popupWidth = Math.Max(inputWidth, 340);
+            int popupWidth = Math.Max(inputWidth, 380);
 
             Panel row = new Panel
             {
@@ -1691,7 +1691,7 @@ namespace WordNetProgram
                 Text = "Select / Unselect Visible",
                 Location = new Point(8, 34),
                 AutoSize = true,
-                Font = new Font("Segoe UI", 9f, FontStyle.Bold)
+                Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
             };
 
             section.ClbOtherChildren = new CheckedListBox
@@ -1701,7 +1701,7 @@ namespace WordNetProgram
                 CheckOnClick = true,
                 HorizontalScrollbar = true,
                 BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Tahoma", 9f)
+                Font = new Font("Tahoma", 8.5f)
             };
 
             section.TxtOtherChildrenSearch.TextChanged += (s, e) =>
@@ -1718,10 +1718,10 @@ namespace WordNetProgram
                 for (int i = 0; i < section.ClbOtherChildren.Items.Count; i++)
                 {
                     section.ClbOtherChildren.SetItemChecked(i, checkAll);
-                    if (section.ClbOtherChildren.Items[i] is SynsetDropdownItem synItem)
+                    if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem indented)
                     {
-                        if (checkAll) section.CheckedOtherChildrenOffsets.Add(synItem.Offset);
-                        else section.CheckedOtherChildrenOffsets.Remove(synItem.Offset);
+                        if (checkAll) section.CheckedOtherChildrenOffsets.Add(indented.Item.Offset);
+                        else section.CheckedOtherChildrenOffsets.Remove(indented.Item.Offset);
                     }
                 }
                 section.IsUpdatingOtherChildrenChecks = false;
@@ -1734,25 +1734,68 @@ namespace WordNetProgram
             {
                 if (section.IsUpdatingOtherChildrenChecks) return;
 
-                if (section.ClbOtherChildren.Items[e.Index] is SynsetDropdownItem synItem)
+                bool isChecked = (e.NewValue == CheckState.Checked);
+                object clickedObj = section.ClbOtherChildren.Items[e.Index];
+
+                if (clickedObj is DepthParentHeaderItem header)
                 {
-                    if (e.NewValue == CheckState.Checked)
-                        section.CheckedOtherChildrenOffsets.Add(synItem.Offset);
-                    else
-                        section.CheckedOtherChildrenOffsets.Remove(synItem.Offset);
+                    section.ClbOtherChildren.BeginInvoke((Action)(() =>
+                    {
+                        section.IsUpdatingOtherChildrenChecks = true;
+                        for (int i = 0; i < section.ClbOtherChildren.Items.Count; i++)
+                        {
+                            if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child &&
+                                child.ParentLabel == header.ParentLabel)
+                            {
+                                section.ClbOtherChildren.SetItemChecked(i, isChecked);
+                                if (isChecked) section.CheckedOtherChildrenOffsets.Add(child.Item.Offset);
+                                else section.CheckedOtherChildrenOffsets.Remove(child.Item.Offset);
+                            }
+                        }
+
+                        section.SyncOtherChildrenSelectAllState();
+                        section.IsUpdatingOtherChildrenChecks = false;
+
+                        section.DepthOptionsDirty = true;
+                        section.UpdateOtherChildrenButtonText();
+                    }));
                 }
-
-                this.BeginInvoke((Action)(() =>
+                else if (clickedObj is IndentedSynsetDropdownItem indented)
                 {
-                    section.IsUpdatingOtherChildrenChecks = true;
-                    section.ChkOtherChildrenSelectAll.Checked =
-                        (section.ClbOtherChildren.Items.Count > 0 &&
-                         section.ClbOtherChildren.CheckedItems.Count == section.ClbOtherChildren.Items.Count);
-                    section.IsUpdatingOtherChildrenChecks = false;
+                    if (isChecked) section.CheckedOtherChildrenOffsets.Add(indented.Item.Offset);
+                    else section.CheckedOtherChildrenOffsets.Remove(indented.Item.Offset);
 
-                    section.DepthOptionsDirty = true;
-                    section.UpdateOtherChildrenButtonText();
-                }));
+                    section.ClbOtherChildren.BeginInvoke((Action)(() =>
+                    {
+                        section.IsUpdatingOtherChildrenChecks = true;
+
+                        int headerIndex = -1;
+                        bool allGroupChecked = true;
+                        for (int i = 0; i < section.ClbOtherChildren.Items.Count; i++)
+                        {
+                            if (section.ClbOtherChildren.Items[i] is DepthParentHeaderItem h &&
+                                h.ParentLabel == indented.ParentLabel)
+                            {
+                                headerIndex = i;
+                            }
+                            else if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child &&
+                                     child.ParentLabel == indented.ParentLabel)
+                            {
+                                if (!section.ClbOtherChildren.GetItemChecked(i))
+                                    allGroupChecked = false;
+                            }
+                        }
+
+                        if (headerIndex >= 0)
+                            section.ClbOtherChildren.SetItemChecked(headerIndex, allGroupChecked);
+
+                        section.SyncOtherChildrenSelectAllState();
+                        section.IsUpdatingOtherChildrenChecks = false;
+
+                        section.DepthOptionsDirty = true;
+                        section.UpdateOtherChildrenButtonText();
+                    }));
+                }
             };
 
             popupPanel.Controls.Add(section.TxtOtherChildrenSearch);
@@ -2796,28 +2839,58 @@ namespace WordNetProgram
                     BtnOtherChildren.Text = $"{count}/{total} Selected ▼";
             }
 
+            public void SyncOtherChildrenSelectAllState()
+            {
+                if (ClbOtherChildren == null || ChkOtherChildrenSelectAll == null) return;
+
+                int totalChildren = 0;
+                int checkedChildren = 0;
+
+                for (int i = 0; i < ClbOtherChildren.Items.Count; i++)
+                {
+                    if (ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem)
+                    {
+                        totalChildren++;
+                        if (ClbOtherChildren.GetItemChecked(i))
+                            checkedChildren++;
+                    }
+                }
+
+                ChkOtherChildrenSelectAll.Checked = (totalChildren > 0 && checkedChildren == totalChildren);
+            }
+
             public void ApplyOtherChildrenSearchFilter(string searchText)
             {
                 if (ClbOtherChildren == null || ChkOtherChildrenSelectAll == null) return;
 
                 string filter = (searchText ?? string.Empty).Trim();
+                var matchingItems = AllOtherChildrenItems
+                    .Where(item => string.IsNullOrEmpty(filter) ||
+                                   item.DisplayText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ToList();
+
+                var grouped = matchingItems
+                    .GroupBy(item => ExtractParentLabel(item.DisplayText));
 
                 IsUpdatingOtherChildrenChecks = true;
                 ClbOtherChildren.Items.Clear();
 
-                foreach (var item in AllOtherChildrenItems)
+                foreach (var group in grouped)
                 {
-                    if (string.IsNullOrEmpty(filter) ||
-                        item.DisplayText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
+                    bool allGroupChecked = group.All(item => CheckedOtherChildrenOffsets.Contains(item.Offset));
+                    ClbOtherChildren.Items.Add(new DepthParentHeaderItem { ParentLabel = group.Key }, allGroupChecked);
+
+                    foreach (var item in group)
                     {
                         bool isChecked = CheckedOtherChildrenOffsets.Contains(item.Offset);
-                        ClbOtherChildren.Items.Add(item, isChecked);
+                        ClbOtherChildren.Items.Add(
+                            new IndentedSynsetDropdownItem { Item = item, ParentLabel = group.Key },
+                            isChecked
+                        );
                     }
                 }
 
-                ChkOtherChildrenSelectAll.Checked =
-                    (ClbOtherChildren.Items.Count > 0 &&
-                     ClbOtherChildren.CheckedItems.Count == ClbOtherChildren.Items.Count);
+                SyncOtherChildrenSelectAllState();
                 IsUpdatingOtherChildrenChecks = false;
             }
 
