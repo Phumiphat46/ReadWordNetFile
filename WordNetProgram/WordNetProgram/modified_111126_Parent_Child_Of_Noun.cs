@@ -79,6 +79,7 @@ namespace WordNetProgram
         private ArrowKeyButton btnArrowDown = null;
         private ArrowKeyButton btnArrowLeft = null;
         private ArrowKeyButton btnArrowRight = null;
+        private ContextMenuStrip cmsParentPicker = null;
 
         private string currentRootOffset = string.Empty;
         private string currentFocusedOffset = string.Empty;
@@ -86,6 +87,7 @@ namespace WordNetProgram
         private int currentLateralAncestorLevel = 0; // 0 = main trunk; >0 = Other Child branch of this Ancestor level
         private int currentLateralDepth = 0;         // 0 = on the Other Child itself; >0 = depth below that Other Child
         private List<string> focusedParents = new List<string>();
+        private List<SynsetDropdownItem> focusedParentOptions = new List<SynsetDropdownItem>();
         private List<string> focusedChildren = new List<string>();
         private List<string> focusedSiblings = new List<string>();
 
@@ -149,8 +151,9 @@ namespace WordNetProgram
         private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\can_enter_hierarchy_number_parent_child_backend5.py";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\No_Gemini_Merged_Thai_Noun.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\Test_Case_Mammal_to_Offspring_of_Working_dog.noun.json";
-        private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
-        //private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_dairy_product_and_beverage_to_milk.json";
+        private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
 
         public modified_111126_Parent_Child_Of_Noun()
         {
@@ -175,7 +178,11 @@ namespace WordNetProgram
             // Enable pressing 'F' for Full Screen
             this.KeyPreview = true;
             this.KeyDown += modified_111126_Parent_Child_Of_Noun_KeyDown;
-            this.FormClosed += (s, e) => DisposeNewFilterDropdowns();
+            this.FormClosed += (s, e) =>
+            {
+                DisposeNewFilterDropdowns();
+                cmsParentPicker?.Dispose();
+            };
         }
 
         // ==========================================
@@ -205,6 +212,14 @@ namespace WordNetProgram
                 ArrowDirectionKP.Up,
                 new Point(pad + btnSize + gap, pad),
                 btnSize);
+
+            cmsParentPicker = new ContextMenuStrip
+            {
+                Font = new Font("Tahoma", 9f),
+                ShowImageMargin = false
+            };
+
+            btnArrowUp.MouseEnter += (s, e) => ShowParentPickerIfMultiple();
 
             btnArrowLeft = CreateNavArrowButton(
                 ArrowDirectionKP.Left,
@@ -245,6 +260,38 @@ namespace WordNetProgram
 
             btn.Click += (s, e) => OnArrowButtonClicked(direction);
             return btn;
+        }
+
+        private void ShowParentPickerIfMultiple()
+        {
+            if (isRunningBackend || string.IsNullOrEmpty(currentRootOffset))
+                return;
+
+            if (focusedParents.Count <= 1 || cmsParentPicker == null)
+                return;
+
+            if (cmsParentPicker.Visible)
+                return;
+
+            cmsParentPicker.Items.Clear();
+
+            var options = focusedParentOptions.Count > 0
+                ? focusedParentOptions
+                : focusedParents.Select(p => new SynsetDropdownItem { Offset = p, DisplayText = p }).ToList();
+
+            foreach (var parentOpt in options)
+            {
+                string chosenOffset = parentOpt.Offset;
+                ToolStripMenuItem item = new ToolStripMenuItem(parentOpt.DisplayText);
+                item.Click += (s, e) => OnArrowButtonClicked(ArrowDirectionKP.Up, chosenOffset);
+                cmsParentPicker.Items.Add(item);
+            }
+
+            // Open below-left of btnArrowUp so it stays inside the top-right corner of the form
+            cmsParentPicker.Show(
+                btnArrowUp,
+                new Point(btnArrowUp.Width, btnArrowUp.Height),
+                ToolStripDropDownDirection.BelowLeft);
         }
 
         // Snapshots the current Expand mode state into Advance Filter controls before switching modes
@@ -306,7 +353,7 @@ namespace WordNetProgram
             }
         }
 
-        private async void OnArrowButtonClicked(ArrowDirectionKP direction)
+        private async void OnArrowButtonClicked(ArrowDirectionKP direction, string selectedParentOffset = null)
         {
             if (isRunningBackend || string.IsNullOrEmpty(currentRootOffset))
                 return;
@@ -319,6 +366,12 @@ namespace WordNetProgram
                     break;
                 case ArrowDirectionKP.Up:
                     if (focusedParents.Count == 0) return;
+                    // If user clicked Up directly while there are multiple parents, open the menu instead
+                    if (focusedParents.Count > 1 && string.IsNullOrEmpty(selectedParentOffset))
+                    {
+                        ShowParentPickerIfMultiple();
+                        return;
+                    }
                     break;
                 case ArrowDirectionKP.Right:
                 case ArrowDirectionKP.Left:
@@ -396,7 +449,9 @@ namespace WordNetProgram
                     break;
 
                 case ArrowDirectionKP.Up:
-                    nextFocused = focusedParents[0];
+                    nextFocused = !string.IsNullOrEmpty(selectedParentOffset)
+                        ? selectedParentOffset
+                        : focusedParents[0];
                     nextDepth = currentFocusDepth - 1;
 
                     if (currentLateralAncestorLevel > 0)
@@ -531,6 +586,7 @@ namespace WordNetProgram
         private void ParseNavInfo(string pythonOutput)
         {
             focusedParents.Clear();
+            focusedParentOptions.Clear();
             focusedChildren.Clear();
             focusedSiblings.Clear();
 
@@ -561,6 +617,17 @@ namespace WordNetProgram
                         case "PARENTS":
                             if (!string.IsNullOrEmpty(val))
                                 focusedParents = val.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
+                            break;
+                        case "PARENT_OPT":
+                            int optSep = val.IndexOf('|');
+                            if (optSep > 0)
+                            {
+                                focusedParentOptions.Add(new SynsetDropdownItem
+                                {
+                                    Offset = val.Substring(0, optSep).Trim(),
+                                    DisplayText = val.Substring(optSep + 1).Trim()
+                                });
+                            }
                             break;
                         case "CHILDREN":
                             if (!string.IsNullOrEmpty(val))

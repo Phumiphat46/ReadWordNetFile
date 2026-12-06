@@ -129,6 +129,19 @@ def format_dropdown_option(data_dict, offset):
         eng_str = "unknown"
     return f"Synset: {offset}, TH: {thai_str}, ENG: {eng_str}"
 
+# Formats a parent option for the C# Up-arrow ContextMenuStrip
+def format_parent_menu_option(data_dict, offset):
+    entry = data_dict.get(offset)
+    if entry:
+        thai_words = entry.get("ThaiWords", [])
+        eng_words = entry.get("Words", ["unknown"])
+        eng_str = eng_words[0] if eng_words else "unknown"
+        if thai_words:
+            thai_str = ", ".join(thai_words)
+            return f"{offset}: {thai_str}, {eng_str}"
+        return f"{offset}: {eng_str}"
+    return f"{offset}: unknown"
+
 # Formats a depth/descendant synset option with its parent name(s) so mixed branches stay clear
 def format_depth_dropdown_option(data_dict, offset, parent_offsets):
     base_text = format_dropdown_option(data_dict, offset)
@@ -744,6 +757,9 @@ def main():
         print(f"ROOT|{target_offset}")
         print(f"FOCUSED|{focused_offset}")
         print(f"PARENTS|{','.join(focused_parents)}")
+        for p_off in focused_parents:
+            p_label = format_parent_menu_option(data_dict, p_off).replace("|", "/")
+            print(f"PARENT_OPT|{p_off}|{p_label}")
         print(f"CHILDREN|{','.join(focused_children)}")
         print(f"SIBLINGS|{','.join(focused_siblings)}")
         print("NAV_END")

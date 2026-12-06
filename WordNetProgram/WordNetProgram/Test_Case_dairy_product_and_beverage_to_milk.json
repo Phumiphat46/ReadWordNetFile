@@ -1,0 +1,292 @@
+[
+{
+    "Offset": "07566340",
+    "LexFileNum": "13",
+    "SynsetType": "n",
+    "Words": [
+      "foodstuff",
+      "food_product"
+    ],
+    "Gloss": "a substance that can be used or prepared for use as food",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ผลิตภัณฑ์อาหาร"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [
+      {
+        "Target": "07840804",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07843775",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
+    "Offset": "07843775",
+    "LexFileNum": "13",
+    "SynsetType": "n",
+    "Words": [
+      "dairy_product"
+    ],
+    "Gloss": "milk and butter and cheese",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ผลิตภัณฑ์นมเนย"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": 
+	[ 
+	  {
+        "Target": "07566340",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+	],
+    "Hyponyms": [
+      {
+        "Target": "07844042",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [
+      {
+        "Target": "14973303",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "07840804",
+    "LexFileNum": "13",
+    "SynsetType": "n",
+    "Words": [
+      "egg",
+      "eggs"
+    ],
+    "Gloss": "oval reproductive body of a fowl (especially a hen) used as food",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ไข่"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "07566340",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [
+      {
+        "Target": "14728724",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsPart": [
+      {
+        "Target": "07841037",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07841345",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09432430",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "01261491",
+        "POS": "v",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "01508268",
+        "POS": "v",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "07881800",
+    "LexFileNum": "13",
+    "SynsetType": "n",
+    "Words": [
+      "beverage",
+      "drink",
+      "drinkable",
+      "potable"
+    ],
+    "Gloss": "any liquid suitable for drinking; \"may I take your beverage order?",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "เครื่องดื่ม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [
+      {
+        "Target": "07844042",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00797113",
+        "POS": "a",
+        "SourceTarget": "0402"
+      },
+      {
+        "Target": "01170052",
+        "POS": "v",
+        "SourceTarget": "0201"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "07844042",
+    "LexFileNum": "13",
+    "SynsetType": "n",
+    "Words": [
+      "milk"
+    ],
+    "Gloss": "a white nutritious liquid secreted by mammals and used as food by human beings",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "นม",
+      "น้ำนม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "07843775",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07881800",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [
+      {
+        "Target": "14728724",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00434384",
+        "POS": "a",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "00194373",
+        "POS": "v",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "00194170",
+        "POS": "v",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  }
+]
