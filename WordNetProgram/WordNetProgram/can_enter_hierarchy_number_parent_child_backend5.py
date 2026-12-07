@@ -548,6 +548,72 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
     traverse_downward_new(data_dict, target_offset, edges, 1, descendant_layers, desc_cfg, set(), dropdown_options)
     traverse_upward_new(data_dict, target_offset, edges, 1, ancestor_layers, anc_cfg, set(), set(), dropdown_options)
 
+
+# ==========================================
+# DAG POST-PROCESSING (EDGE & "OTHERS" SYNC)
+# ==========================================
+def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_nodes=True):
+    real_edges = set()
+    other_anc_nodes = set()  # nodes that had an OTHERS_ANC_OF_* placeholder
+    other_des_nodes = set()  # nodes that had an OTHERS_* / OTHERS_DES_OF_* child placeholder
+
+    for u, v in edges:
+        if str(u).startswith("OTHERS_ANC_OF_"):
+            other_anc_nodes.add(v)
+        elif str(v).startswith("OTHERS_"):
+            other_des_nodes.add(u)
+        else:
+            real_edges.add((u, v))
+
+    # Collect all real synset nodes currently in the graph
+    real_nodes = {target_offset}
+    for u, v in real_edges:
+        real_nodes.add(u)
+        real_nodes.add(v)
+
+    # 1. Connect parent -> child whenever both nodes are already displayed (fixes asymmetric DAG paths)
+    if connect_visible_nodes:
+        for node_id in real_nodes:
+            entry = data_dict.get(node_id)
+            if not entry:
+                continue
+            for parent_hyp in entry.get("Hypernyms", []):
+                parent_id = parent_hyp["Target"]
+                if parent_id in real_nodes:
+                    real_edges.add((parent_id, node_id))
+
+    # Build lookup sets of actually displayed parents/children per node
+    displayed_parents = {}
+    displayed_children = {}
+    for u, v in real_edges:
+        displayed_children.setdefault(u, set()).add(v)
+        displayed_parents.setdefault(v, set()).add(u)
+
+    final_edges = set(real_edges)
+
+    # 2. Recompute ancestor "Others (+N more)" using only truly hidden parents
+    for node_id in other_anc_nodes:
+        entry = data_dict.get(node_id)
+        if not entry:
+            continue
+        all_parents = {h["Target"] for h in entry.get("Hypernyms", [])}
+        hidden_parents = len(all_parents - displayed_parents.get(node_id, set()))
+        if hidden_parents > 0:
+            final_edges.add((f"OTHERS_ANC_OF_{node_id}_{hidden_parents}", node_id))
+
+    # 3. Recompute descendant "Others (+N more)" using only truly hidden children
+    for node_id in other_des_nodes:
+        entry = data_dict.get(node_id)
+        if not entry:
+            continue
+        all_children = {h["Target"] for h in entry.get("Hyponyms", [])}
+        hidden_children = len(all_children - displayed_children.get(node_id, set()))
+        if hidden_children > 0:
+            final_edges.add((node_id, f"OTHERS_DES_OF_{node_id}_{hidden_children}"))
+
+    return final_edges
+
+
 def parse_limit(arg):
     try:
         val = int(arg)
@@ -703,6 +769,9 @@ def main():
             max_great_uncles, max_first_cousins_once_removed,
             hierarchy_level
         )
+
+    # Reconcile cross-branch DAG edges and recalculate "Others (+N more)" counts
+    edges = reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_nodes=True)
 
     dot = graphviz.Digraph(name="Tree")
     dot.attr(ranksep='1.5', nodesep='0.35', splines='polyline', concentrate='true')

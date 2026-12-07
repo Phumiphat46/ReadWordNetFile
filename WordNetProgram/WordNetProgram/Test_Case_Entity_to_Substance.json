@@ -1,0 +1,419 @@
+[
+{
+    "Offset": "00001740",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "entity"
+    ],
+    "Gloss": "that which is perceived or known or inferred to have its own distinct existence (living or nonliving)",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "เอกลักษณ์"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "00002137",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "04424418",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00001930",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "physical_entity"
+    ],
+    "Gloss": "an entity that has physical existence",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "รูปธรรม",
+      "สิ่งที่เป็นรูปธรรม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001740",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00020827",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00002137",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "abstraction",
+      "abstract_entity"
+    ],
+    "Gloss": "a general concept formed by extracting common features from specific examples",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "นามธรรม",
+      "สิ่งที่เป็นนามธรรม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001740",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00031921",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00692329",
+        "POS": "v",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00031921",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "relation"
+    ],
+    "Gloss": "an abstraction belonging to or characteristic of two entities or parts together",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "ความสัมพันธ์",
+      "รีเลชัน"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00002137",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "13809207",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "13928388",
+        "POS": "n",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "13812607",
+        "POS": "n",
+        "SourceTarget": "0103"
+      },
+      {
+        "Target": "13780719",
+        "POS": "n",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "02724417",
+        "POS": "v",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "00713167",
+        "POS": "v",
+        "SourceTarget": "0103"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "13809207",
+    "LexFileNum": "24",
+    "SynsetType": "n",
+    "Words": [
+      "part",
+      "portion",
+      "component_part",
+      "component",
+      "constituent"
+    ],
+    "Gloss": "something determined in relation to something that includes it; \"he wanted to feel a part of something bigger than himself\"; \"I read a portion of the manuscript\"; \"the smaller component is hard to reach\"; \"the animal constituent of plankton",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "ส่วนประกอบ",
+      "องค์ประกอบ"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00031921",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00019613",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "13808708",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00524693",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "04424418",
+    "LexFileNum": "06",
+    "SynsetType": "n",
+    "Words": [
+      "thing"
+    ],
+    "Gloss": "an entity that is not named specifically; \"I couldn't tell what the thing was",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สิ่ง"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001740",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00020827",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "matter"
+    ],
+    "Gloss": "that which has mass and occupies space; \"physicists study both the nature of matter and the forces which govern it",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "วัตถุ",
+      "สสาร"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00001930",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "00019613",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "00019613",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "substance"
+    ],
+    "Gloss": "the real physical matter of which a person or thing consists; \"DNA is the substance of our genes",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สาร"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00020827",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13809207",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "00625393",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  }
+]
