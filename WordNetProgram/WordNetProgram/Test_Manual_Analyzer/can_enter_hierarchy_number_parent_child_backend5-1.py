@@ -1,4 +1,5 @@
 import base64
+from collections import deque
 import json
 import graphviz
 import os
@@ -662,6 +663,46 @@ def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
     return {(u, v) for (u, v) in edges if u in path_nodes and v in path_nodes}
 
 
+# ==========================================
+# AUTO MODE: SHORTEST PATH (BFS) HELPER
+# ==========================================
+def find_shortest_path_bfs(data_dict, start_offset, goal_offsets, direction="up"):
+    """
+    Finds the shortest path from start_offset to any offset in goal_offsets using BFS.
+    direction: 'up' (Hypernyms), 'down' (Hyponyms), or 'both' (undirected).
+    Returns a list of offsets [start_offset, ..., goal_offset] or None if unreachable.
+    """
+    goal_set = set(goal_offsets)
+    if start_offset in goal_set:
+        return [start_offset]
+
+    visited = {start_offset}
+    queue = deque([[start_offset]])
+
+    while queue:
+        path = queue.popleft()
+        curr = path[-1]
+        entry = data_dict.get(curr)
+        if not entry:
+            continue
+
+        neighbors = []
+        if direction in ("up", "both"):
+            neighbors.extend(h["Target"] for h in entry.get("Hypernyms", []))
+        if direction in ("down", "both"):
+            neighbors.extend(h["Target"] for h in entry.get("Hyponyms", []))
+
+        for nxt in neighbors:
+            if nxt not in visited and nxt in data_dict:
+                new_path = path + [nxt]
+                if nxt in goal_set:
+                    return new_path
+                visited.add(nxt)
+                queue.append(new_path)
+
+    return None
+
+
 def parse_limit(arg):
     try:
         val = int(arg)
@@ -782,6 +823,8 @@ def main():
     target_offset = target_synset["Offset"]
     focused_offset = target_offset
     goal_offsets = []
+    auto_status = ""
+    auto_path = []
     edges = set()
     dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
     expand_snapshot = {"active": False, "expand_level": 0, "ancestors": {}, "descendants": {}}
@@ -804,7 +847,47 @@ def main():
             goal_matches = find_target_synsets(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
 
-        build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
+        if new_filter_config.get("mode") == "auto":
+            if not goal_offsets:
+                auto_status = "GOAL_NOT_FOUND"
+                auto_path = [target_offset]
+            else:
+                # 1. Shortest path UPWARD (X is a Y)
+                up_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="up")
+                if up_path:
+                    auto_status = "PROVED"
+                    auto_path = up_path
+                    focused_offset = up_path[-1]
+                    for i in range(len(up_path) - 1):
+                        edges.add((up_path[i + 1], up_path[i]))  # parent -> child
+                else:
+                    # 2. Shortest path DOWNWARD (Y is a subset of X)
+                    down_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="down")
+                    if down_path:
+                        auto_status = "FALSE_SUBSET"
+                        auto_path = down_path
+                        focused_offset = down_path[-1]
+                        for i in range(len(down_path) - 1):
+                            edges.add((down_path[i], down_path[i + 1]))  # parent -> child
+                    else:
+                        # 3. Shortest path UNDIRECTED (different branch via shared ancestor)
+                        both_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="both")
+                        if both_path:
+                            auto_status = "FALSE_BRANCH"
+                            auto_path = both_path
+                            focused_offset = both_path[-1]
+                            for i in range(len(both_path) - 1):
+                                u, v = both_path[i], both_path[i + 1]
+                                u_parents = {h["Target"] for h in data_dict.get(u, {}).get("Hypernyms", [])}
+                                if v in u_parents:
+                                    edges.add((v, u))  # v is parent of u
+                                else:
+                                    edges.add((u, v))  # u is parent of v
+                        else:
+                            auto_status = "NOT_CONNECTED"
+                            auto_path = [target_offset]
+        else:
+            build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
     else:
         max_children = parse_limit(sys.argv[3]) if len(sys.argv) > 3 else None
         max_grandchildren = parse_limit(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -863,11 +946,22 @@ def main():
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
 
+    false_path_edges = set()
+    if auto_status in ("FALSE_SUBSET", "FALSE_BRANCH") and len(auto_path) > 1:
+        for i in range(len(auto_path) - 1):
+            u, v = auto_path[i], auto_path[i + 1]
+            if (u, v) in edges:
+                false_path_edges.add((u, v))
+            elif (v, u) in edges:
+                false_path_edges.add((v, u))
+
     sorted_edges = sorted(list(edges), key=lambda x: (str(x[0]), str(x[1])), reverse=True)
 
     for parent_offset, child_offset in sorted_edges:
         if (parent_offset, child_offset) in proof_path_edges:
             dot.body.append(f'\t"{parent_offset}" -> "{child_offset}" [color="#00C853" penwidth=3.5]')
+        elif (parent_offset, child_offset) in false_path_edges:
+            dot.body.append(f'\t"{parent_offset}" -> "{child_offset}" [color="#E53935" penwidth=3 style="dashed"]')
         else:
             dot.body.append(f'\t"{parent_offset}" -> "{child_offset}"')
 
@@ -899,6 +993,8 @@ def main():
         print(f"ROOT|{target_offset}")
         print(f"FOCUSED|{focused_offset}")
         print(f"GOAL_OFFSETS|{','.join(goal_offsets)}")
+        print(f"AUTO_STATUS|{auto_status}")
+        print(f"AUTO_PATH|{','.join(auto_path)}")
         print(f"PARENTS|{','.join(focused_parents)}")
         for p_off in focused_parents:
             p_label = format_parent_menu_option(data_dict, p_off).replace("|", "/")

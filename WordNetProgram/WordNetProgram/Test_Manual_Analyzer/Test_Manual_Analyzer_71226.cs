@@ -21,6 +21,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\can_enter_hierarchy_number_parent_child_backend5-1.py";
         //private string jsonFile = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
         private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Entity_to_Substance.json";
 
         // ==========================================
         // CORE STATE
@@ -37,6 +38,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private HashSet<string> goalOffsets = new HashSet<string>();
         private int proofSteps = 0;
         private bool isProved = false;
+        private string lastAutoStatus = string.Empty;
+        private List<string> lastAutoPath = new List<string>();
 
         // ==========================================
         // LAYOUT CONTROLS
@@ -237,7 +240,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlSentenceInput = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 178,
+                Height = 185,
                 Padding = new Padding(10),
                 BackColor = Color.White
             };
@@ -339,10 +342,10 @@ namespace WordNetProgram.Test_Manual_Analyzer
             };
             rbAuto = new RadioButton
             {
-                Text = "Auto (Phase 2)",
-                Location = new Point(230, 128),
+                Text = "Auto (Shortest Path)",
+                Location = new Point(78, 152),
                 AutoSize = true,
-                Enabled = false,
+                Enabled = true,
                 Font = new Font("Tahoma", 8.5f)
             };
 
@@ -561,6 +564,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
+            lastAutoStatus = string.Empty;
+            lastAutoPath.Clear();
             lstProofPath.Items.Clear();
 
             ResetFiltersToZeroState();
@@ -593,6 +598,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
+            lastAutoStatus = string.Empty;
+            lastAutoPath.Clear();
             lastRenderedQuery = string.Empty;
             lstProofPath.Items.Clear();
 
@@ -652,6 +659,69 @@ namespace WordNetProgram.Test_Manual_Analyzer
             if (string.IsNullOrEmpty(currentGoalY) || string.IsNullOrEmpty(currentFocusedOffset))
                 return;
 
+            // AUTO MODE (Shortest-Path BFS)
+            if (rbAuto != null && rbAuto.Checked && !string.IsNullOrEmpty(lastAutoStatus))
+            {
+                lstProofPath.Items.Clear();
+                for (int i = 0; i < lastAutoPath.Count; i++)
+                {
+                    string off = lastAutoPath[i];
+                    SynsetEntityInfo info = displayedSynsets.FirstOrDefault(s => s.Offset == off);
+                    string label = info != null ? info.ButtonText : off;
+                    lstProofPath.Items.Add($"{i + 1}. {label}");
+                }
+                if (lstProofPath.Items.Count > 0)
+                    lstProofPath.TopIndex = lstProofPath.Items.Count - 1;
+
+                proofSteps = Math.Max(0, lastAutoPath.Count - 1);
+
+                switch (lastAutoStatus)
+                {
+                    case "PROVED":
+                        isProved = true;
+                        SetProofBanner(
+                            Color.FromArgb(232, 245, 233),
+                            Color.FromArgb(27, 94, 32),
+                            $"✔ PROVED (Shortest Path): '{currentStartX}' is a '{currentGoalY}'!",
+                            $"Shortest path length: {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
+                        break;
+                    case "FALSE_SUBSET":
+                        isProved = false;
+                        SetProofBanner(
+                            Color.FromArgb(255, 235, 238),
+                            Color.FromArgb(183, 28, 28),
+                            $"✖ FALSE: '{currentGoalY}' is a subset of '{currentStartX}' (reverse direction).",
+                            $"Shortest reverse path: {proofSteps} step(s)");
+                        break;
+                    case "FALSE_BRANCH":
+                        isProved = false;
+                        SetProofBanner(
+                            Color.FromArgb(255, 235, 238),
+                            Color.FromArgb(183, 28, 28),
+                            $"✖ FALSE: '{currentGoalY}' is on a different branch, not an ancestor of '{currentStartX}'.",
+                            $"Shortest undirected distance: {proofSteps} step(s)");
+                        break;
+                    case "GOAL_NOT_FOUND":
+                        isProved = false;
+                        SetProofBanner(
+                            Color.FromArgb(255, 235, 238),
+                            Color.FromArgb(183, 28, 28),
+                            $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
+                            "Steps: 0");
+                        break;
+                    default:
+                        isProved = false;
+                        SetProofBanner(
+                            Color.FromArgb(255, 235, 238),
+                            Color.FromArgb(183, 28, 28),
+                            $"✖ No path found between '{currentStartX}' and '{currentGoalY}'.",
+                            "Steps: 0");
+                        break;
+                }
+                return;
+            }
+
+            // MANUAL MODE
             SynsetEntityInfo focusedInfo = displayedSynsets.FirstOrDefault(s => s.Offset == currentFocusedOffset);
             string nodeSummary = focusedInfo != null ? focusedInfo.ButtonText : currentFocusedOffset;
 
@@ -1044,6 +1114,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             focusedParentOptions.Clear();
             focusedChildren.Clear();
             focusedSiblings.Clear();
+            lastAutoStatus = string.Empty;
+            lastAutoPath.Clear();
 
             if (!pythonOutput.Contains("NAV_START")) return;
 
@@ -1072,6 +1144,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         case "GOAL_OFFSETS":
                             goalOffsets = new HashSet<string>(
                                 val.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()));
+                            break;
+                        case "AUTO_STATUS":
+                            lastAutoStatus = val;
+                            break;
+                        case "AUTO_PATH":
+                            if (!string.IsNullOrEmpty(val))
+                                lastAutoPath = val.Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToList();
                             break;
                         case "PARENTS":
                             if (!string.IsNullOrEmpty(val))
@@ -1154,6 +1233,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return (s ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
         }
 
+        private string BuildAutoFilterConfigBase64()
+        {
+            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(currentGoalY)}\"";
+            string json = $"{{\"mode\":\"auto\"{goalJson}}}";
+            return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
+        }
+
         private string BuildExpandFilterConfigBase64(int expandLevel)
         {
             string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(currentGoalY)}\"";
@@ -1224,7 +1310,11 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
 
             string configBase64;
-            if (isBasicExpandMode)
+            if (rbAuto != null && rbAuto.Checked)
+            {
+                configBase64 = BuildAutoFilterConfigBase64();
+            }
+            else if (isBasicExpandMode)
             {
                 int expandLevel = nudExpand != null ? (int)nudExpand.Value : 0;
                 configBase64 = BuildExpandFilterConfigBase64(expandLevel);
