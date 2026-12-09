@@ -1233,10 +1233,10 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return (s ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
         }
 
-        private string BuildAutoFilterConfigBase64()
+        private string BuildAutoFilterConfigBase64(int expandLevel)
         {
             string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(currentGoalY)}\"";
-            string json = $"{{\"mode\":\"auto\"{goalJson}}}";
+            string json = $"{{\"mode\":\"auto\",\"expand\":{expandLevel}{goalJson}}}";
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
         }
 
@@ -1312,7 +1312,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             string configBase64;
             if (rbAuto != null && rbAuto.Checked)
             {
-                configBase64 = BuildAutoFilterConfigBase64();
+                int expandLevel = nudExpand != null ? (int)nudExpand.Value : 0;
+                configBase64 = BuildAutoFilterConfigBase64(expandLevel);
             }
             else if (isBasicExpandMode)
             {

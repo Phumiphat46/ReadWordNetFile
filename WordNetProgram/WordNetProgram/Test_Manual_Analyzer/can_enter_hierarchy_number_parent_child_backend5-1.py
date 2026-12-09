@@ -886,6 +886,23 @@ def main():
                         else:
                             auto_status = "NOT_CONNECTED"
                             auto_path = [target_offset]
+
+            # Expand outward around the shortest path using the Expand: N value
+            expand_level = new_filter_config.get("expand", 0)
+            if expand_level is None or expand_level < 0:
+                expand_level = 0
+
+            visited_down = set()
+            visited_up = set()
+            for path_node in auto_path:
+                traverse_downward_expand(
+                    data_dict, path_node, edges, 1, expand_level,
+                    visited_down, dropdown_options, expand_snapshot
+                )
+                traverse_upward_expand(
+                    data_dict, path_node, edges, 1, expand_level,
+                    visited_up, dropdown_options, expand_snapshot
+                )
         else:
             build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
     else:
