@@ -674,12 +674,36 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             if (goalOffsets.Contains(currentFocusedOffset))
             {
-                isProved = true;
-                SetProofBanner(
-                    Color.FromArgb(232, 245, 233),
-                    Color.FromArgb(27, 94, 32),
-                    $"✔ PROVED: '{currentStartX}' is a '{currentGoalY}'!",
-                    $"Reached goal in {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
+                if (currentFocusDepth <= 0 && currentLateralAncestorLevel == 0)
+                {
+                    // Reached Goal (Y) by climbing UP (Y is a superset/hypernym of X)
+                    isProved = true;
+                    SetProofBanner(
+                        Color.FromArgb(232, 245, 233),
+                        Color.FromArgb(27, 94, 32),
+                        $"✔ PROVED: '{currentStartX}' is a '{currentGoalY}'!",
+                        $"Reached ancestor goal in {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
+                }
+                else if (currentFocusDepth > 0 && currentLateralAncestorLevel == 0)
+                {
+                    // Reached Goal (Y) by going DOWN (Y is a subset/hyponym of X)
+                    isProved = false;
+                    SetProofBanner(
+                        Color.FromArgb(255, 235, 238),
+                        Color.FromArgb(183, 28, 28),
+                        $"✖ FALSE: '{currentGoalY}' is a subset of '{currentStartX}' ('{currentGoalY}' is a '{currentStartX}').",
+                        $"Steps: {proofSteps} | '{currentStartX}' is a superset, not a subset of '{currentGoalY}'.");
+                }
+                else
+                {
+                    // Reached Goal (Y) on a sibling/lateral branch
+                    isProved = false;
+                    SetProofBanner(
+                        Color.FromArgb(255, 235, 238),
+                        Color.FromArgb(183, 28, 28),
+                        $"✖ FALSE: '{currentGoalY}' is on a different branch, not an ancestor of '{currentStartX}'.",
+                        $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
+                }
             }
             else if (focusedParents.Count == 0)
             {

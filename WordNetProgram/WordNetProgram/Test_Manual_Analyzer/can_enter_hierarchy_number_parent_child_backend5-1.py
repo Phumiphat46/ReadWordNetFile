@@ -614,6 +614,54 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
     return final_edges
 
 
+# ==========================================
+# PROOF PATH HIGHLIGHTING HELPER
+# ==========================================
+def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
+    """
+    Returns all edges (u, v) that lie on a directed path from ancestor_offset
+    down to descendant_offset in the currently displayed graph.
+    """
+    if ancestor_offset == descendant_offset:
+        return set()
+
+    forward_adj = {}
+    reverse_adj = {}
+    for u, v in edges:
+        if str(u).startswith("OTHERS_") or str(v).startswith("OTHERS_"):
+            continue
+        forward_adj.setdefault(u, set()).add(v)
+        reverse_adj.setdefault(v, set()).add(u)
+
+    # 1. All nodes reachable going DOWN from ancestor_offset (Word 2 / Goal Y)
+    reachable_from_anc = set()
+    stack = [ancestor_offset]
+    while stack:
+        curr = stack.pop()
+        if curr in reachable_from_anc:
+            continue
+        reachable_from_anc.add(curr)
+        stack.extend(forward_adj.get(curr, ()))
+
+    # If descendant_offset (Word 1 / Start X) isn't reachable, there is no upward proof path
+    if descendant_offset not in reachable_from_anc:
+        return set()
+
+    # 2. All nodes that can reach descendant_offset going UP
+    can_reach_desc = set()
+    stack = [descendant_offset]
+    while stack:
+        curr = stack.pop()
+        if curr in can_reach_desc:
+            continue
+        can_reach_desc.add(curr)
+        stack.extend(reverse_adj.get(curr, ()))
+
+    # 3. Edges whose endpoints are both in the intersection form the exact proof path
+    path_nodes = reachable_from_anc & can_reach_desc
+    return {(u, v) for (u, v) in edges if u in path_nodes and v in path_nodes}
+
+
 def parse_limit(arg):
     try:
         val = int(arg)
@@ -795,10 +843,19 @@ def main():
     if focused_offset not in all_nodes:
         focused_offset = target_offset
 
+    # Highlight edges from Goal (Word 2) down to Start (Word 1) when proved
+    proof_path_edges = set()
+    if focused_offset in goal_offsets:
+        proof_path_edges = get_proof_path_edges(edges, focused_offset, target_offset)
+
+    is_proved = (focused_offset in goal_offsets) and (len(proof_path_edges) > 0 or focused_offset == target_offset)
+
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         if node_id == focused_offset and node_id in goal_offsets:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C8E6C9" color="#2E7D32" penwidth=3]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C8E6C9" color="#00C853" penwidth=3]')
+        elif is_proved and node_id == target_offset:
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFCDD2" color="#E53935" penwidth=3]')
         elif node_id == focused_offset:
             dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFE0B2" penwidth=2]')
         elif node_id in goal_offsets:
@@ -809,7 +866,10 @@ def main():
     sorted_edges = sorted(list(edges), key=lambda x: (str(x[0]), str(x[1])), reverse=True)
 
     for parent_offset, child_offset in sorted_edges:
-        dot.body.append(f'\t"{parent_offset}" -> "{child_offset}"')
+        if (parent_offset, child_offset) in proof_path_edges:
+            dot.body.append(f'\t"{parent_offset}" -> "{child_offset}" [color="#00C853" penwidth=3.5]')
+        else:
+            dot.body.append(f'\t"{parent_offset}" -> "{child_offset}"')
 
     # Collect all real synsets displayed in the graph (excluding "OTHERS_" summary nodes)
     real_synsets = [n for n in all_nodes if not str(n).startswith("OTHERS_")]
