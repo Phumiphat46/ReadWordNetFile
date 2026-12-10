@@ -33,6 +33,19 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private double zoomFactor = 1.0;
 
         // Proof / Sentence Analyzer State
+        private enum SentencePatternType
+        {
+            None,
+            ThaiStatement,      // 1. X เป็น Y
+            ThaiIsOrNot,        // 2. X เป็น Y หรือเปล่า ?
+            ThaiCasualSurprise, // 3. X เป็น Y หรอ/เหรอ ?
+            ThaiConfirmMai,     // 4. X ใช่ Y ไหม ?
+            ThaiHearsayTruth,   // 5. จริงหรือเปล่าที่เขาว่า X เป็น Y ?
+            ThaiClassifyOrNot,  // 6. X ใช่ Y หรือเปล่า ?
+            EnglishDefault      // English: X is (a/an) Y
+        }
+
+        private SentencePatternType currentPatternType = SentencePatternType.None;
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
         private HashSet<string> goalOffsets = new HashSet<string>();
@@ -247,7 +260,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             Label lblSentence = new Label
             {
-                Text = "Sentence (e.g., dog is a mammal / สุนัข เป็น สัตว์เลี้ยงลูกด้วยนม):",
+                Text = "Sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?):",
                 Location = new Point(10, 8),
                 Size = new Size(365, 18),
                 Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
@@ -362,24 +375,24 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlProofStatus = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 76,
+                Height = 92,
                 Padding = new Padding(10, 8, 10, 8),
                 BackColor = Color.FromArgb(245, 245, 245)
             };
 
             lblProofStatus = new Label
             {
-                Text = "Enter a sentence (e.g., dog is a mammal) and click Analyze.",
+                Text = "Enter a sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม) and click Analyze.",
                 Location = new Point(10, 8),
-                Size = new Size(366, 38),
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
+                Size = new Size(366, 52),
+                Font = new Font("Tahoma", 9f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(70, 70, 70)
             };
 
             lblStepCount = new Label
             {
                 Text = "Steps: 0",
-                Location = new Point(10, 48),
+                Location = new Point(10, 64),
                 Size = new Size(366, 20),
                 Font = new Font("Tahoma", 8.5f),
                 ForeColor = Color.DimGray
@@ -507,23 +520,123 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         // SENTENCE PARSING & PROOF EVALUATION
         // ==========================================
-        private bool TryParseSentence(string sentence, out string x, out string y)
+        private static bool ContainsThai(string text)
+        {
+            return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"[\u0E00-\u0E7F]");
+        }
+
+        private bool TryParseSentence(string sentence, out string x, out string y, out SentencePatternType patternType)
         {
             x = string.Empty;
             y = string.Empty;
+            patternType = SentencePatternType.None;
+
             if (string.IsNullOrWhiteSpace(sentence)) return false;
 
-            // Match Thai "เป็น" or English "is a / is an / are / is"
-            Match m = Regex.Match(
-                sentence.Trim(),
-                @"^(?<x>.+?)\s*(?:เป็น|\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+)$",
-                RegexOptions.IgnoreCase);
+            string input = sentence.Trim();
 
-            if (!m.Success) return false;
+            // Match most specific question patterns first before general "X เป็น Y"
+            var rules = new (SentencePatternType Type, string Pattern)[]
+            {
+                // 5. จริงหรือเปล่าที่เขาว่า X เป็น Y ?
+                (SentencePatternType.ThaiHearsayTruth,
+                 @"^จริงหรือเปล่าที่(?:เขาว่า)?\s*(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*[?？]?$"),
 
-            x = m.Groups["x"].Value.Trim();
-            y = m.Groups["y"].Value.Trim();
-            return !string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y);
+                // 2. X เป็น Y หรือเปล่า ?
+                (SentencePatternType.ThaiIsOrNot,
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*หรือเปล่า\s*[?？]?$"),
+
+                // 3. X เป็น Y หรอ/เหรอ ?
+                (SentencePatternType.ThaiCasualSurprise,
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*(?:หรอ|เหรอ)\s*[?？]?$"),
+
+                // 6. X ใช่ Y หรือเปล่า ?
+                (SentencePatternType.ThaiClassifyOrNot,
+                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*หรือเปล่า\s*[?？]?$"),
+
+                // 4. X ใช่ Y ไหม ?
+                (SentencePatternType.ThaiConfirmMai,
+                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*(?:ไหม|มั้ย)\s*[?？]?$"),
+
+                // 1. X เป็น Y
+                (SentencePatternType.ThaiStatement,
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*[?？]?$"),
+
+                // English fallback: X is a/an Y
+                (SentencePatternType.EnglishDefault,
+                 @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]?$")
+            };
+
+            foreach (var rule in rules)
+            {
+                Match m = Regex.Match(input, rule.Pattern, RegexOptions.IgnoreCase);
+                if (m.Success)
+                {
+                    x = m.Groups["x"].Value.Trim();
+                    y = m.Groups["y"].Value.Trim();
+                    if (!string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y))
+                    {
+                        patternType = rule.Type;
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        private string FormatAnswerResponse(bool isTrue, string x, string y, string extraDetail = "")
+        {
+            string baseAnswer;
+            switch (currentPatternType)
+            {
+                case SentencePatternType.ThaiStatement:
+                    baseAnswer = isTrue
+                        ? $"ถูกต้องครับ {x} เป็น {y}"
+                        : $"ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}";
+                    break;
+
+                case SentencePatternType.ThaiIsOrNot:
+                    baseAnswer = isTrue
+                        ? $"ใช่ครับ {x} เป็น {y}"
+                        : $"ไม่ใช่ครับ {x} ไม่ได้เป็น {y}";
+                    break;
+
+                case SentencePatternType.ThaiCasualSurprise:
+                    baseAnswer = isTrue
+                        ? $"ใช่แล้วครับ {x} เป็น {y} จริงๆ"
+                        : $"เปล่าครับ {x} ไม่ได้เป็น {y}";
+                    break;
+
+                case SentencePatternType.ThaiConfirmMai:
+                    baseAnswer = isTrue
+                        ? $"ใช่ครับ {x} คือ {y}"
+                        : $"ไม่ใช่ครับ {x} ไม่ใช่ {y}";
+                    break;
+
+                case SentencePatternType.ThaiHearsayTruth:
+                    baseAnswer = isTrue
+                        ? $"เป็นความจริงครับ {x} เป็น {y}"
+                        : $"ไม่จริงครับ ความจริงแล้ว {x} ไม่ได้เป็น {y}";
+                    break;
+
+                case SentencePatternType.ThaiClassifyOrNot:
+                    baseAnswer = isTrue
+                        ? $"ใช่ครับ {x} จัดเป็น {y}"
+                        : $"ไม่ใช่ครับ {x} ไม่ได้จัดเป็น {y}";
+                    break;
+
+                default:
+                    baseAnswer = isTrue
+                        ? $"PROVED: '{x}' is a '{y}'!"
+                        : $"FALSE: '{x}' is not a '{y}'.";
+                    break;
+            }
+
+            string prefix = isTrue ? "✔ " : "✖ ";
+            return string.IsNullOrEmpty(extraDetail)
+                ? $"{prefix}{baseAnswer}"
+                : $"{prefix}{baseAnswer}\n{extraDetail}";
         }
 
         private async void BtAnalyze_Click(object sender, EventArgs e)
@@ -533,20 +646,37 @@ namespace WordNetProgram.Test_Manual_Analyzer
             string sentence = tbSentence.Text.Trim();
             if (!string.IsNullOrEmpty(sentence))
             {
-                if (TryParseSentence(sentence, out string parsedX, out string parsedY))
+                if (TryParseSentence(sentence, out string parsedX, out string parsedY, out SentencePatternType parsedPattern))
                 {
                     tbNodeX.Text = parsedX;
                     tbNodeY.Text = parsedY;
+                    currentPatternType = parsedPattern;
                 }
                 else
                 {
                     MessageBox.Show(
-                        "Could not split sentence.\nUse a format like:\n  - dog is a mammal\n  - สุนัข เป็น สัตว์เลี้ยงลูกด้วยนม",
+                        "ไม่สามารถแยกรูปแบบประโยคได้ กรุณาใช้รูปแบบเช่น:\n" +
+                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม\n" +
+                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\n" +
+                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรอ?\n" +
+                        "  - สุนัขใช่สัตว์เลี้ยงลูกด้วยนมไหม?\n" +
+                        "  - จริงหรือเปล่าที่เขาว่าสุนัขเป็นสัตว์เลี้ยงลูกด้วยนม?\n" +
+                        "  - สุนัขใช่สัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\n" +
+                        "  - dog is a mammal",
                         "Sentence Format",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
                     return;
                 }
+            }
+            else
+            {
+                // If user entered X and Y directly without typing a full sentence
+                string rawX = tbNodeX.Text.Trim();
+                string rawY = tbNodeY.Text.Trim();
+                currentPatternType = (ContainsThai(rawX) || ContainsThai(rawY))
+                    ? SentencePatternType.ThaiStatement
+                    : SentencePatternType.EnglishDefault;
             }
 
             string startX = tbNodeX.Text.Trim();
@@ -595,6 +725,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             tbNodeY.Text = string.Empty;
             currentStartX = string.Empty;
             currentGoalY = string.Empty;
+            currentPatternType = SentencePatternType.None;
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
@@ -612,7 +743,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             SetProofBanner(
                 Color.FromArgb(245, 245, 245),
                 Color.FromArgb(70, 70, 70),
-                "Enter a sentence (e.g., dog is a mammal) and click Analyze.",
+                "Enter a sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม) and click Analyze.",
                 "Steps: 0");
         }
 
@@ -659,6 +790,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
             if (string.IsNullOrEmpty(currentGoalY) || string.IsNullOrEmpty(currentFocusedOffset))
                 return;
 
+            bool isThaiMode = currentPatternType != SentencePatternType.EnglishDefault &&
+                              currentPatternType != SentencePatternType.None;
+
             // AUTO MODE (Shortest-Path BFS)
             if (rbAuto != null && rbAuto.Checked && !string.IsNullOrEmpty(lastAutoStatus))
             {
@@ -682,39 +816,63 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         SetProofBanner(
                             Color.FromArgb(232, 245, 233),
                             Color.FromArgb(27, 94, 32),
-                            $"✔ PROVED (Shortest Path): '{currentStartX}' is a '{currentGoalY}'!",
-                            $"Shortest path length: {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
+                            FormatAnswerResponse(true, currentStartX, currentGoalY),
+                            $"Shortest path: {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
                         break;
+
                     case "FALSE_SUBSET":
                         isProved = false;
                         SetProofBanner(
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
-                            $"✖ FALSE: '{currentGoalY}' is a subset of '{currentStartX}' (reverse direction).",
+                            FormatAnswerResponse(
+                                false,
+                                currentStartX,
+                                currentGoalY,
+                                isThaiMode
+                                    ? $"(ในทางกลับกัน {currentGoalY} ต่างหากที่เป็น {currentStartX})"
+                                    : $"('{currentGoalY}' is a subset of '{currentStartX}')"),
                             $"Shortest reverse path: {proofSteps} step(s)");
                         break;
+
                     case "FALSE_BRANCH":
                         isProved = false;
                         SetProofBanner(
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
-                            $"✖ FALSE: '{currentGoalY}' is on a different branch, not an ancestor of '{currentStartX}'.",
+                            FormatAnswerResponse(
+                                false,
+                                currentStartX,
+                                currentGoalY,
+                                isThaiMode
+                                    ? "(อยู่คนละสาย/คนละหมวดหมู่กัน)"
+                                    : "(On a different branch, not an ancestor)"),
                             $"Shortest undirected distance: {proofSteps} step(s)");
                         break;
+
                     case "GOAL_NOT_FOUND":
                         isProved = false;
                         SetProofBanner(
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
-                            $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
+                            isThaiMode
+                                ? $"✖ ไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet"
+                                : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
                             "Steps: 0");
                         break;
+
                     default:
                         isProved = false;
                         SetProofBanner(
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
-                            $"✖ No path found between '{currentStartX}' and '{currentGoalY}'.",
+                            FormatAnswerResponse(
+                                false,
+                                currentStartX,
+                                currentGoalY,
+                                isThaiMode
+                                    ? "(ไม่พบเส้นทางเชื่อมโยงในฐานข้อมูล)"
+                                    : "(No path found)"),
                             "Steps: 0");
                         break;
                 }
@@ -737,7 +895,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 SetProofBanner(
                     Color.FromArgb(255, 235, 238),
                     Color.FromArgb(183, 28, 28),
-                    $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
+                    isThaiMode
+                        ? $"✖ ไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet"
+                        : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
                     $"Steps: {proofSteps}");
                 return;
             }
@@ -751,7 +911,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     SetProofBanner(
                         Color.FromArgb(232, 245, 233),
                         Color.FromArgb(27, 94, 32),
-                        $"✔ PROVED: '{currentStartX}' is a '{currentGoalY}'!",
+                        FormatAnswerResponse(true, currentStartX, currentGoalY),
                         $"Reached ancestor goal in {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
                 }
                 else if (currentFocusDepth > 0 && currentLateralAncestorLevel == 0)
@@ -761,7 +921,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
                         Color.FromArgb(183, 28, 28),
-                        $"✖ FALSE: '{currentGoalY}' is a subset of '{currentStartX}' ('{currentGoalY}' is a '{currentStartX}').",
+                        FormatAnswerResponse(
+                            false,
+                            currentStartX,
+                            currentGoalY,
+                            isThaiMode
+                                ? $"(ในทางกลับกัน {currentGoalY} ต่างหากที่เป็น {currentStartX})"
+                                : $"('{currentGoalY}' is a subset of '{currentStartX}')"),
                         $"Steps: {proofSteps} | '{currentStartX}' is a superset, not a subset of '{currentGoalY}'.");
                 }
                 else
@@ -771,7 +937,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
                         Color.FromArgb(183, 28, 28),
-                        $"✖ FALSE: '{currentGoalY}' is on a different branch, not an ancestor of '{currentStartX}'.",
+                        FormatAnswerResponse(
+                            false,
+                            currentStartX,
+                            currentGoalY,
+                            isThaiMode
+                                ? "(อยู่คนละสาย/คนละหมวดหมู่กัน)"
+                                : "(On a different branch, not an ancestor)"),
                         $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
                 }
             }
@@ -781,7 +953,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 SetProofBanner(
                     Color.FromArgb(255, 235, 238),
                     Color.FromArgb(183, 28, 28),
-                    $"✖ Reached top of hierarchy without finding '{currentGoalY}'.",
+                    FormatAnswerResponse(
+                        false,
+                        currentStartX,
+                        currentGoalY,
+                        isThaiMode
+                            ? "(ไต่ถึงระดับบนสุดแล้ว ไม่พบความสัมพันธ์)"
+                            : "(Reached top of hierarchy)"),
                     $"Steps: {proofSteps} | Try another parent branch or Reset.");
             }
             else
@@ -790,7 +968,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 SetProofBanner(
                     Color.FromArgb(255, 248, 225),
                     Color.FromArgb(130, 85, 0),
-                    $"Exploring... Click ▲ to climb toward '{currentGoalY}'.",
+                    isThaiMode
+                        ? $"กำลังตรวจสอบ... กด ▲ เพื่อไต่ระดับไปยัง '{currentGoalY}'"
+                        : $"Exploring... Click ▲ to climb toward '{currentGoalY}'.",
                     $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
             }
         }
