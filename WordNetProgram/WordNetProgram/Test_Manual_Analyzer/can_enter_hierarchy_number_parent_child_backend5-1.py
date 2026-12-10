@@ -584,6 +584,79 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
 
 
 # ==========================================
+# AUTO-TO-ADVANCE-FILTER SNAPSHOT HELPER
+# ==========================================
+def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path, expand_level, expand_snapshot, dropdown_options):
+    anc_layers = expand_level
+    desc_layers = expand_level
+    anc_selected = {}
+    anc_depths = {}
+    desc_selected = {}
+
+    for lvl, offs in expand_snapshot.get("ancestors", {}).items():
+        anc_selected.setdefault(lvl, set()).update(offs)
+
+    for lvl, offs in expand_snapshot.get("descendants", {}).items():
+        desc_selected.setdefault(lvl, set()).update(offs)
+
+    if auto_status == "PROVED" and len(auto_path) > 1:
+        anc_layers = max(anc_layers, len(auto_path) - 1)
+    elif auto_status == "FALSE_SUBSET" and len(auto_path) > 1:
+        desc_layers = max(desc_layers, len(auto_path) - 1)
+        for depth_idx in range(1, len(auto_path)):
+            desc_selected.setdefault(depth_idx, set()).add(auto_path[depth_idx])
+    elif auto_status == "FALSE_BRANCH" and len(auto_path) > 1:
+        u_steps = 0
+        while u_steps + 1 < len(auto_path):
+            curr_parents = {h["Target"] for h in data_dict.get(auto_path[u_steps], {}).get("Hypernyms", [])}
+            if auto_path[u_steps + 1] in curr_parents:
+                u_steps += 1
+            else:
+                break
+
+        d_steps = (len(auto_path) - 1) - u_steps
+        if u_steps > 0:
+            anc_layers = max(anc_layers, u_steps)
+            if u_steps + 1 < len(auto_path):
+                anc_selected.setdefault(u_steps, set()).add(auto_path[u_steps + 1])
+            if d_steps > 1:
+                anc_depths[u_steps] = d_steps - 1
+
+    # Populate dropdown_options for the snapped Advance Filter layers so pickers are ready immediately
+    sim_anc_cfg = {}
+    for lvl in range(1, anc_layers + 1):
+        sim_anc_cfg[str(lvl)] = {
+            "show_other_children": True,
+            "selected_other_children": list(anc_selected.get(lvl, set())),
+            "depth": anc_depths.get(lvl, 0),
+            "depth_selected": {}
+        }
+
+    sim_desc_cfg = {}
+    for lvl in range(1, desc_layers + 1):
+        has_sel = lvl in desc_selected and len(desc_selected[lvl]) > 0
+        sim_desc_cfg[str(lvl)] = {
+            "show_descendants": True,
+            "use_custom_selection": has_sel,
+            "selected_descendants": list(desc_selected.get(lvl, set()))
+        }
+
+    dummy_edges = set()
+    if desc_layers > 0:
+        traverse_downward_new(data_dict, target_offset, dummy_edges, 1, desc_layers, sim_desc_cfg, set(), dropdown_options)
+    if anc_layers > 0:
+        traverse_upward_new(data_dict, target_offset, dummy_edges, 1, anc_layers, sim_anc_cfg, set(), set(), dropdown_options)
+
+    return {
+        "anc_layers": anc_layers,
+        "desc_layers": desc_layers,
+        "anc_selected": anc_selected,
+        "anc_depths": anc_depths,
+        "desc_selected": desc_selected
+    }
+
+
+# ==========================================
 # DAG POST-PROCESSING (EDGE & "OTHERS" SYNC)
 # ==========================================
 def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_nodes=True):
@@ -839,6 +912,7 @@ def main():
     resolved_goal_word = ""
     auto_status = ""
     auto_path = []
+    auto_advance_snapshot = None
     edges = set()
     dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
     expand_snapshot = {"active": False, "expand_level": 0, "ancestors": {}, "descendants": {}}
@@ -913,6 +987,11 @@ def main():
                     data_dict, path_node, edges, 1, expand_level,
                     visited_up, dropdown_options, expand_snapshot
                 )
+
+            auto_advance_snapshot = build_auto_advance_snapshot(
+                data_dict, target_offset, auto_status, auto_path,
+                expand_level, expand_snapshot, dropdown_options
+            )
         else:
             build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
     else:
@@ -952,10 +1031,16 @@ def main():
         focused_offset = target_offset
 
     proof_path_edges = set()
-    if focused_offset in goal_offsets:
-        proof_path_edges = get_proof_path_edges(edges, focused_offset, target_offset)
-
-    is_proved = (focused_offset in goal_offsets) and (len(proof_path_edges) > 0 or focused_offset == target_offset)
+    is_proved = False
+    for g_off in goal_offsets:
+        if g_off in all_nodes:
+            if g_off == target_offset:
+                is_proved = True
+            else:
+                p_edges = get_proof_path_edges(edges, g_off, target_offset)
+                if p_edges:
+                    proof_path_edges.update(p_edges)
+                    is_proved = True
 
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
@@ -1026,6 +1111,20 @@ def main():
         print(f"CHILDREN|{','.join(focused_children)}")
         print(f"SIBLINGS|{','.join(focused_siblings)}")
         print("NAV_END")
+
+        if auto_advance_snapshot is not None:
+            print("AUTO_SNAPSHOT_START")
+            print(f"ANC_LAYERS|{auto_advance_snapshot['anc_layers']}")
+            print(f"DESC_LAYERS|{auto_advance_snapshot['desc_layers']}")
+            for level, offsets in sorted(auto_advance_snapshot["anc_selected"].items()):
+                for off in sorted(list(offsets), reverse=True):
+                    print(f"ANC_SEL|{level}|{off}")
+            for level, d_val in sorted(auto_advance_snapshot["anc_depths"].items()):
+                print(f"ANC_DEPTH|{level}|{d_val}")
+            for level, offsets in sorted(auto_advance_snapshot["desc_selected"].items()):
+                for off in sorted(list(offsets), reverse=True):
+                    print(f"DESC_SEL|{level}|{off}")
+            print("AUTO_SNAPSHOT_END")
 
         if expand_snapshot["active"]:
             print("SNAPSHOT_START")
