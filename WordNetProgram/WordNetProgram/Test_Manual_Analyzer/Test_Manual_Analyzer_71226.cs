@@ -19,8 +19,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         //private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\can_enter_hierarchy_number_parent_child_backend5.py";
         private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\can_enter_hierarchy_number_parent_child_backend5-1.py";
-        //private string jsonFile = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
-        private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
+        private string jsonFile = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Entity_to_Substance.json";
 
         // ==========================================
@@ -48,6 +48,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private SentencePatternType currentPatternType = SentencePatternType.None;
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
+        private string autoCorrectedHint = string.Empty;
         private HashSet<string> goalOffsets = new HashSet<string>();
         private int proofSteps = 0;
         private bool isProved = false;
@@ -375,16 +376,16 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlProofStatus = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 92,
+                Height = 96,
                 Padding = new Padding(10, 8, 10, 8),
                 BackColor = Color.FromArgb(245, 245, 245)
             };
 
             lblProofStatus = new Label
             {
-                Text = "Enter a sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม) and click Analyze.",
+                Text = "สวัสดีครับ! พิมพ์คำถามได้เลย เช่น \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\"",
                 Location = new Point(10, 8),
-                Size = new Size(366, 52),
+                Size = new Size(366, 56),
                 Font = new Font("Tahoma", 9f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(70, 70, 70)
             };
@@ -392,7 +393,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             lblStepCount = new Label
             {
                 Text = "Steps: 0",
-                Location = new Point(10, 64),
+                Location = new Point(10, 68),
                 Size = new Size(366, 20),
                 Font = new Font("Tahoma", 8.5f),
                 ForeColor = Color.DimGray
@@ -493,7 +494,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlRight.Controls.Add(pbGraph);
             pnlRight.Controls.Add(pnlGraphToolbar);
 
-            // Add main panels to Form
             this.Controls.Add(pnlRight);
             this.Controls.Add(pnlLeft);
 
@@ -518,58 +518,134 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
-        // SENTENCE PARSING & PROOF EVALUATION
+        // AI-STYLE FUZZY SENTENCE PARSING & ANSWERS
         // ==========================================
         private static bool ContainsThai(string text)
         {
             return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"[\u0E00-\u0E7F]");
         }
 
-        private bool TryParseSentence(string sentence, out string x, out string y, out SentencePatternType patternType)
+        private static int LevenshteinDistance(string s, string t)
+        {
+            if (string.IsNullOrEmpty(s)) return string.IsNullOrEmpty(t) ? 0 : t.Length;
+            if (string.IsNullOrEmpty(t)) return s.Length;
+
+            int[,] d = new int[s.Length + 1, t.Length + 1];
+            for (int i = 0; i <= s.Length; i++) d[i, 0] = i;
+            for (int j = 0; j <= t.Length; j++) d[0, j] = j;
+
+            for (int i = 1; i <= s.Length; i++)
+            {
+                for (int j = 1; j <= t.Length; j++)
+                {
+                    int cost = (t[j - 1] == s[i - 1]) ? 0 : 1;
+                    d[i, j] = Math.Min(
+                        Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1),
+                        d[i - 1, j - 1] + cost);
+                }
+            }
+            return d[s.Length, t.Length];
+        }
+
+        private static string NormalizeThaiTypos(string raw, out bool hadTypoFix)
+        {
+            hadTypoFix = false;
+            string s = Regex.Replace(raw.Trim(), @"\s+", " ");
+
+            // Common keyboard/spelling typos in Thai connectors & question particles
+            var typoReplacements = new (string WrongPattern, string Canonical)[]
+            {
+                (@"จริงรึเปล่าที่เขาว่า|จิงหรือเปล่าที่เขาว่า|จริงป่าวที่เขาว่า|จิงป่าวที่เขาว่า", "จริงหรือเปล่าที่เขาว่า"),
+                (@"จริงรึเปล่าที่|จิงหรือเปล่าที่|จริงป่าวที่|จิงป่าวที่", "จริงหรือเปล่าที่"),
+                (@"เป็ย|เปน|เป้น|เป๊น|เป็ฯ|เป็นน", "เป็น"),
+                (@"ใข่|ใข|ใช(?!่)|ช่าย|ใช่ย", "ใช่"),
+                (@"หรือป่าว|รึเปล่า|รึป่าว|หรอเปล่า|หรือเป่า|หรือปล่าว", "หรือเปล่า"),
+                (@"หรา|เหรา|เหยอ|หรออ|เหรออ", "หรอ"),
+                (@"มั้ย|มัย|ไม(?!่)|ม้าย|ไหมม", "ไหม")
+            };
+
+            foreach (var (wrongPattern, canonical) in typoReplacements)
+            {
+                string updated = Regex.Replace(s, wrongPattern, canonical);
+                if (!string.Equals(updated, s, StringComparison.Ordinal))
+                {
+                    hadTypoFix = true;
+                    s = updated;
+                }
+            }
+
+            return s;
+        }
+
+        // Fallback scanner: catches ANY 1-character typo inside "เป็น" (len 4) or "ใช่" (len 3)
+        private static string RepairFuzzyConnectorInSentence(string input, out bool repaired)
+        {
+            repaired = false;
+            string[] targets = { "เป็น", "ใช่" };
+
+            foreach (string target in targets)
+            {
+                int tLen = target.Length;
+                // Ensure at least 1 char remains on left (X) and right (Y)
+                for (int i = 1; i <= input.Length - tLen - 1; i++)
+                {
+                    string slice = input.Substring(i, tLen);
+                    if (slice.Contains(" ") || slice == target) continue;
+
+                    if (LevenshteinDistance(slice, target) == 1)
+                    {
+                        repaired = true;
+                        return input.Substring(0, i) + target + input.Substring(i + tLen);
+                    }
+                }
+            }
+
+            return input;
+        }
+
+        private bool TryMatchSentenceRules(string candidate, out string x, out string y, out SentencePatternType patternType)
         {
             x = string.Empty;
             y = string.Empty;
             patternType = SentencePatternType.None;
 
-            if (string.IsNullOrWhiteSpace(sentence)) return false;
+            // Optional polite endings (ครับ/ค่ะ/คะ/นะ) are allowed before "?"
+            const string politeTail = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
 
-            string input = sentence.Trim();
-
-            // Match most specific question patterns first before general "X เป็น Y"
             var rules = new (SentencePatternType Type, string Pattern)[]
             {
                 // 5. จริงหรือเปล่าที่เขาว่า X เป็น Y ?
                 (SentencePatternType.ThaiHearsayTruth,
-                 @"^จริงหรือเปล่าที่(?:เขาว่า)?\s*(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*[?？]?$"),
+                 @"^จริงหรือเปล่าที่(?:เขาว่า)?\s*(?<x>.+?)\s*เป็น\s*(?<y>.+?)" + politeTail),
 
                 // 2. X เป็น Y หรือเปล่า ?
                 (SentencePatternType.ThaiIsOrNot,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*หรือเปล่า\s*[?？]?$"),
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*หรือเปล่า" + politeTail),
 
                 // 3. X เป็น Y หรอ/เหรอ ?
                 (SentencePatternType.ThaiCasualSurprise,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*(?:หรอ|เหรอ)\s*[?？]?$"),
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*(?:หรอ|เหรอ)" + politeTail),
 
                 // 6. X ใช่ Y หรือเปล่า ?
                 (SentencePatternType.ThaiClassifyOrNot,
-                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*หรือเปล่า\s*[?？]?$"),
+                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*หรือเปล่า" + politeTail),
 
                 // 4. X ใช่ Y ไหม ?
                 (SentencePatternType.ThaiConfirmMai,
-                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*(?:ไหม|มั้ย)\s*[?？]?$"),
+                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*ไหม" + politeTail),
 
                 // 1. X เป็น Y
                 (SentencePatternType.ThaiStatement,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*[?？]?$"),
+                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)" + politeTail),
 
                 // English fallback: X is a/an Y
                 (SentencePatternType.EnglishDefault,
-                 @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]?$")
+                 @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$")
             };
 
             foreach (var rule in rules)
             {
-                Match m = Regex.Match(input, rule.Pattern, RegexOptions.IgnoreCase);
+                Match m = Regex.Match(candidate, rule.Pattern, RegexOptions.IgnoreCase);
                 if (m.Success)
                 {
                     x = m.Groups["x"].Value.Trim();
@@ -580,6 +656,51 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         return true;
                     }
                 }
+            }
+
+            return false;
+        }
+
+        private bool TryParseSentence(
+            string sentence,
+            out string x,
+            out string y,
+            out SentencePatternType patternType,
+            out string normalizedSentence,
+            out bool wasAutoCorrected)
+        {
+            x = string.Empty;
+            y = string.Empty;
+            patternType = SentencePatternType.None;
+            normalizedSentence = string.Empty;
+            wasAutoCorrected = false;
+
+            if (string.IsNullOrWhiteSpace(sentence)) return false;
+
+            // Pass 1: Exact match
+            string cleaned = Regex.Replace(sentence.Trim(), @"\s+", " ");
+            if (TryMatchSentenceRules(cleaned, out x, out y, out patternType))
+            {
+                normalizedSentence = cleaned;
+                return true;
+            }
+
+            // Pass 2: Normalize common Thai typos (e.g., เป็ย -> เป็น, หรือป่าว -> หรือเปล่า)
+            string normalized = NormalizeThaiTypos(cleaned, out bool typoFixed);
+            if (typoFixed && TryMatchSentenceRules(normalized, out x, out y, out patternType))
+            {
+                wasAutoCorrected = true;
+                normalizedSentence = normalized;
+                return true;
+            }
+
+            // Pass 3: Sliding-window Levenshtein distance 1 repair on "เป็น" / "ใช่"
+            string fuzzyRepaired = RepairFuzzyConnectorInSentence(normalized, out bool fuzzyFixed);
+            if (fuzzyFixed && TryMatchSentenceRules(fuzzyRepaired, out x, out y, out patternType))
+            {
+                wasAutoCorrected = true;
+                normalizedSentence = fuzzyRepaired;
+                return true;
             }
 
             return false;
@@ -636,42 +757,48 @@ namespace WordNetProgram.Test_Manual_Analyzer
             string prefix = isTrue ? "✔ " : "✖ ";
             return string.IsNullOrEmpty(extraDetail)
                 ? $"{prefix}{baseAnswer}"
-                : $"{prefix}{baseAnswer}\n{extraDetail}";
+                : $"{prefix}{baseAnswer} {extraDetail}";
         }
 
         private async void BtAnalyze_Click(object sender, EventArgs e)
         {
             if (isRunningBackend) return;
 
+            autoCorrectedHint = string.Empty;
             string sentence = tbSentence.Text.Trim();
+
             if (!string.IsNullOrEmpty(sentence))
             {
-                if (TryParseSentence(sentence, out string parsedX, out string parsedY, out SentencePatternType parsedPattern))
+                if (TryParseSentence(
+                    sentence,
+                    out string parsedX,
+                    out string parsedY,
+                    out SentencePatternType parsedPattern,
+                    out string normalizedSentence,
+                    out bool wasAutoCorrected))
                 {
                     tbNodeX.Text = parsedX;
                     tbNodeY.Text = parsedY;
                     currentPatternType = parsedPattern;
+
+                    if (wasAutoCorrected)
+                    {
+                        autoCorrectedHint = $"💡 เข้าใจว่าหมายถึง: \"{normalizedSentence}\"";
+                    }
                 }
                 else
                 {
-                    MessageBox.Show(
-                        "ไม่สามารถแยกรูปแบบประโยคได้ กรุณาใช้รูปแบบเช่น:\n" +
-                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม\n" +
-                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\n" +
-                        "  - สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรอ?\n" +
-                        "  - สุนัขใช่สัตว์เลี้ยงลูกด้วยนมไหม?\n" +
-                        "  - จริงหรือเปล่าที่เขาว่าสุนัขเป็นสัตว์เลี้ยงลูกด้วยนม?\n" +
-                        "  - สุนัขใช่สัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\n" +
-                        "  - dog is a mammal",
-                        "Sentence Format",
-                        MessageBoxButtons.OK,
-                        MessageBoxIcon.Warning);
+                    // Friendly AI response directly in the status banner instead of a jarring MessageBox
+                    SetProofBanner(
+                        Color.FromArgb(232, 240, 254),
+                        Color.FromArgb(25, 103, 210),
+                        "🤖 ผมยังไม่แน่ใจคำถามครับ ลองถามประมาณว่า \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\" หรือกรอก Start (X) และ Goal (Y) ด้านบนได้เลยครับ",
+                        "รอรับคำถาม...");
                     return;
                 }
             }
             else
             {
-                // If user entered X and Y directly without typing a full sentence
                 string rawX = tbNodeX.Text.Trim();
                 string rawY = tbNodeY.Text.Trim();
                 currentPatternType = (ContainsThai(rawX) || ContainsThai(rawY))
@@ -684,11 +811,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             if (string.IsNullOrEmpty(startX) || string.IsNullOrEmpty(goalY))
             {
-                MessageBox.Show("Please enter both Start (X) and Goal (Y), or a full sentence.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                SetProofBanner(
+                    Color.FromArgb(232, 240, 254),
+                    Color.FromArgb(25, 103, 210),
+                    "🤖 กรุณาพิมพ์ประโยคคำถาม หรือระบุทั้งคำเริ่มต้น (X) และเป้าหมาย (Y) ก่อนนะครับ",
+                    "รอข้อมูล...");
                 return;
             }
 
-            // Reset proof session and start clean at Node X (Expand = 0)
             currentStartX = startX;
             currentGoalY = goalY;
             goalOffsets.Clear();
@@ -725,6 +855,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             tbNodeY.Text = string.Empty;
             currentStartX = string.Empty;
             currentGoalY = string.Empty;
+            autoCorrectedHint = string.Empty;
             currentPatternType = SentencePatternType.None;
             goalOffsets.Clear();
             proofSteps = 0;
@@ -743,7 +874,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             SetProofBanner(
                 Color.FromArgb(245, 245, 245),
                 Color.FromArgb(70, 70, 70),
-                "Enter a sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม) and click Analyze.",
+                "สวัสดีครับ! พิมพ์คำถามได้เลย เช่น \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\"",
                 "Steps: 0");
         }
 
@@ -782,7 +913,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlProofStatus.BackColor = backColor;
             lblProofStatus.ForeColor = foreColor;
             lblProofStatus.Text = statusText;
-            lblStepCount.Text = stepText;
+            lblStepCount.Text = string.IsNullOrEmpty(autoCorrectedHint)
+                ? stepText
+                : $"{autoCorrectedHint} | {stepText}";
         }
 
         private void UpdateProofStateAfterRender(bool recordStep)
@@ -856,7 +989,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
                             isThaiMode
-                                ? $"✖ ไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet"
+                                ? $"🤔 ผมไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
                                 : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
                             "Steps: 0");
                         break;
@@ -896,7 +1029,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     Color.FromArgb(255, 235, 238),
                     Color.FromArgb(183, 28, 28),
                     isThaiMode
-                        ? $"✖ ไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet"
+                        ? $"🤔 ผมไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
                         : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
                     $"Steps: {proofSteps}");
                 return;
@@ -906,7 +1039,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 if (currentFocusDepth <= 0 && currentLateralAncestorLevel == 0)
                 {
-                    // Reached Goal (Y) by climbing UP (Y is a superset/hypernym of X)
                     isProved = true;
                     SetProofBanner(
                         Color.FromArgb(232, 245, 233),
@@ -916,7 +1048,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
                 else if (currentFocusDepth > 0 && currentLateralAncestorLevel == 0)
                 {
-                    // Reached Goal (Y) by going DOWN (Y is a subset/hyponym of X)
                     isProved = false;
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
@@ -932,7 +1063,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
                 else
                 {
-                    // Reached Goal (Y) on a sibling/lateral branch
                     isProved = false;
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
@@ -1288,6 +1418,37 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
 
+        private void ApplyResolvedWordCorrections(string resolvedX, string resolvedY)
+        {
+            var corrections = new List<string>();
+
+            if (!string.IsNullOrEmpty(resolvedX) &&
+                !Regex.IsMatch(currentStartX, @"^\d{8}$") &&
+                !string.Equals(resolvedX, currentStartX, StringComparison.OrdinalIgnoreCase))
+            {
+                corrections.Add($"\"{currentStartX}\" → \"{resolvedX}\"");
+                currentStartX = resolvedX;
+                tbNodeX.Text = resolvedX;
+            }
+
+            if (!string.IsNullOrEmpty(resolvedY) &&
+                !Regex.IsMatch(currentGoalY, @"^\d{8}$") &&
+                !string.Equals(resolvedY, currentGoalY, StringComparison.OrdinalIgnoreCase))
+            {
+                corrections.Add($"\"{currentGoalY}\" → \"{resolvedY}\"");
+                currentGoalY = resolvedY;
+                tbNodeY.Text = resolvedY;
+            }
+
+            if (corrections.Count > 0)
+            {
+                string wordNote = $"💡 แก้คำสะกด: {string.Join(", ", corrections)}";
+                autoCorrectedHint = string.IsNullOrEmpty(autoCorrectedHint)
+                    ? wordNote
+                    : $"{autoCorrectedHint} | {wordNote}";
+            }
+        }
+
         private void ParseNavInfo(string pythonOutput)
         {
             focusedParents.Clear();
@@ -1301,6 +1462,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             bool capture = false;
+            string resolvedX = string.Empty;
+            string resolvedY = string.Empty;
 
             foreach (string line in lines)
             {
@@ -1320,6 +1483,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             break;
                         case "FOCUSED":
                             currentFocusedOffset = val;
+                            break;
+                        case "RESOLVED_X":
+                            resolvedX = val;
+                            break;
+                        case "RESOLVED_Y":
+                            resolvedY = val;
                             break;
                         case "GOAL_OFFSETS":
                             goalOffsets = new HashSet<string>(
@@ -1359,6 +1528,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
                 if (line == "NAV_START") capture = true;
             }
+
+            ApplyResolvedWordCorrections(resolvedX, resolvedY);
         }
 
         private void ParseExpandSnapshot(string pythonOutput)
@@ -1537,7 +1708,19 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 });
 
-                if (output.Contains("POLYSEMY_START"))
+                if (output.Contains("NOT_FOUND_X|"))
+                {
+                    bool isThaiMode = currentPatternType != SentencePatternType.EnglishDefault &&
+                                      currentPatternType != SentencePatternType.None;
+                    SetProofBanner(
+                        Color.FromArgb(255, 235, 238),
+                        Color.FromArgb(183, 28, 28),
+                        isThaiMode
+                            ? $"🤔 ผมไม่พบคำว่า '{query}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
+                            : $"✖ Could not find '{query}' in the WordNet dataset.",
+                        "Steps: 0");
+                }
+                else if (output.Contains("POLYSEMY_START"))
                 {
                     List<string> options = new List<string>();
                     string[] lines = output.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
@@ -1546,11 +1729,22 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     foreach (string line in lines)
                     {
                         if (line == "POLYSEMY_END") capture = false;
-                        if (capture) options.Add(line);
+                        if (capture)
+                        {
+                            if (line.StartsWith("RESOLVED_X|"))
+                            {
+                                string resolved = line.Substring("RESOLVED_X|".Length).Trim();
+                                ApplyResolvedWordCorrections(resolved, string.Empty);
+                            }
+                            else
+                            {
+                                options.Add(line);
+                            }
+                        }
                         if (line == "POLYSEMY_START") capture = true;
                     }
 
-                    string chosenOffset = ShowPolysemyDialog(options, query);
+                    string chosenOffset = ShowPolysemyDialog(options, currentStartX);
                     if (!string.IsNullOrEmpty(chosenOffset))
                     {
                         tbNodeX.Text = chosenOffset;
@@ -1615,7 +1809,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
-        // FILTER TAB (tpNewFilter) — REUSED FROM YOUR FORM
+        // FILTER TAB (tpNewFilter)
         // ==========================================
         private void InitializeNewFilterTabLayout()
         {

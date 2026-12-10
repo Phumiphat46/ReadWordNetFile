@@ -1,9 +1,11 @@
 import base64
 from collections import deque
+import difflib
 import json
 import graphviz
 import os
 import sys
+
 
 def load_json_data(filename):
     if not os.path.exists(filename):
@@ -12,8 +14,9 @@ def load_json_data(filename):
     with open(filename, 'r', encoding='utf-8') as f:
         return json.load(f)
 
-# Retrieves a list of ALL matching synsets to handle polysemy
-def find_target_synsets(data_dict, query):
+
+# Retrieves a list of ALL matching synsets (with fuzzy typo fallback)
+def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     matches = []
 
     # Clean extra spaces and create underscore versions (e.g., "hot dog" -> "hot_dog")
@@ -41,16 +44,63 @@ def find_target_synsets(data_dict, query):
             matches.append(entry)
             continue
 
+    if matches:
+        return matches, query_clean
+
+    # 4. Fuzzy fallback when user makes a minor spelling mistake in X or Y
+    if len(query_clean) < 2:
+        return [], query_clean
+
+    best_ratio = 0.0
+    best_matched_word = None
+
+    for entry in data_dict.values():
+        for tw in entry.get("ThaiWords", []):
+            tw_clean = tw.replace("_", " ")
+            ratio = difflib.SequenceMatcher(None, query_clean, tw_clean).ratio()
+            if ratio > best_ratio:
+                best_ratio = ratio
+                best_matched_word = tw_clean
+
+        for ew in entry.get("Words", []):
+            ew_clean = ew.replace("_", " ").lower()
+            ratio = difflib.SequenceMatcher(None, query_lower, ew_clean).ratio()
+            if ratio > best_ratio:
+                best_ratio = ratio
+                best_matched_word = ew.replace("_", " ")
+
+    if best_ratio >= min_similarity and best_matched_word:
+        best_lower = best_matched_word.lower()
+        best_underscore = best_matched_word.replace(" ", "_")
+        best_underscore_lower = best_underscore.lower()
+
+        for entry in data_dict.values():
+            eng_words_lower = [w.lower() for w in entry.get("Words", [])]
+            thai_words = entry.get("ThaiWords", [])
+            if (
+                best_lower in eng_words_lower
+                or best_underscore_lower in eng_words_lower
+                or best_matched_word in thai_words
+                or best_underscore in thai_words
+            ):
+                matches.append(entry)
+
+        return matches, best_matched_word
+
+    return [], query_clean
+
+
+def find_target_synsets(data_dict, query):
+    matches, _ = find_target_synsets_with_fuzzy(data_dict, query)
     return matches
+
 
 # Builds a multi-line string containing all Thai words, English word, and Source
 def get_node_label(data_dict, offset):
-    # Catch the special "Others" node
     if str(offset).startswith("OTHERS_"):
         count = offset.split("_")[-1]
         return f"Others (+{count} more)"
 
-    # INSTANT O(1) LOOKUP
     entry = data_dict.get(offset)
     if entry:
         english_word = entry.get("Words", ["unknown"])[0]
@@ -58,7 +108,6 @@ def get_node_label(data_dict, offset):
         source = entry.get("ThaiWordsSource", "")
 
         if thai_words:
-            # Join all Thai words for this specific taxonomy view
             thai_display = ", ".join(thai_words)
             label = f"{offset}: {thai_display}\\n({english_word})"
             if source:
@@ -67,10 +116,9 @@ def get_node_label(data_dict, offset):
         else:
             return f"{offset}: {english_word}"
 
-    # Fallback if the offset is completely missing from the JSON
     return f"{offset}: unknown"
 
-# Helper function to format a target offset as a clickable link with its Thai word
+
 def format_synset_link(data_dict, target_offset):
     target_entry = data_dict.get(target_offset)
     if target_entry:
@@ -85,7 +133,7 @@ def format_synset_link(data_dict, target_offset):
 
     return f"{target_offset}-{word_part}"
 
-# Builds a pipe-delimited string with both button text and full details for C#
+
 def get_synset_payload(data_dict, offset):
     entry = data_dict.get(offset)
     if entry:
@@ -104,7 +152,6 @@ def get_synset_payload(data_dict, offset):
         source = entry.get("ThaiWordsSource", "-") or "-"
         gloss = entry.get("Gloss", "No gloss available").replace("\n", " ").replace("|", "/")
 
-        # Format immediate parents (Hypernyms) and children (Hyponyms) with Thai words and links
         hyper_ids = [h["Target"] for h in entry.get("Hypernyms", [])]
         hypo_ids = [h["Target"] for h in entry.get("Hyponyms", [])]
 
@@ -117,7 +164,7 @@ def get_synset_payload(data_dict, offset):
         return f"{offset}|{btn_text}|{all_eng}|{thai_display}|{source}|{gloss}|{hyper_str}|{hypo_str}"
     return f"{offset}|{offset}: unknown|unknown|-|-|No details available|None|0"
 
-# Formats a synset option for the C# multi-select dropdown
+
 def format_dropdown_option(data_dict, offset):
     entry = data_dict.get(offset)
     if entry:
@@ -130,7 +177,7 @@ def format_dropdown_option(data_dict, offset):
         eng_str = "unknown"
     return f"Synset: {offset}, TH: {thai_str}, ENG: {eng_str}"
 
-# Formats a parent option for the C# Up-arrow ContextMenuStrip
+
 def format_parent_menu_option(data_dict, offset):
     entry = data_dict.get(offset)
     if entry:
@@ -143,7 +190,7 @@ def format_parent_menu_option(data_dict, offset):
         return f"{offset}: {eng_str}"
     return f"{offset}: unknown"
 
-# Formats a depth/descendant/ancestor synset option with its parent name(s) so mixed branches stay clear
+
 def format_depth_dropdown_option(data_dict, offset, parent_offsets):
     base_text = format_dropdown_option(data_dict, offset)
     parent_names = []
@@ -158,6 +205,7 @@ def format_depth_dropdown_option(data_dict, offset, parent_offsets):
     if parent_names:
         return f"{base_text}  [Parent: {', '.join(parent_names)}]"
     return base_text
+
 
 # ==========================================
 # LEGACY FILTER (tpFilter) TRAVERSAL HELPERS
@@ -187,6 +235,7 @@ def traverse_downward(data_dict, current_offset, edges, current_depth, max_depth
         edges.add((current_offset, child_offset))
         traverse_downward(data_dict, child_offset, edges, current_depth + 1, max_depth, level_limits, visited_down)
 
+
 def traverse_upward(data_dict, current_offset, edges, current_depth, max_depth, lateral_limits, visited_up):
     if current_depth > max_depth or (current_offset, current_depth) in visited_up:
         return
@@ -202,7 +251,6 @@ def traverse_upward(data_dict, current_offset, edges, current_depth, max_depth, 
 
         parent_entry = data_dict.get(parent_offset)
         if parent_entry:
-            # Handle lateral branches (Siblings at depth 1, Uncles/Aunts at depth 2, Great-Uncles at depth 3)
             if current_depth in lateral_limits:
                 sib_limit, child_limit = lateral_limits[current_depth]
                 all_sibs = parent_entry.get("Hyponyms", [])
@@ -234,8 +282,8 @@ def traverse_upward(data_dict, current_offset, edges, current_depth, max_depth, 
                         for ch_hyp in shown_children:
                             edges.add((sib_offset, ch_hyp["Target"]))
 
-            # Continue climbing upward to the next ancestor level
             traverse_upward(data_dict, parent_offset, edges, current_depth + 1, max_depth, lateral_limits, visited_up)
+
 
 def build_family_tree_edges(
     data_dict, target_offset, edges,
@@ -273,6 +321,7 @@ def build_family_tree_edges(
     visited_up = set()
     traverse_upward(data_dict, target_offset, edges, 1, max_up_levels, lateral_limits, visited_up)
 
+
 # ==========================================
 # NEW FILTER (tpNewFilter) TRAVERSAL HELPERS
 # ==========================================
@@ -290,18 +339,15 @@ def traverse_lateral_downward(
 
     hyponyms = entry.get("Hyponyms", [])
 
-    # When lateral expansion stops at max_depth, show an "Others (+N more)" clue if hidden children exist
     if current_depth > max_depth:
         if len(hyponyms) > 0:
             edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{len(hyponyms)}"))
         return
 
-    # Always record all available hyponyms at this depth so the C# Depth node picker is populated
     depth_bucket = dropdown_options["anc_depth"].setdefault((anc_level, current_depth), {})
     for hyp in hyponyms:
         depth_bucket.setdefault(hyp["Target"], set()).add(current_offset)
 
-    # If user picked specific nodes for this depth, show only those; otherwise show all
     selected_at_depth = set(depth_selected.get(str(current_depth), [])) if depth_selected else set()
     if selected_at_depth:
         shown_hyps = [h for h in hyponyms if h["Target"] in selected_at_depth]
@@ -331,13 +377,11 @@ def traverse_downward_new(data_dict, current_offset, edges, current_depth, max_d
 
     hyponyms = entry.get("Hyponyms", [])
 
-    # When downward traversal stops at the descendant layer limit, show an "Others (+N more)" clue if hidden children exist
     if current_depth > max_depth:
         if len(hyponyms) > 0:
             edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{len(hyponyms)}"))
         return
 
-    # Always record all available hyponyms at this descendant level so the C# picker is populated
     desc_bucket = dropdown_options["descendants"].setdefault(current_depth, {})
     for hyp in hyponyms:
         desc_bucket.setdefault(hyp["Target"], set()).add(current_offset)
@@ -352,7 +396,6 @@ def traverse_downward_new(data_dict, current_offset, edges, current_depth, max_d
     elif use_custom:
         shown_hyps = [h for h in hyponyms if h["Target"] in selected_desc]
     else:
-        # Auto-select and display all descendants by default
         shown_hyps = hyponyms
 
     remaining = len(hyponyms) - len(shown_hyps)
@@ -376,7 +419,6 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
 
     hypernyms = entry.get("Hypernyms", [])
 
-    # When upward traversal stops at the ancestor layer limit, show an "Others (+N more)" clue if hidden parents exist
     if current_depth > max_depth:
         if len(hypernyms) > 0:
             edges.add((f"OTHERS_ANC_OF_{current_offset}_{len(hypernyms)}", current_offset))
@@ -397,7 +439,6 @@ def traverse_upward_new(data_dict, current_offset, edges, current_depth, max_dep
             all_sibs = parent_entry.get("Hyponyms", [])
             actual_sibs = [h for h in all_sibs if h["Target"] != current_offset]
 
-            # Always send all available siblings with their parent so the Other Children dropdown is grouped by parent
             anc_bucket = dropdown_options["ancestors"].setdefault(current_depth, {})
             for sib_hyp in actual_sibs:
                 anc_bucket.setdefault(sib_hyp["Target"], set()).add(parent_offset)
@@ -437,18 +478,15 @@ def traverse_downward_expand(data_dict, current_offset, edges, current_depth, ex
 
     hyponyms = entry.get("Hyponyms", [])
 
-    # When downward traversal stops at expand_level, show "Others (+N more)" if hidden children exist
     if current_depth > expand_level:
         if len(hyponyms) > 0:
             edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{len(hyponyms)}"))
         return
 
-    # Keep dropdown options populated
     desc_bucket = dropdown_options["descendants"].setdefault(current_depth, {})
     for hyp in hyponyms:
         desc_bucket.setdefault(hyp["Target"], set()).add(current_offset)
 
-    # Show up to `expand_level` children at this level
     shown_hyps = hyponyms[:expand_level]
     remaining = len(hyponyms) - len(shown_hyps)
     if remaining > 0:
@@ -474,7 +512,6 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
 
     hypernyms = entry.get("Hypernyms", [])
 
-    # When upward traversal stops at expand_level, show "Others (+N more)" if hidden parents exist
     if current_depth > expand_level:
         if len(hypernyms) > 0:
             edges.add((f"OTHERS_ANC_OF_{current_offset}_{len(hypernyms)}", current_offset))
@@ -493,7 +530,6 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
             for sib_hyp in actual_sibs:
                 anc_bucket.setdefault(sib_hyp["Target"], set()).add(parent_offset)
 
-            # Show up to `expand_level` other children (siblings) of this ancestor
             displayed_sibs = actual_sibs[:expand_level]
             rem_sibs = len(actual_sibs) - len(displayed_sibs)
             if rem_sibs > 0:
@@ -504,7 +540,6 @@ def traverse_upward_expand(data_dict, current_offset, edges, current_depth, expa
                 expand_snapshot["ancestors"].setdefault(current_depth, set()).add(sib_offset)
                 edges.add((parent_offset, sib_offset))
 
-                # Show "Others (+N more)" clue if this sibling has hidden children
                 sib_entry = data_dict.get(sib_offset)
                 if sib_entry:
                     sib_hyps = sib_entry.get("Hyponyms", [])
@@ -520,7 +555,6 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
     if not data_dict.get(target_offset):
         return
 
-    # Basic Filter (Expand: N) mode
     if config.get("mode") == "expand":
         expand_level = config.get("expand", 0)
         if expand_level is None or expand_level < 0:
@@ -533,7 +567,6 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
         traverse_upward_expand(data_dict, target_offset, edges, 1, expand_level, set(), dropdown_options, expand_snapshot)
         return
 
-    # Advance Filter mode
     fallback_hierarchy = config.get("hierarchy", 0)
     ancestor_layers = config.get("ancestor_layers", fallback_hierarchy)
     descendant_layers = config.get("descendant_layers", fallback_hierarchy)
@@ -555,8 +588,8 @@ def build_family_tree_edges_new_filter(data_dict, target_offset, edges, config, 
 # ==========================================
 def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_nodes=True):
     real_edges = set()
-    other_anc_nodes = set()  # nodes that had an OTHERS_ANC_OF_* placeholder
-    other_des_nodes = set()  # nodes that had an OTHERS_* / OTHERS_DES_OF_* child placeholder
+    other_anc_nodes = set()
+    other_des_nodes = set()
 
     for u, v in edges:
         if str(u).startswith("OTHERS_ANC_OF_"):
@@ -566,13 +599,11 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
         else:
             real_edges.add((u, v))
 
-    # Collect all real synset nodes currently in the graph
     real_nodes = {target_offset}
     for u, v in real_edges:
         real_nodes.add(u)
         real_nodes.add(v)
 
-    # 1. Connect parent -> child whenever both nodes are already displayed (fixes asymmetric DAG paths)
     if connect_visible_nodes:
         for node_id in real_nodes:
             entry = data_dict.get(node_id)
@@ -583,7 +614,6 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
                 if parent_id in real_nodes:
                     real_edges.add((parent_id, node_id))
 
-    # Build lookup sets of actually displayed parents/children per node
     displayed_parents = {}
     displayed_children = {}
     for u, v in real_edges:
@@ -592,7 +622,6 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
 
     final_edges = set(real_edges)
 
-    # 2. Recompute ancestor "Others (+N more)" using only truly hidden parents
     for node_id in other_anc_nodes:
         entry = data_dict.get(node_id)
         if not entry:
@@ -602,7 +631,6 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
         if hidden_parents > 0:
             final_edges.add((f"OTHERS_ANC_OF_{node_id}_{hidden_parents}", node_id))
 
-    # 3. Recompute descendant "Others (+N more)" using only truly hidden children
     for node_id in other_des_nodes:
         entry = data_dict.get(node_id)
         if not entry:
@@ -619,10 +647,6 @@ def reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_
 # PROOF PATH HIGHLIGHTING HELPER
 # ==========================================
 def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
-    """
-    Returns all edges (u, v) that lie on a directed path from ancestor_offset
-    down to descendant_offset in the currently displayed graph.
-    """
     if ancestor_offset == descendant_offset:
         return set()
 
@@ -634,7 +658,6 @@ def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
         forward_adj.setdefault(u, set()).add(v)
         reverse_adj.setdefault(v, set()).add(u)
 
-    # 1. All nodes reachable going DOWN from ancestor_offset (Word 2 / Goal Y)
     reachable_from_anc = set()
     stack = [ancestor_offset]
     while stack:
@@ -644,11 +667,9 @@ def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
         reachable_from_anc.add(curr)
         stack.extend(forward_adj.get(curr, ()))
 
-    # If descendant_offset (Word 1 / Start X) isn't reachable, there is no upward proof path
     if descendant_offset not in reachable_from_anc:
         return set()
 
-    # 2. All nodes that can reach descendant_offset going UP
     can_reach_desc = set()
     stack = [descendant_offset]
     while stack:
@@ -658,7 +679,6 @@ def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
         can_reach_desc.add(curr)
         stack.extend(reverse_adj.get(curr, ()))
 
-    # 3. Edges whose endpoints are both in the intersection form the exact proof path
     path_nodes = reachable_from_anc & can_reach_desc
     return {(u, v) for (u, v) in edges if u in path_nodes and v in path_nodes}
 
@@ -667,11 +687,6 @@ def get_proof_path_edges(edges, ancestor_offset, descendant_offset):
 # AUTO MODE: SHORTEST PATH (BFS) HELPER
 # ==========================================
 def find_shortest_path_bfs(data_dict, start_offset, goal_offsets, direction="up"):
-    """
-    Finds the shortest path from start_offset to any offset in goal_offsets using BFS.
-    direction: 'up' (Hypernyms), 'down' (Hyponyms), or 'both' (undirected).
-    Returns a list of offsets [start_offset, ..., goal_offset] or None if unreachable.
-    """
     goal_set = set(goal_offsets)
     if start_offset in goal_set:
         return [start_offset]
@@ -706,14 +721,12 @@ def find_shortest_path_bfs(data_dict, start_offset, goal_offsets, direction="up"
 def parse_limit(arg):
     try:
         val = int(arg)
-        # Interpret negative numbers as "unlimited" (None)
         return val if val >= 0 else None
     except ValueError:
-        # Default to unlimited if parsing fails
         return None
 
+
 def main():
-    # Force standard output to UTF-8 to prevent Thai text encoding errors in C#
     sys.stdout.reconfigure(encoding='utf-8')
 
     if len(sys.argv) < 3:
@@ -728,10 +741,9 @@ def main():
         print("ERROR: Could not load JSON data.")
         sys.exit(1)
 
-    # CONVERT LIST TO DICTIONARY FOR INSTANT O(1) LOOKUPS
     data_dict = {item["Offset"]: item for item in raw_data}
 
-    # === LIGHTWEIGHT ON-DEMAND DEPTH PICKER LOOKUP (NO GRAPHVIZ RENDER) ===
+    # === LIGHTWEIGHT ON-DEMAND DEPTH PICKER LOOKUP ===
     if query == "--depth-options" and len(sys.argv) >= 4:
         try:
             req_json = base64.b64decode(sys.argv[3]).decode("utf-8")
@@ -763,7 +775,7 @@ def main():
         print("DROPDOWN_OPTIONS_END")
         sys.exit(0)
 
-    # === LIGHTWEIGHT ON-DEMAND DESCENDANT PICKER LOOKUP (NO GRAPHVIZ RENDER) ===
+    # === LIGHTWEIGHT ON-DEMAND DESCENDANT PICKER LOOKUP ===
     if query == "--descendant-options" and len(sys.argv) >= 4:
         try:
             req_json = base64.b64decode(sys.argv[3]).decode("utf-8")
@@ -797,10 +809,10 @@ def main():
         print("DROPDOWN_OPTIONS_END")
         sys.exit(0)
 
-    target_synsets = find_target_synsets(data_dict, query)
+    target_synsets, resolved_start_word = find_target_synsets_with_fuzzy(data_dict, query)
     if not target_synsets:
-        print(f"ERROR: Could not find '{query}' in the dataset.")
-        sys.exit(1)
+        print(f"NOT_FOUND_X|{query}")
+        sys.exit(0)
 
     # === POLYSEMY CHECK ===
     if len(target_synsets) > 1:
@@ -809,6 +821,7 @@ def main():
             target_synset = exact_match[0]
         else:
             print("POLYSEMY_START")
+            print(f"RESOLVED_X|{resolved_start_word}")
             for s in target_synsets:
                 offset = s["Offset"]
                 words = ", ".join(s.get("Words", []))
@@ -823,6 +836,7 @@ def main():
     target_offset = target_synset["Offset"]
     focused_offset = target_offset
     goal_offsets = []
+    resolved_goal_word = ""
     auto_status = ""
     auto_path = []
     edges = set()
@@ -841,10 +855,10 @@ def main():
         if req_focused and req_focused in data_dict:
             focused_offset = req_focused
 
-        # Resolve Goal (Y) query into matching synset offsets
+        # Resolve Goal (Y) query into matching synset offsets (with fuzzy typo recovery)
         goal_query = new_filter_config.get("goal_query", "").strip()
         if goal_query:
-            goal_matches = find_target_synsets(data_dict, goal_query)
+            goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
 
         if new_filter_config.get("mode") == "auto":
@@ -852,25 +866,22 @@ def main():
                 auto_status = "GOAL_NOT_FOUND"
                 auto_path = [target_offset]
             else:
-                # 1. Shortest path UPWARD (X is a Y)
                 up_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="up")
                 if up_path:
                     auto_status = "PROVED"
                     auto_path = up_path
                     focused_offset = up_path[-1]
                     for i in range(len(up_path) - 1):
-                        edges.add((up_path[i + 1], up_path[i]))  # parent -> child
+                        edges.add((up_path[i + 1], up_path[i]))
                 else:
-                    # 2. Shortest path DOWNWARD (Y is a subset of X)
                     down_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="down")
                     if down_path:
                         auto_status = "FALSE_SUBSET"
                         auto_path = down_path
                         focused_offset = down_path[-1]
                         for i in range(len(down_path) - 1):
-                            edges.add((down_path[i], down_path[i + 1]))  # parent -> child
+                            edges.add((down_path[i], down_path[i + 1]))
                     else:
-                        # 3. Shortest path UNDIRECTED (different branch via shared ancestor)
                         both_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="both")
                         if both_path:
                             auto_status = "FALSE_BRANCH"
@@ -880,14 +891,13 @@ def main():
                                 u, v = both_path[i], both_path[i + 1]
                                 u_parents = {h["Target"] for h in data_dict.get(u, {}).get("Hypernyms", [])}
                                 if v in u_parents:
-                                    edges.add((v, u))  # v is parent of u
+                                    edges.add((v, u))
                                 else:
-                                    edges.add((u, v))  # u is parent of v
+                                    edges.add((u, v))
                         else:
                             auto_status = "NOT_CONNECTED"
                             auto_path = [target_offset]
 
-            # Expand outward around the shortest path using the Expand: N value
             expand_level = new_filter_config.get("expand", 0)
             if expand_level is None or expand_level < 0:
                 expand_level = 0
@@ -925,7 +935,6 @@ def main():
             hierarchy_level
         )
 
-    # Reconcile cross-branch DAG edges and recalculate "Others (+N more)" counts
     edges = reconcile_edges_and_others(data_dict, target_offset, edges, connect_visible_nodes=True)
 
     dot = graphviz.Digraph(name="Tree")
@@ -939,11 +948,9 @@ def main():
         all_nodes.add(parent_offset)
         all_nodes.add(child_offset)
 
-    # Fallback to target_offset if the previously focused node is no longer displayed
     if focused_offset not in all_nodes:
         focused_offset = target_offset
 
-    # Highlight edges from Goal (Word 2) down to Start (Word 1) when proved
     proof_path_edges = set()
     if focused_offset in goal_offsets:
         proof_path_edges = get_proof_path_edges(edges, focused_offset, target_offset)
@@ -982,12 +989,10 @@ def main():
         else:
             dot.body.append(f'\t"{parent_offset}" -> "{child_offset}"')
 
-    # Collect all real synsets displayed in the graph (excluding "OTHERS_" summary nodes)
     real_synsets = [n for n in all_nodes if not str(n).startswith("OTHERS_")]
     other_synsets = sorted([n for n in real_synsets if n != focused_offset], reverse=True)
     ordered_synsets = [focused_offset] + other_synsets
 
-    # Gather navigation neighbors for the focused node (prioritizing currently visible nodes)
     focused_entry = data_dict.get(focused_offset, {})
     raw_parents = [h["Target"] for h in focused_entry.get("Hypernyms", [])]
     raw_children = [h["Target"] for h in focused_entry.get("Hyponyms", [])]
@@ -1009,6 +1014,8 @@ def main():
         print("NAV_START")
         print(f"ROOT|{target_offset}")
         print(f"FOCUSED|{focused_offset}")
+        print(f"RESOLVED_X|{resolved_start_word}")
+        print(f"RESOLVED_Y|{resolved_goal_word}")
         print(f"GOAL_OFFSETS|{','.join(goal_offsets)}")
         print(f"AUTO_STATUS|{auto_status}")
         print(f"AUTO_PATH|{','.join(auto_path)}")
@@ -1057,6 +1064,7 @@ def main():
     except Exception as e:
         print(f"ERROR: Graphviz rendering failed. {e}")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()
