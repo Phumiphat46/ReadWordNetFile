@@ -1,0 +1,706 @@
+[
+    {
+    "Offset": "08562243",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "eastern_hemisphere",
+      "orient"
+    ],
+    "Gloss": "the hemisphere that includes Eurasia and Africa and Australia",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ซีกโลกตะวันออก"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "08583095",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "09275016",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "08611662",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "northern_hemisphere"
+    ],
+    "Gloss": "the hemisphere that is to the north of the equator",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ซีกโลกเหนือ"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "08583095",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "09275016",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
+    "Offset": "09275016",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "Eurasia"
+    ],
+    "Gloss": "the land mass formed by the continents of Europe and Asia",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ทวีปยูราเซีย"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08562243",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08611662",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "09275473",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "03024132",
+        "POS": "a",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "03024132",
+        "POS": "a",
+        "SourceTarget": "0102"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "08682575",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "West",
+      "Occident"
+    ],
+    "Gloss": "the countries of (originally) Europe and (now including) North America and South America",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "ประเทศตะวันตก",
+      "โลกตะวันตก"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "08630985",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "09275473",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [
+      {
+        "Target": "00825089",
+        "POS": "a",
+        "SourceTarget": "0000"
+      }
+    ],
+    "DerivationallyRelated": [
+      {
+        "Target": "00825375",
+        "POS": "a",
+        "SourceTarget": "0201"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+{
+    "Offset": "09275473",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "Europe"
+    ],
+    "Gloss": "the 2nd smallest continent (actually a vast peninsula of Eurasia); the British use `Europe' to refer to all of the continent except the British Isles",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ทวีปยุโรป"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "09275016",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08682575",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "08929922",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "02968325",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [
+      {
+        "Target": "03743016",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08367339",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09585218",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10580535",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "08929922",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "France",
+      "French_Republic"
+    ],
+    "Gloss": "a republic in western Europe; the largest country wholly in Europe",
+    "ThaiWordsCount": "3",
+    "ThaiWords": [
+      "ประเทศฝรั่งเศส",
+      "สาธารณรัฐฝรั่งเศส",
+      "แดนน้ำหอม"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "08696931",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [
+      {
+        "Target": "08173515",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08174398",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "09275473",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [
+      {
+        "Target": "09692250",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09708405",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "08932568",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [
+      {
+        "Target": "00530386",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01269161",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01271428",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01274733",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01276634",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01277938",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01281813",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01287431",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01289830",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01291839",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01292735",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01293167",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01294791",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01295373",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01295528",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01296946",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01298371",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01298573",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01305007",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02805584",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "03713151",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "03855464",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "04117917",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "04481796",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "06776679",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "06776783",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "06964901",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07527061",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07571765",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07571903",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08002125",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08036005",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08051739",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08167365",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08167779",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08167953",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08168117",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08219923",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08388503",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08541609",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08548733",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08626947",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10005934",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10108937",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10253703",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10408324",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13752443",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13752911",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13753274",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13753430",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13753585",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "13753740",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "08932568",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "Paris",
+      "City_of_Light",
+      "French_capital",
+      "capital_of_France"
+    ],
+    "Gloss": "the capital and largest city of France; and international center of culture and commerce",
+    "ThaiWordsCount": "3",
+    "ThaiWords": [
+      "กรุงปารีส",
+      "เมืองหลวงของฝรั่งเศส",
+      "เมืองหลวงประเทศฝรั่งเศส"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "08691669",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08929922",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [
+      {
+        "Target": "09708750",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09708889",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "03023449",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  }
+]

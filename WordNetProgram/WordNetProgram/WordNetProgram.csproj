@@ -9,6 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Update="modified_141126_Part_Holonym_Part_Meronym_of_Noun.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Update="modified_111126_Parent_Child_Of_Noun.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -14,6 +14,8 @@ namespace WordNetProgram
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+            Application.Run(new modified_141126_Part_Holonym_Part_Meronym_of_Noun());
+            Application.Run(new _141126_Part_Holonym_Part_Meronym_of_Noun());
             Application.Run(new Test_Manual_Analyzer_71226());
             //Application.Run(new _71226_Manual_Analyze_Thai_Sentence());
             //Application.Run(new modified_011226_Parent_Child_Of_Noun());
