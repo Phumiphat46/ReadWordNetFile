@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -24,10 +23,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Entity_to_Substance.json";
 
-        // Path to your Query Patterns JSON file
-        //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\query_patterns.json";
-        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\mini_query_patterns.json";
-
         // ==========================================
         // CORE STATE
         // ==========================================
@@ -37,21 +32,15 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private WebBrowser svgViewer = null;
         private double zoomFactor = 1.0;
 
-        // JSON Query Pattern State
-        private QueryPatternConfig patternConfig = new QueryPatternConfig();
-        private string loadedPatternFilePath = string.Empty;
-        private DateTime loadedPatternLastWriteUtc = DateTime.MinValue;
-        private QueryPatternRule currentMatchedPattern = null;
-
         // Proof / Sentence Analyzer State
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
-        private string autoCorrectedHint = string.Empty;
         private HashSet<string> goalOffsets = new HashSet<string>();
         private int proofSteps = 0;
         private bool isProved = false;
         private string lastAutoStatus = string.Empty;
         private List<string> lastAutoPath = new List<string>();
+        private List<string> currentEvidenceSteps = new List<string>();
 
         // ==========================================
         // LAYOUT CONTROLS
@@ -121,8 +110,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private readonly Dictionary<int, HashSet<string>> lastExpandDescSelected = new Dictionary<int, HashSet<string>>();
         private readonly Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>> lastDropdownOptionsCache =
             new Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>>();
-        private readonly Dictionary<(int AncLevel, int DepthIndex), List<SynsetDropdownItem>> lastDepthDropdownOptionsCache =
-            new Dictionary<(int AncLevel, int DepthIndex), List<SynsetDropdownItem>>();
 
         private FlowLayoutPanel pnlNewFilterMainFlow = null;
         private FlowLayoutPanel pnlNewFilterSections = null;
@@ -151,32 +138,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         // DATA MODELS
         // ==========================================
-        private class QueryPatternConfig
-        {
-            public string Relation { get; set; } = "is-a";
-            public string PoliteTailRegex { get; set; } = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
-            public List<TypoNormalizationRule> TypoNormalizations { get; set; } = new List<TypoNormalizationRule>();
-            public List<QueryPatternRule> Patterns { get; set; } = new List<QueryPatternRule>();
-        }
-
-        private class TypoNormalizationRule
-        {
-            public string WrongPattern { get; set; }
-            public string Canonical { get; set; }
-        }
-
-        private class QueryPatternRule
-        {
-            public string Id { get; set; }
-            public string Language { get; set; }
-            public string Template { get; set; }
-            public string Regex { get; set; }
-            public string ExpandedRegex { get; set; }
-            public string ResponseTrue { get; set; }
-            public string ResponseFalse { get; set; }
-            public List<string> Examples { get; set; } = new List<string>();
-        }
-
         private class SynsetEntityInfo
         {
             public string Offset { get; set; }
@@ -237,8 +198,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         public Test_Manual_Analyzer_71226()
         {
-            EnsurePatternsLoaded(showWarningIfMissing: true);
-
             InitializeManualLayout();
             InitializeEntitiesTabLayout();
             InitializeNewFilterTabLayout();
@@ -251,338 +210,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 DisposeNewFilterDropdowns();
                 cmsParentPicker?.Dispose();
             };
-        }
-
-        // ==========================================
-        // JSON PATTERN LOADER & PARSER
-        // ==========================================
-        private string ResolvePatternJsonFilePath()
-        {
-            if (!string.IsNullOrWhiteSpace(patternJsonFile) && File.Exists(patternJsonFile))
-                return patternJsonFile;
-
-            string appDirCandidate = Path.Combine(AppContext.BaseDirectory, "query_patterns.json");
-            if (File.Exists(appDirCandidate))
-                return appDirCandidate;
-
-            string scriptDir = Path.GetDirectoryName(pythonScript);
-            if (!string.IsNullOrEmpty(scriptDir))
-            {
-                string scriptDirCandidate = Path.Combine(scriptDir, "query_patterns.json");
-                if (File.Exists(scriptDirCandidate))
-                    return scriptDirCandidate;
-            }
-
-            return null;
-        }
-
-        private void EnsurePatternsLoaded(bool showWarningIfMissing = false)
-        {
-            string resolvedPath = ResolvePatternJsonFilePath();
-            if (string.IsNullOrEmpty(resolvedPath))
-            {
-                if (patternConfig.Patterns.Count == 0)
-                {
-                    LoadFallbackPatterns();
-                    if (showWarningIfMissing)
-                    {
-                        MessageBox.Show(
-                            $"Could not find query_patterns.json at:\n{patternJsonFile}\n\nLoaded basic fallback patterns instead.",
-                            "Pattern JSON Not Found",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Warning);
-                    }
-                }
-                return;
-            }
-
-            DateTime currentWriteUtc = File.GetLastWriteTimeUtc(resolvedPath);
-            if (string.Equals(resolvedPath, loadedPatternFilePath, StringComparison.OrdinalIgnoreCase) &&
-                currentWriteUtc == loadedPatternLastWriteUtc &&
-                patternConfig.Patterns.Count > 0)
-            {
-                return;
-            }
-
-            try
-            {
-                string jsonText = File.ReadAllText(resolvedPath, Encoding.UTF8);
-                var parsedRoot = SimpleJsonParser.Parse(jsonText) as Dictionary<string, object>;
-                if (parsedRoot == null)
-                    throw new InvalidDataException("Root JSON element must be an object.");
-
-                var config = new QueryPatternConfig
-                {
-                    Relation = GetJsonString(parsedRoot, "relation", "is-a"),
-                    PoliteTailRegex = GetJsonString(parsedRoot, "polite_tail_regex", @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$")
-                };
-
-                if (parsedRoot.TryGetValue("typo_normalizations", out object typosObj) && typosObj is List<object> typosList)
-                {
-                    foreach (var item in typosList)
-                    {
-                        if (item is Dictionary<string, object> typoDict)
-                        {
-                            string wrong = GetJsonString(typoDict, "wrong_pattern", string.Empty);
-                            string canonical = GetJsonString(typoDict, "canonical", string.Empty);
-                            if (!string.IsNullOrEmpty(wrong))
-                            {
-                                config.TypoNormalizations.Add(new TypoNormalizationRule
-                                {
-                                    WrongPattern = wrong,
-                                    Canonical = canonical
-                                });
-                            }
-                        }
-                    }
-                }
-
-                if (parsedRoot.TryGetValue("patterns", out object patternsObj) && patternsObj is List<object> patternsList)
-                {
-                    foreach (var item in patternsList)
-                    {
-                        if (item is Dictionary<string, object> patDict)
-                        {
-                            string rawRegex = GetJsonString(patDict, "regex", string.Empty);
-                            if (string.IsNullOrEmpty(rawRegex)) continue;
-
-                            var rule = new QueryPatternRule
-                            {
-                                Id = GetJsonString(patDict, "id", "UnnamedPattern"),
-                                Language = GetJsonString(patDict, "language", "th"),
-                                Template = GetJsonString(patDict, "template", string.Empty),
-                                Regex = rawRegex,
-                                ExpandedRegex = rawRegex.Replace("{POLITE_TAIL}", config.PoliteTailRegex ?? string.Empty),
-                                ResponseTrue = GetJsonString(patDict, "response_true", "✔ {x} is {y}"),
-                                ResponseFalse = GetJsonString(patDict, "response_false", "✖ {x} is not {y}")
-                            };
-
-                            if (patDict.TryGetValue("examples", out object exObj) && exObj is List<object> exList)
-                            {
-                                foreach (var ex in exList)
-                                {
-                                    if (ex != null) rule.Examples.Add(ex.ToString());
-                                }
-                            }
-
-                            config.Patterns.Add(rule);
-                        }
-                    }
-                }
-
-                if (config.Patterns.Count == 0)
-                    throw new InvalidDataException("No valid patterns found in 'patterns' array.");
-
-                patternConfig = config;
-                loadedPatternFilePath = resolvedPath;
-                loadedPatternLastWriteUtc = currentWriteUtc;
-            }
-            catch (Exception ex)
-            {
-                if (patternConfig.Patterns.Count == 0)
-                    LoadFallbackPatterns();
-
-                MessageBox.Show(
-                    $"Failed to parse query_patterns.json:\n{ex.Message}",
-                    "Pattern JSON Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error);
-            }
-        }
-
-        private void LoadFallbackPatterns()
-        {
-            string politeTail = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
-            patternConfig = new QueryPatternConfig
-            {
-                Relation = "is-a",
-                PoliteTailRegex = politeTail,
-                Patterns = new List<QueryPatternRule>
-                {
-                    new QueryPatternRule
-                    {
-                        Id = "ThaiStatement",
-                        Language = "th",
-                        Template = "{x} เป็น {y}",
-                        Regex = @"^(?<x>.+?)\s*(?:เป็น|คือ|จัดเป็น|ถือเป็น|นับเป็น)\s*(?<y>.+?){POLITE_TAIL}",
-                        ExpandedRegex = @"^(?<x>.+?)\s*(?:เป็น|คือ|จัดเป็น|ถือเป็น|นับเป็น)\s*(?<y>.+?)" + politeTail,
-                        ResponseTrue = "ถูกต้องครับ {x} เป็น {y}",
-                        ResponseFalse = "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}",
-                        Examples = new List<string> { "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม" }
-                    },
-                    new QueryPatternRule
-                    {
-                        Id = "EnglishDefault",
-                        Language = "en",
-                        Template = "{x} is (a/an) {y}",
-                        Regex = @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$",
-                        ExpandedRegex = @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$",
-                        ResponseTrue = "PROVED: '{x}' is a '{y}'!",
-                        ResponseFalse = "FALSE: '{x}' is not a '{y}'.",
-                        Examples = new List<string> { "dog is a mammal" }
-                    }
-                }
-            };
-        }
-
-        private static string GetJsonString(Dictionary<string, object> dict, string key, string defaultValue)
-        {
-            if (dict != null && dict.TryGetValue(key, out object val) && val != null)
-                return val.ToString();
-            return defaultValue;
-        }
-
-        // Self-contained JSON parser (works across all .NET Framework and .NET versions without extra references)
-        private static class SimpleJsonParser
-        {
-            public static object Parse(string json)
-            {
-                if (string.IsNullOrWhiteSpace(json)) return null;
-                int index = 0;
-                return ParseValue(json, ref index);
-            }
-
-            private static object ParseValue(string json, ref int index)
-            {
-                SkipWhitespace(json, ref index);
-                if (index >= json.Length) return null;
-
-                char c = json[index];
-                if (c == '{') return ParseObject(json, ref index);
-                if (c == '[') return ParseArray(json, ref index);
-                if (c == '"') return ParseString(json, ref index);
-                if (c == 't' || c == 'f') return ParseBoolean(json, ref index);
-                if (c == 'n') return ParseNull(json, ref index);
-                return ParseNumber(json, ref index);
-            }
-
-            private static Dictionary<string, object> ParseObject(string json, ref int index)
-            {
-                var dict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-                index++; // skip '{'
-
-                while (true)
-                {
-                    SkipWhitespace(json, ref index);
-                    if (index >= json.Length) break;
-                    if (json[index] == '}') { index++; break; }
-                    if (json[index] == ',') { index++; continue; }
-
-                    string key = ParseString(json, ref index);
-                    SkipWhitespace(json, ref index);
-                    if (index < json.Length && json[index] == ':') index++;
-
-                    object val = ParseValue(json, ref index);
-                    dict[key] = val;
-                }
-                return dict;
-            }
-
-            private static List<object> ParseArray(string json, ref int index)
-            {
-                var list = new List<object>();
-                index++; // skip '['
-
-                while (true)
-                {
-                    SkipWhitespace(json, ref index);
-                    if (index >= json.Length) break;
-                    if (json[index] == ']') { index++; break; }
-                    if (json[index] == ',') { index++; continue; }
-
-                    list.Add(ParseValue(json, ref index));
-                }
-                return list;
-            }
-
-            private static string ParseString(string json, ref int index)
-            {
-                var sb = new StringBuilder();
-                index++; // skip opening '"'
-
-                while (index < json.Length)
-                {
-                    char c = json[index++];
-                    if (c == '"') break;
-
-                    if (c == '\\' && index < json.Length)
-                    {
-                        char esc = json[index++];
-                        switch (esc)
-                        {
-                            case '"': sb.Append('"'); break;
-                            case '\\': sb.Append('\\'); break;
-                            case '/': sb.Append('/'); break;
-                            case 'b': sb.Append('\b'); break;
-                            case 'f': sb.Append('\f'); break;
-                            case 'n': sb.Append('\n'); break;
-                            case 'r': sb.Append('\r'); break;
-                            case 't': sb.Append('\t'); break;
-                            case 'u':
-                                if (index + 4 <= json.Length)
-                                {
-                                    string hex = json.Substring(index, 4);
-                                    if (int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int code))
-                                        sb.Append((char)code);
-                                    index += 4;
-                                }
-                                break;
-                            default:
-                                sb.Append(esc);
-                                break;
-                        }
-                    }
-                    else
-                    {
-                        sb.Append(c);
-                    }
-                }
-                return sb.ToString();
-            }
-
-            private static object ParseBoolean(string json, ref int index)
-            {
-                if (json.Substring(index).StartsWith("true", StringComparison.Ordinal))
-                {
-                    index += 4;
-                    return true;
-                }
-                if (json.Substring(index).StartsWith("false", StringComparison.Ordinal))
-                {
-                    index += 5;
-                    return false;
-                }
-                throw new FormatException($"Invalid boolean at position {index}");
-            }
-
-            private static object ParseNull(string json, ref int index)
-            {
-                if (json.Substring(index).StartsWith("null", StringComparison.Ordinal))
-                {
-                    index += 4;
-                    return null;
-                }
-                throw new FormatException($"Invalid null literal at position {index}");
-            }
-
-            private static object ParseNumber(string json, ref int index)
-            {
-                int start = index;
-                while (index < json.Length && "-0123456789.eE+".IndexOf(json[index]) >= 0)
-                    index++;
-
-                string numStr = json.Substring(start, index - start);
-                if (double.TryParse(numStr, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
-                    return d;
-
-                throw new FormatException($"Invalid number '{numStr}' at position {start}");
-            }
-
-            private static void SkipWhitespace(string json, ref int index)
-            {
-                while (index < json.Length && char.IsWhiteSpace(json[index]))
-                    index++;
-            }
         }
 
         // ==========================================
@@ -621,7 +248,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             Label lblSentence = new Label
             {
-                Text = "Sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?):",
+                Text = "Sentence (e.g., dog is a mammal / สุนัข เป็น สัตว์เลี้ยงลูกด้วยนม):",
                 Location = new Point(10, 8),
                 Size = new Size(365, 18),
                 Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
@@ -736,44 +363,47 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlProofStatus = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 112,
+                Height = 76,
                 Padding = new Padding(10, 8, 10, 8),
                 BackColor = Color.FromArgb(245, 245, 245)
             };
 
             lblProofStatus = new Label
             {
-                Text = "สวัสดีครับ! พิมพ์คำถามได้เลย เช่น \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\"",
+                Text = "Enter a sentence (e.g., dog is a mammal) and click Analyze.",
                 Location = new Point(10, 8),
-                Size = new Size(366, 56),
-                Font = new Font("Tahoma", 9f, FontStyle.Bold),
+                AutoSize = true,
+                MaximumSize = new Size(366, 0),
+                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(70, 70, 70)
             };
 
             lblStepCount = new Label
             {
                 Text = "Steps: 0",
-                Location = new Point(10, 68),
-                Size = new Size(366, 36),
+                Location = new Point(10, 48),
+                AutoSize = true,
+                MaximumSize = new Size(366, 0),
                 Font = new Font("Tahoma", 8.5f),
                 ForeColor = Color.DimGray
             };
 
             Panel sep2 = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.Gainsboro };
             pnlProofStatus.Controls.AddRange(new Control[] { lblProofStatus, lblStepCount, sep2 });
+            AdjustProofBannerLayout();
 
             // 3. Proof Trail Panel
             pnlProofTrail = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 128,
+                Height = 140,
                 Padding = new Padding(10, 6, 10, 6),
                 BackColor = Color.White
             };
 
             Label lblTrailHeader = new Label
             {
-                Text = "Proof Trail (Visited Nodes):",
+                Text = "Evidence-Based Analysis & Proof Trail:",
                 Dock = DockStyle.Top,
                 Height = 20,
                 Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
@@ -785,7 +415,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 Dock = DockStyle.Fill,
                 BorderStyle = BorderStyle.FixedSingle,
                 Font = new Font("Tahoma", 8.5f),
-                HorizontalScrollbar = true
+                HorizontalScrollbar = true,
+                IntegralHeight = false
             };
 
             pnlProofTrail.Controls.Add(lstProofPath);
@@ -854,6 +485,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlRight.Controls.Add(pbGraph);
             pnlRight.Controls.Add(pnlGraphToolbar);
 
+            // Add main panels to Form
             this.Controls.Add(pnlRight);
             this.Controls.Add(pnlLeft);
 
@@ -878,251 +510,71 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
-        // JSON-DRIVEN FUZZY SENTENCE PARSING & ANSWERS
+        // SENTENCE PARSING & PROOF EVALUATION
         // ==========================================
-        private static bool ContainsThai(string text)
-        {
-            return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"[\u0E00-\u0E7F]");
-        }
-
         private bool IsCurrentQueryThai()
         {
-            if (currentMatchedPattern != null && !string.IsNullOrWhiteSpace(currentMatchedPattern.Language))
-                return string.Equals(currentMatchedPattern.Language, "th", StringComparison.OrdinalIgnoreCase);
-
-            return ContainsThai(currentStartX) || ContainsThai(currentGoalY);
+            string combined = $"{tbSentence?.Text} {currentStartX} {currentGoalY}";
+            return Regex.IsMatch(combined, @"[\u0E00-\u0E7F]");
         }
 
-        private static int LevenshteinDistance(string s, string t)
+        private string FormatAnswerResponse(bool isValid, string x, string y, string reasonDetail = "")
         {
-            if (string.IsNullOrEmpty(s)) return string.IsNullOrEmpty(t) ? 0 : t.Length;
-            if (string.IsNullOrEmpty(t)) return s.Length;
+            bool isThai = IsCurrentQueryThai();
+            string suffix = string.IsNullOrEmpty(reasonDetail) ? "" : $" {reasonDetail}";
 
-            int[,] d = new int[s.Length + 1, t.Length + 1];
-            for (int i = 0; i <= s.Length; i++) d[i, 0] = i;
-            for (int j = 0; j <= t.Length; j++) d[0, j] = j;
-
-            for (int i = 1; i <= s.Length; i++)
+            if (isThai)
             {
-                for (int j = 1; j <= t.Length; j++)
-                {
-                    int cost = (t[j - 1] == s[i - 1]) ? 0 : 1;
-                    d[i, j] = Math.Min(
-                        Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1),
-                        d[i - 1, j - 1] + cost);
-                }
-            }
-            return d[s.Length, t.Length];
-        }
-
-        private string NormalizeThaiTypos(string raw, out bool hadTypoFix)
-        {
-            hadTypoFix = false;
-            string s = Regex.Replace(raw.Trim(), @"\s+", " ");
-
-            if (patternConfig?.TypoNormalizations == null)
-                return s;
-
-            foreach (var rule in patternConfig.TypoNormalizations)
-            {
-                if (string.IsNullOrEmpty(rule.WrongPattern)) continue;
-
-                try
-                {
-                    string updated = Regex.Replace(s, rule.WrongPattern, rule.Canonical ?? string.Empty);
-                    if (!string.Equals(updated, s, StringComparison.Ordinal))
-                    {
-                        hadTypoFix = true;
-                        s = updated;
-                    }
-                }
-                catch (ArgumentException)
-                {
-                    // Skip malformed regex rule in JSON
-                }
+                return isValid
+                    ? $"✔ ใช่ '{x}' เป็น '{y}'"
+                    : $"✖ ไม่ใช่ '{x}' ไม่ได้เป็น '{y}'{suffix}";
             }
 
-            return s;
+            return isValid
+                ? $"✔ Yes, '{x}' is a '{y}'."
+                : $"✖ No, '{x}' is not a '{y}'.{suffix}";
         }
 
-        // Fallback scanner: catches ANY 1-character typo inside core Thai connectors ("เป็น", "ใช่", "คือ")
-        private static string RepairFuzzyConnectorInSentence(string input, out bool repaired)
-        {
-            repaired = false;
-            string[] targets = { "เป็น", "ใช่", "คือ" };
-
-            foreach (string target in targets)
-            {
-                int tLen = target.Length;
-                // Ensure at least 1 char remains on left (X) and right (Y)
-                for (int i = 1; i <= input.Length - tLen - 1; i++)
-                {
-                    string slice = input.Substring(i, tLen);
-                    if (slice.Contains(" ") || slice == target) continue;
-
-                    if (LevenshteinDistance(slice, target) == 1)
-                    {
-                        repaired = true;
-                        return input.Substring(0, i) + target + input.Substring(i + tLen);
-                    }
-                }
-            }
-
-            return input;
-        }
-
-        private bool TryMatchSentenceRules(string candidate, out string x, out string y, out QueryPatternRule matchedRule)
+        private bool TryParseSentence(string sentence, out string x, out string y)
         {
             x = string.Empty;
             y = string.Empty;
-            matchedRule = null;
-
-            if (patternConfig?.Patterns == null) return false;
-
-            foreach (var rule in patternConfig.Patterns)
-            {
-                if (string.IsNullOrEmpty(rule.ExpandedRegex)) continue;
-
-                try
-                {
-                    Match m = Regex.Match(candidate, rule.ExpandedRegex, RegexOptions.IgnoreCase);
-                    if (m.Success)
-                    {
-                        x = m.Groups["x"].Value.Trim();
-                        y = m.Groups["y"].Value.Trim();
-                        if (!string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y))
-                        {
-                            matchedRule = rule;
-                            return true;
-                        }
-                    }
-                }
-                catch (ArgumentException)
-                {
-                    // Skip malformed regex rule in JSON
-                }
-            }
-
-            return false;
-        }
-
-        private bool TryParseSentence(
-            string sentence,
-            out string x,
-            out string y,
-            out QueryPatternRule matchedRule,
-            out string normalizedSentence,
-            out bool wasAutoCorrected)
-        {
-            x = string.Empty;
-            y = string.Empty;
-            matchedRule = null;
-            normalizedSentence = string.Empty;
-            wasAutoCorrected = false;
-
             if (string.IsNullOrWhiteSpace(sentence)) return false;
 
-            string cleaned = Regex.Replace(sentence.Trim(), @"\s+", " ");
+            // Match Thai "เป็น" or English "is a / is an / are / is"
+            Match m = Regex.Match(
+                sentence.Trim(),
+                @"^(?<x>.+?)\s*(?:เป็น|\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+)$",
+                RegexOptions.IgnoreCase);
 
-            // Pass 1: Normalize Thai slang/typos from JSON BEFORE matching patterns
-            // so catch-all rules (like ThaiStatement) don't swallow unnormalized endings like "อะป่าว"
-            string normalized = NormalizeThaiTypos(cleaned, out bool typoFixed);
-            if (TryMatchSentenceRules(normalized, out x, out y, out matchedRule))
-            {
-                wasAutoCorrected = typoFixed;
-                normalizedSentence = normalized;
-                return true;
-            }
+            if (!m.Success) return false;
 
-            // Pass 2: Sliding-window Levenshtein distance 1 repair on core connectors ("เป็น", "ใช่", "คือ")
-            string fuzzyRepaired = RepairFuzzyConnectorInSentence(normalized, out bool fuzzyFixed);
-            if (fuzzyFixed && TryMatchSentenceRules(fuzzyRepaired, out x, out y, out matchedRule))
-            {
-                wasAutoCorrected = true;
-                normalizedSentence = fuzzyRepaired;
-                return true;
-            }
-
-            return false;
-        }
-
-        private string FormatAnswerResponse(bool isTrue, string x, string y, string extraDetail = "")
-        {
-            string template;
-            if (currentMatchedPattern != null)
-            {
-                template = isTrue ? currentMatchedPattern.ResponseTrue : currentMatchedPattern.ResponseFalse;
-            }
-            else
-            {
-                template = isTrue
-                    ? (IsCurrentQueryThai() ? "ถูกต้องครับ {x} เป็น {y}" : "PROVED: '{x}' is a '{y}'!")
-                    : (IsCurrentQueryThai() ? "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}" : "FALSE: '{x}' is not a '{y}'.");
-            }
-
-            string baseAnswer = (template ?? string.Empty)
-                .Replace("{x}", x)
-                .Replace("{y}", y);
-
-            string prefix = isTrue ? "✔ " : "✖ ";
-            return string.IsNullOrEmpty(extraDetail)
-                ? $"{prefix}{baseAnswer}"
-                : $"{prefix}{baseAnswer} {extraDetail}";
+            x = m.Groups["x"].Value.Trim();
+            y = m.Groups["y"].Value.Trim();
+            return !string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y);
         }
 
         private async void BtAnalyze_Click(object sender, EventArgs e)
         {
             if (isRunningBackend) return;
 
-            // Automatically reload query_patterns.json if modified on disk
-            EnsurePatternsLoaded(showWarningIfMissing: false);
-
-            autoCorrectedHint = string.Empty;
             string sentence = tbSentence.Text.Trim();
-
             if (!string.IsNullOrEmpty(sentence))
             {
-                if (TryParseSentence(
-                    sentence,
-                    out string parsedX,
-                    out string parsedY,
-                    out QueryPatternRule matchedRule,
-                    out string normalizedSentence,
-                    out bool wasAutoCorrected))
+                if (TryParseSentence(sentence, out string parsedX, out string parsedY))
                 {
                     tbNodeX.Text = parsedX;
                     tbNodeY.Text = parsedY;
-                    currentMatchedPattern = matchedRule;
-
-                    if (wasAutoCorrected)
-                    {
-                        autoCorrectedHint = $"💡 เข้าใจว่าหมายถึง: \"{normalizedSentence}\"";
-                    }
                 }
                 else
                 {
-                    string sampleExample = patternConfig?.Patterns?
-                        .SelectMany(p => p.Examples ?? Enumerable.Empty<string>())
-                        .FirstOrDefault() ?? "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?";
-
-                    SetProofBanner(
-                        Color.FromArgb(232, 240, 254),
-                        Color.FromArgb(25, 103, 210),
-                        $"🤖 ผมยังไม่แน่ใจคำถามครับ ลองถามประมาณว่า \"{sampleExample}\" หรือกรอก Start (X) และ Goal (Y) ด้านบนได้เลยครับ",
-                        "รอรับคำถาม...");
+                    MessageBox.Show(
+                        "Could not split sentence.\nUse a format like:\n  - dog is a mammal\n  - สุนัข เป็น สัตว์เลี้ยงลูกด้วยนม",
+                        "Sentence Format",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
                     return;
                 }
-            }
-            else
-            {
-                // User entered Start (X) and Goal (Y) directly without a full sentence
-                string rawX = tbNodeX.Text.Trim();
-                string rawY = tbNodeY.Text.Trim();
-                bool isThaiDirect = ContainsThai(rawX) || ContainsThai(rawY);
-                string defaultRuleId = isThaiDirect ? "ThaiStatement" : "EnglishDefault";
-
-                currentMatchedPattern = patternConfig?.Patterns?
-                    .FirstOrDefault(p => string.Equals(p.Id, defaultRuleId, StringComparison.OrdinalIgnoreCase));
             }
 
             string startX = tbNodeX.Text.Trim();
@@ -1130,14 +582,11 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             if (string.IsNullOrEmpty(startX) || string.IsNullOrEmpty(goalY))
             {
-                SetProofBanner(
-                    Color.FromArgb(232, 240, 254),
-                    Color.FromArgb(25, 103, 210),
-                    "🤖 กรุณาพิมพ์ประโยคคำถาม หรือระบุทั้งคำเริ่มต้น (X) และเป้าหมาย (Y) ก่อนนะครับ",
-                    "รอข้อมูล...");
+                MessageBox.Show("Please enter both Start (X) and Goal (Y), or a full sentence.", "Input Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
+            // Reset proof session and start clean at Node X (Expand = 0)
             currentStartX = startX;
             currentGoalY = goalY;
             goalOffsets.Clear();
@@ -1145,6 +594,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             isProved = false;
             lastAutoStatus = string.Empty;
             lastAutoPath.Clear();
+            currentEvidenceSteps.Clear();
             lstProofPath.Items.Clear();
 
             ResetFiltersToZeroState();
@@ -1174,13 +624,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
             tbNodeY.Text = string.Empty;
             currentStartX = string.Empty;
             currentGoalY = string.Empty;
-            autoCorrectedHint = string.Empty;
-            currentMatchedPattern = null;
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
             lastAutoStatus = string.Empty;
             lastAutoPath.Clear();
+            currentEvidenceSteps.Clear();
             lastRenderedQuery = string.Empty;
             lstProofPath.Items.Clear();
 
@@ -1193,7 +642,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             SetProofBanner(
                 Color.FromArgb(245, 245, 245),
                 Color.FromArgb(70, 70, 70),
-                "สวัสดีครับ! พิมพ์คำถามได้เลย เช่น \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\"",
+                "Enter a sentence (e.g., dog is a mammal) and click Analyze.",
                 "Steps: 0");
         }
 
@@ -1213,7 +662,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 lastExpandAncSelected.Clear();
                 lastExpandDescSelected.Clear();
                 lastDropdownOptionsCache.Clear();
-                lastDepthDropdownOptionsCache.Clear();
 
                 isBasicExpandMode = true;
                 currentRootOffset = string.Empty;
@@ -1228,14 +676,51 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
 
+        private void AdjustProofBannerLayout()
+        {
+            if (pnlProofStatus == null || lblProofStatus == null || lblStepCount == null) return;
+
+            lblStepCount.Top = lblProofStatus.Bottom + 6;
+            pnlProofStatus.Height = lblStepCount.Bottom + 9;
+        }
+
         private void SetProofBanner(Color backColor, Color foreColor, string statusText, string stepText)
         {
+            pnlProofStatus.SuspendLayout();
             pnlProofStatus.BackColor = backColor;
             lblProofStatus.ForeColor = foreColor;
             lblProofStatus.Text = statusText;
-            lblStepCount.Text = string.IsNullOrEmpty(autoCorrectedHint)
-                ? stepText
-                : $"{autoCorrectedHint} | {stepText}";
+            lblStepCount.Text = stepText;
+            AdjustProofBannerLayout();
+            pnlProofStatus.ResumeLayout(true);
+        }
+
+        private void ParseEvidenceSteps(string pythonOutput)
+        {
+            currentEvidenceSteps.Clear();
+            if (!pythonOutput.Contains("EVIDENCE_START")) return;
+
+            string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            bool capture = false;
+            foreach (string line in lines)
+            {
+                if (line == "EVIDENCE_END") capture = false;
+                if (capture) currentEvidenceSteps.Add(line.Trim());
+                if (line == "EVIDENCE_START") capture = true;
+            }
+        }
+
+        private void DisplayEvidenceInTrail()
+        {
+            if (currentEvidenceSteps.Count == 0) return;
+
+            lstProofPath.Items.Clear();
+            lstProofPath.Items.Add("=== Evidence-Based Analysis ===");
+            foreach (string step in currentEvidenceSteps)
+            {
+                lstProofPath.Items.Add(step);
+            }
+            lstProofPath.TopIndex = 0;
         }
 
         private void UpdateProofStateAfterRender(bool recordStep)
@@ -1248,21 +733,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
             // AUTO MODE (Shortest-Path BFS)
             if (rbAuto != null && rbAuto.Checked && !string.IsNullOrEmpty(lastAutoStatus))
             {
-                lstProofPath.Items.Clear();
-                for (int i = 0; i < lastAutoPath.Count; i++)
-                {
-                    string off = lastAutoPath[i];
-                    SynsetEntityInfo info = displayedSynsets.FirstOrDefault(s => s.Offset == off);
-                    string label = info != null ? info.ButtonText : off;
-                    lstProofPath.Items.Add($"{i + 1}. {label}");
-                }
-                if (lstProofPath.Items.Count > 0)
-                    lstProofPath.TopIndex = lstProofPath.Items.Count - 1;
+                DisplayEvidenceInTrail();
 
                 proofSteps = Math.Max(0, lastAutoPath.Count - 1);
                 string exploreHint = isThaiMode
-                    ? " (ปรับ Advance Filter เพื่อสำรวจกราฟต่อได้)"
-                    : " (Use Advance Filter to explore further)";
+                    ? " (ดูหลักฐาน Step 1–4 ด้านล่าง)"
+                    : " (See Evidence Steps 1–4 below)";
 
                 switch (lastAutoStatus)
                 {
@@ -1285,8 +761,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                                 currentStartX,
                                 currentGoalY,
                                 isThaiMode
-                                    ? $"(ในทางกลับกัน {currentGoalY} ต่างหากที่เป็น {currentStartX})"
-                                    : $"('{currentGoalY}' is a subset of '{currentStartX}')"),
+                                    ? $"(Step 3 Failed: {currentStartX} ไม่ใช่ลูกของ {currentGoalY} แต่เป็นบรรพบุรุษ)"
+                                    : $"(Step 3 Failed: '{currentStartX}' is an ancestor of '{currentGoalY}', not a child)"),
                             $"Reverse path: {proofSteps} step(s){exploreHint}");
                         break;
 
@@ -1300,8 +776,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                                 currentStartX,
                                 currentGoalY,
                                 isThaiMode
-                                    ? "(อยู่คนละสาย/คนละหมวดหมู่กัน)"
-                                    : "(On a different branch, not an ancestor)"),
+                                    ? "(Step 3 Failed: อยู่คนละสาย/คนละกิ่งกัน)"
+                                    : "(Step 3 Failed: On a separate branch, not a descendant)"),
                             $"Distance: {proofSteps} step(s){exploreHint}");
                         break;
 
@@ -1311,9 +787,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             Color.FromArgb(255, 235, 238),
                             Color.FromArgb(183, 28, 28),
                             isThaiMode
-                                ? $"🤔 ผมไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
-                                : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
-                            "Steps: 0");
+                                ? $"✖ Step 2 Failed: ไม่พบโหนดเป้าหมาย Y ('{currentGoalY}') ในฐานข้อมูล WordNet"
+                                : $"✖ Step 2 Failed: Node Y ('{currentGoalY}') was not found in the WordNet dataset.",
+                            "Evidence: See Step 1–3 below");
                         break;
 
                     default:
@@ -1326,8 +802,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                                 currentStartX,
                                 currentGoalY,
                                 isThaiMode
-                                    ? "(ไม่พบเส้นทางเชื่อมโยงในฐานข้อมูล)"
-                                    : "(No path found)"),
+                                    ? "(Step 3 Failed: ไม่พบเส้นทางเชื่อมโยงระหว่าง X และ Y)"
+                                    : "(Step 3 Failed: No taxonomic path connects X and Y)"),
                             $"Steps: 0{exploreHint}");
                         break;
                 }
@@ -1340,7 +816,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             if (recordStep)
             {
-                int stepNumber = lstProofPath.Items.Count + 1;
+                if (proofSteps == 0 && currentEvidenceSteps.Count > 0)
+                {
+                    DisplayEvidenceInTrail();
+                    lstProofPath.Items.Add("=== Manual Traversal Steps ===");
+                }
+
+                int stepNumber = proofSteps + 1;
                 lstProofPath.Items.Add($"{stepNumber}. {nodeSummary}");
                 lstProofPath.TopIndex = lstProofPath.Items.Count - 1;
             }
@@ -1351,9 +833,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     Color.FromArgb(255, 235, 238),
                     Color.FromArgb(183, 28, 28),
                     isThaiMode
-                        ? $"🤔 ผมไม่พบคำว่า '{currentGoalY}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
-                        : $"✖ Goal '{currentGoalY}' was not found in the WordNet dataset.",
-                    $"Steps: {proofSteps}");
+                        ? $"✖ Step 2 Failed: ไม่พบโหนดเป้าหมาย Y ('{currentGoalY}') ในฐานข้อมูล WordNet"
+                        : $"✖ Step 2 Failed: Node Y ('{currentGoalY}') was not found in the WordNet dataset.",
+                    $"Steps: {proofSteps} | See Evidence Step 1–3 below");
                 return;
             }
 
@@ -1379,9 +861,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             currentStartX,
                             currentGoalY,
                             isThaiMode
-                                ? $"(ในทางกลับกัน {currentGoalY} ต่างหากที่เป็น {currentStartX})"
-                                : $"('{currentGoalY}' is a subset of '{currentStartX}')"),
-                        $"Steps: {proofSteps} | '{currentStartX}' is a superset, not a subset of '{currentGoalY}'.");
+                                ? $"(Step 3 Failed: {currentGoalY} ต่างหากที่เป็นลูกของ {currentStartX})"
+                                : $"(Step 3 Failed: '{currentGoalY}' is a descendant of '{currentStartX}')"),
+                        $"Steps: {proofSteps} | '{currentStartX}' is a superset, not a child of '{currentGoalY}'.");
                 }
                 else
                 {
@@ -1394,8 +876,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             currentStartX,
                             currentGoalY,
                             isThaiMode
-                                ? "(อยู่คนละสาย/คนละหมวดหมู่กัน)"
-                                : "(On a different branch, not an ancestor)"),
+                                ? "(Step 3 Failed: อยู่คนละสาย/คนละหมวดหมู่กัน)"
+                                : "(Step 3 Failed: On a different branch, not a child/descendant)"),
                         $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
                 }
             }
@@ -1410,9 +892,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         currentStartX,
                         currentGoalY,
                         isThaiMode
-                            ? "(ไต่ถึงระดับบนสุดแล้ว ไม่พบความสัมพันธ์)"
-                            : "(Reached top of hierarchy)"),
-                    $"Steps: {proofSteps} | Try another parent branch or Reset.");
+                            ? "(Step 3 Failed: ไต่ถึงระดับบนสุดแล้ว ไม่พบ Y ในสายบรรพบุรุษ)"
+                            : "(Step 3 Failed: Reached root; Y is not an ancestor of X)"),
+                    $"Steps: {proofSteps} | See Evidence Step 1–3 below.");
             }
             else
             {
@@ -1421,8 +903,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     Color.FromArgb(255, 248, 225),
                     Color.FromArgb(130, 85, 0),
                     isThaiMode
-                        ? $"กำลังสำรวจกราฟ... กด ▲ เพื่อไต่ระดับ หรือปรับ Advance Filter ต่อได้"
-                        : $"Exploring... Click ▲ or adjust Advance Filter to explore.",
+                        ? $"กำลังสำรวจกราฟ... กด ▲ เพื่อไต่ระดับ (ดูผลวิเคราะห์เบื้องต้นด้านล่าง)"
+                        : $"Exploring... Click ▲ to climb upward (See initial Evidence below)",
                     $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
             }
         }
@@ -1496,23 +978,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
 
             cmsParentPicker.Show(btnArrowUp, new Point(btnArrowUp.Width, btnArrowUp.Height), ToolStripDropDownDirection.BelowLeft);
-        }
-
-        private void TransitionFromAutoToAdvanceFilter()
-        {
-            if (rbAuto != null && rbAuto.Checked)
-            {
-                isResettingFilters = true;
-                try
-                {
-                    rbManual.Checked = true;
-                }
-                finally
-                {
-                    isResettingFilters = false;
-                }
-            }
-            isBasicExpandMode = false;
         }
 
         private void SnapshotExpandModeToAdvanceFilter()
@@ -1591,11 +1056,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     break;
             }
 
-            if (rbAuto != null && rbAuto.Checked)
-            {
-                TransitionFromAutoToAdvanceFilter();
-            }
-            else if (isBasicExpandMode)
+            if (isBasicExpandMode)
             {
                 SnapshotExpandModeToAdvanceFilter();
             }
@@ -1761,39 +1222,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
 
-        private void ApplyResolvedWordCorrections(string resolvedX, string resolvedY)
-        {
-            var corrections = new List<string>();
-
-            if (!string.IsNullOrEmpty(resolvedX) &&
-                !Regex.IsMatch(resolvedX, @"^\d{8}$") &&
-                !Regex.IsMatch(currentStartX, @"^\d{8}$") &&
-                !string.Equals(resolvedX, currentStartX, StringComparison.OrdinalIgnoreCase))
-            {
-                corrections.Add($"\"{currentStartX}\" → \"{resolvedX}\"");
-                currentStartX = resolvedX;
-                tbNodeX.Text = resolvedX;
-            }
-
-            if (!string.IsNullOrEmpty(resolvedY) &&
-                !Regex.IsMatch(resolvedY, @"^\d{8}$") &&
-                !Regex.IsMatch(currentGoalY, @"^\d{8}$") &&
-                !string.Equals(resolvedY, currentGoalY, StringComparison.OrdinalIgnoreCase))
-            {
-                corrections.Add($"\"{currentGoalY}\" → \"{resolvedY}\"");
-                currentGoalY = resolvedY;
-                tbNodeY.Text = resolvedY;
-            }
-
-            if (corrections.Count > 0)
-            {
-                string wordNote = $"💡 แก้คำสะกด: {string.Join(", ", corrections)}";
-                autoCorrectedHint = string.IsNullOrEmpty(autoCorrectedHint)
-                    ? wordNote
-                    : $"{autoCorrectedHint} | {wordNote}";
-            }
-        }
-
         private void ParseNavInfo(string pythonOutput)
         {
             focusedParents.Clear();
@@ -1807,8 +1235,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
             bool capture = false;
-            string resolvedX = string.Empty;
-            string resolvedY = string.Empty;
 
             foreach (string line in lines)
             {
@@ -1830,10 +1256,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             currentFocusedOffset = val;
                             break;
                         case "RESOLVED_X":
-                            resolvedX = val;
+                            if (!string.IsNullOrEmpty(val))
+                                currentStartX = val;
                             break;
                         case "RESOLVED_Y":
-                            resolvedY = val;
+                            if (!string.IsNullOrEmpty(val))
+                                currentGoalY = val;
                             break;
                         case "GOAL_OFFSETS":
                             goalOffsets = new HashSet<string>(
@@ -1872,144 +1300,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 }
                 if (line == "NAV_START") capture = true;
-            }
-
-            // Sync topological depth coordinates when Auto mode locates a path
-            if (!string.IsNullOrEmpty(lastAutoStatus) && lastAutoPath.Count > 1)
-            {
-                if (lastAutoStatus == "PROVED")
-                {
-                    currentFocusDepth = -(lastAutoPath.Count - 1);
-                    currentLateralAncestorLevel = 0;
-                    currentLateralDepth = 0;
-                }
-                else if (lastAutoStatus == "FALSE_SUBSET")
-                {
-                    currentFocusDepth = lastAutoPath.Count - 1;
-                    currentLateralAncestorLevel = 0;
-                    currentLateralDepth = 0;
-                }
-                else if (lastAutoStatus == "FALSE_BRANCH")
-                {
-                    int ancLayers = 0;
-                    foreach (var line in lines)
-                    {
-                        if (line.StartsWith("ANC_LAYERS|") && int.TryParse(line.Split('|')[1], out int aLvl))
-                            ancLayers = aLvl;
-                    }
-                    int dSteps = Math.Max(0, (lastAutoPath.Count - 1) - ancLayers);
-                    currentFocusDepth = dSteps - ancLayers;
-                    currentLateralAncestorLevel = ancLayers;
-                    currentLateralDepth = Math.Max(0, dSteps - 1);
-                }
-            }
-
-            ApplyResolvedWordCorrections(resolvedX, resolvedY);
-        }
-
-        private void ParseAutoSnapshot(string pythonOutput)
-        {
-            if (!pythonOutput.Contains("AUTO_SNAPSHOT_START")) return;
-
-            int ancLayers = 0;
-            int descLayers = 0;
-            var ancSelected = new Dictionary<int, HashSet<string>>();
-            var ancDepths = new Dictionary<int, int>();
-            var descSelected = new Dictionary<int, HashSet<string>>();
-
-            string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-            bool capture = false;
-
-            foreach (string line in lines)
-            {
-                if (line == "AUTO_SNAPSHOT_END") capture = false;
-                if (capture)
-                {
-                    string[] fields = line.Split('|');
-                    if (fields.Length >= 2)
-                    {
-                        string kind = fields[0].Trim();
-                        if (kind == "ANC_LAYERS" && int.TryParse(fields[1].Trim(), out int a))
-                            ancLayers = a;
-                        else if (kind == "DESC_LAYERS" && int.TryParse(fields[1].Trim(), out int d))
-                            descLayers = d;
-                        else if (kind == "ANC_SEL" && fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int aLvl))
-                        {
-                            if (!ancSelected.ContainsKey(aLvl)) ancSelected[aLvl] = new HashSet<string>();
-                            ancSelected[aLvl].Add(fields[2].Trim());
-                        }
-                        else if (kind == "ANC_DEPTH" && fields.Length >= 3 &&
-                                 int.TryParse(fields[1].Trim(), out int dLvl) &&
-                                 int.TryParse(fields[2].Trim(), out int dVal))
-                        {
-                            ancDepths[dLvl] = dVal;
-                        }
-                        else if (kind == "DESC_SEL" && fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int descLvl))
-                        {
-                            if (!descSelected.ContainsKey(descLvl)) descSelected[descLvl] = new HashSet<string>();
-                            descSelected[descLvl].Add(fields[2].Trim());
-                        }
-                    }
-                }
-                if (line == "AUTO_SNAPSHOT_START") capture = true;
-            }
-
-            isResettingFilters = true;
-            try
-            {
-                if (txtLayerOfAncestors != null)
-                    txtLayerOfAncestors.Text = ancLayers > 0 ? ancLayers.ToString() : string.Empty;
-                if (txtLayerOfDescendants != null)
-                    txtLayerOfDescendants.Text = descLayers > 0 ? descLayers.ToString() : string.Empty;
-
-                savedFilterStates.Clear();
-                GenerateNewFilterDropdowns(ancLayers, descLayers);
-
-                foreach (var section in newFilterDropdownSections)
-                {
-                    var cacheKey = (section.IsAncestor, section.Level);
-                    var cachedItems = lastDropdownOptionsCache.TryGetValue(cacheKey, out var list)
-                        ? list.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList()
-                        : new List<SynsetDropdownItem>();
-
-                    if (section.IsAncestor)
-                    {
-                        section.ChkOtherChildren.Checked = true;
-                        section.ChkDepth.Checked = true;
-                        int dVal = ancDepths.TryGetValue(section.Level, out int d) ? d : 0;
-                        section.TxtDepth.Text = dVal.ToString();
-                        section.RebuildDepthLimitRows();
-
-                        var selectedAnc = ancSelected.TryGetValue(section.Level, out var ancSet)
-                            ? new HashSet<string>(ancSet)
-                            : new HashSet<string>();
-
-                        section.PopulateOtherChildrenOptions(cachedItems, selectedAnc);
-
-                        for (int dIdx = 1; dIdx <= dVal; dIdx++)
-                        {
-                            var depthItems = lastDepthDropdownOptionsCache.TryGetValue((section.Level, dIdx), out var dList)
-                                ? dList.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList()
-                                : new List<SynsetDropdownItem>();
-                            section.PopulateDepthNodeOptions(dIdx, depthItems);
-                        }
-
-                        section.DepthOptionsDirty = false;
-                    }
-                    else
-                    {
-                        section.ChkDescendantNodes.Checked = true;
-                        bool hasCustom = descSelected.TryGetValue(section.Level, out var descSet) && descSet.Count > 0;
-                        section.HasCustomDescendantSelection = hasCustom;
-
-                        section.PopulateDescendantNodeOptions(cachedItems, hasCustom ? new HashSet<string>(descSet) : null);
-                        section.DescendantOptionsDirty = false;
-                    }
-                }
-            }
-            finally
-            {
-                isResettingFilters = false;
             }
         }
 
@@ -2054,6 +1344,102 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 }
                 if (line == "SNAPSHOT_START") capture = true;
+            }
+        }
+
+        private void ParseAndApplyAutoAdvanceSnapshot(string pythonOutput)
+        {
+            if (!pythonOutput.Contains("AUTO_SNAPSHOT_START")) return;
+
+            int ancLayers = 0;
+            int descLayers = 0;
+            var ancSelected = new Dictionary<int, HashSet<string>>();
+            var ancDepths = new Dictionary<int, int>();
+            var descSelected = new Dictionary<int, HashSet<string>>();
+
+            string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+            bool capture = false;
+
+            foreach (string line in lines)
+            {
+                if (line == "AUTO_SNAPSHOT_END") capture = false;
+                if (capture)
+                {
+                    string[] fields = line.Split('|');
+                    if (fields.Length < 2) continue;
+
+                    string kind = fields[0].Trim();
+                    if (kind == "ANC_LAYERS" && int.TryParse(fields[1].Trim(), out int al))
+                        ancLayers = al;
+                    else if (kind == "DESC_LAYERS" && int.TryParse(fields[1].Trim(), out int dl))
+                        descLayers = dl;
+                    else if (kind == "ANC_SEL" && fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int aLvl))
+                    {
+                        if (!ancSelected.ContainsKey(aLvl)) ancSelected[aLvl] = new HashSet<string>();
+                        ancSelected[aLvl].Add(fields[2].Trim());
+                    }
+                    else if (kind == "ANC_DEPTH" && fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int dLvl) && int.TryParse(fields[2].Trim(), out int dVal))
+                    {
+                        ancDepths[dLvl] = dVal;
+                    }
+                    else if (kind == "DESC_SEL" && fields.Length >= 3 && int.TryParse(fields[1].Trim(), out int descLvl))
+                    {
+                        if (!descSelected.ContainsKey(descLvl)) descSelected[descLvl] = new HashSet<string>();
+                        descSelected[descLvl].Add(fields[2].Trim());
+                    }
+                }
+                if (line == "AUTO_SNAPSHOT_START") capture = true;
+            }
+
+            isResettingFilters = true;
+            try
+            {
+                if (txtLayerOfAncestors != null) txtLayerOfAncestors.Text = ancLayers.ToString();
+                if (txtLayerOfDescendants != null) txtLayerOfDescendants.Text = descLayers.ToString();
+                GenerateNewFilterDropdowns(ancLayers, descLayers);
+
+                foreach (var section in newFilterDropdownSections)
+                {
+                    var cacheKey = (section.IsAncestor, section.Level);
+                    var cachedItems = lastDropdownOptionsCache.TryGetValue(cacheKey, out var list)
+                        ? list.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList()
+                        : new List<SynsetDropdownItem>();
+
+                    if (section.IsAncestor)
+                    {
+                        section.ChkOtherChildren.Checked = true;
+                        int dVal = ancDepths.TryGetValue(section.Level, out int dv) ? dv : 0;
+                        section.ChkDepth.Checked = true;
+                        section.TxtDepth.Text = dVal.ToString();
+                        section.RebuildDepthLimitRows();
+
+                        var selectedAnc = ancSelected.TryGetValue(section.Level, out var aSet)
+                            ? new HashSet<string>(aSet)
+                            : new HashSet<string>();
+
+                        section.PopulateOtherChildrenOptions(cachedItems, selectedAnc);
+                        section.DepthOptionsDirty = false;
+                    }
+                    else
+                    {
+                        section.ChkDescendantNodes.Checked = true;
+                        bool hasCustom = descSelected.TryGetValue(section.Level, out var dSet) && dSet.Count > 0;
+                        section.HasCustomDescendantSelection = hasCustom;
+
+                        var selectedDesc = hasCustom
+                            ? new HashSet<string>(dSet)
+                            : new HashSet<string>();
+
+                        section.PopulateDescendantNodeOptions(cachedItems, selectedDesc);
+                        section.DescendantOptionsDirty = false;
+                    }
+                }
+
+                isBasicExpandMode = false;
+            }
+            finally
+            {
+                isResettingFilters = false;
             }
         }
 
@@ -2142,7 +1528,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
 
             string configBase64;
-            if (rbAuto != null && rbAuto.Checked)
+            if (rbAuto != null && rbAuto.Checked && (isInitialStart || isBasicExpandMode))
             {
                 int expandLevel = nudExpand != null ? (int)nudExpand.Value : 0;
                 configBase64 = BuildAutoFilterConfigBase64(expandLevel);
@@ -2189,16 +1575,20 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 });
 
+                ParseEvidenceSteps(output);
+
                 if (output.Contains("NOT_FOUND_X|"))
                 {
                     bool isThaiMode = IsCurrentQueryThai();
+                    DisplayEvidenceInTrail();
+
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
                         Color.FromArgb(183, 28, 28),
                         isThaiMode
-                            ? $"🤔 ผมไม่พบคำว่า '{query}' ในฐานข้อมูล WordNet ครับ ลองตรวจสอบตัวสะกดอีกครั้งนะครับ"
-                            : $"✖ Could not find '{query}' in the WordNet dataset.",
-                        "Steps: 0");
+                            ? $"✖ ไม่พบโหนดเริ่มต้น X ('{query}') ในฐานข้อมูล WordNet (Step 1 Failed)"
+                            : $"✖ Step 1 Failed: Node X ('{query}') was not found in the WordNet dataset.",
+                        "Evidence: See Step 1–3 below");
                 }
                 else if (output.Contains("POLYSEMY_START"))
                 {
@@ -2214,7 +1604,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             if (line.StartsWith("RESOLVED_X|"))
                             {
                                 string resolved = line.Substring("RESOLVED_X|".Length).Trim();
-                                ApplyResolvedWordCorrections(resolved, string.Empty);
+                                if (!string.IsNullOrEmpty(resolved))
+                                    currentStartX = resolved;
                             }
                             else
                             {
@@ -2270,11 +1661,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
                     PopulateEntityButtons(displayedSynsets);
                     PopulateNewFilterDropdownOptions(output);
-
-                    if (output.Contains("AUTO_SNAPSHOT_START"))
-                    {
-                        ParseAutoSnapshot(output);
-                    }
+                    ParseAndApplyAutoAdvanceSnapshot(output);
 
                     string[] parts = output.Split(new[] { "SUCCESS:" }, StringSplitOptions.None);
                     currentSvgPath = Path.ChangeExtension(parts[1].Trim(), ".svg");
@@ -2294,7 +1681,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
-        // FILTER TAB (tpNewFilter)
+        // FILTER TAB (tpNewFilter) + DEPTH PICKER LOGIC
         // ==========================================
         private void InitializeNewFilterTabLayout()
         {
@@ -2460,7 +1847,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             if (e.KeyCode == Keys.Enter)
             {
                 e.SuppressKeyPress = true;
-                TransitionFromAutoToAdvanceFilter();
+                isBasicExpandMode = false;
                 if (!TrySyncNewFilterDropdownsFromInput(out _, out _, forceRegenerate: true)) return;
 
                 string query = tbNodeX.Text.Trim();
@@ -2480,7 +1867,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             string query = tbNodeX.Text.Trim();
             if (string.IsNullOrEmpty(query)) return;
 
-            TransitionFromAutoToAdvanceFilter();
+            isBasicExpandMode = false;
             if (!TrySyncNewFilterDropdownsFromInput(out _, out _)) return;
 
             isRunningBackend = true;
@@ -2612,14 +1999,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlNewFilterSections.ResumeLayout(true);
         }
 
-        private void MarkDescendantOptionsDirty()
-        {
-            foreach (var sec in newFilterDropdownSections.Where(s => !s.IsAncestor))
-            {
-                sec.DescendantOptionsDirty = true;
-            }
-        }
-
         private void ResetDescendantAutoSelection()
         {
             foreach (var sec in newFilterDropdownSections.Where(s => !s.IsAncestor))
@@ -2642,17 +2021,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 IsAncestor = isAncestor,
                 Level = level,
                 RowWidth = rowWidth,
-                OnNeedDepthOptions = FetchDepthOptionsAsync,
-                OnNeedDescendantOptions = FetchDescendantOptionsAsync
+                FetchDepthOptionsCallback = FetchDepthOptionsFromPythonAsync
             };
-            section.ContentPanel = new FlowLayoutPanel
-            {
-                FlowDirection = FlowDirection.TopDown,
-                WrapContents = false,
-                AutoSize = true,
-                Margin = new Padding(0, 0, 0, 6),
-                Padding = new Padding(0)
-            };
+            section.ContentPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Margin = new Padding(0, 0, 0, 6) };
             section.HeaderPanel = CreateHeaderRow(title, 12, rowWidth, out Label chevron, () => ToggleSection(section.ContentPanel, section.ChevronLabel));
             section.ChevronLabel = chevron;
 
@@ -2663,15 +2034,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 txtDepth.Text = "0";
                 section.ChkDepth = chkDepth;
                 section.TxtDepth = txtDepth;
-                section.DepthLimitsPanel = new FlowLayoutPanel
-                {
-                    FlowDirection = FlowDirection.TopDown,
-                    WrapContents = false,
-                    AutoSize = true,
-                    Margin = new Padding(0),
-                    Padding = new Padding(0),
-                    Visible = false
-                };
+                section.DepthLimitsPanel = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, Visible = false };
                 section.ContentPanel.Controls.Add(section.DepthLimitsPanel);
 
                 txtDepth.KeyPress += (s, e) => { if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true; };
@@ -2767,61 +2130,33 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 if (section.IsUpdatingOtherChildrenChecks) return;
                 bool isChecked = (e.NewValue == CheckState.Checked);
-                object clickedObj = section.ClbOtherChildren.Items[e.Index];
-
-                if (clickedObj is DepthParentHeaderItem header)
+                if (section.ClbOtherChildren.Items[e.Index] is DepthParentHeaderItem header)
                 {
                     section.ClbOtherChildren.BeginInvoke((Action)(() =>
                     {
                         section.IsUpdatingOtherChildrenChecks = true;
                         for (int i = 0; i < section.ClbOtherChildren.Items.Count; i++)
                         {
-                            if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child &&
-                                child.ParentLabel == header.ParentLabel)
+                            if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == header.ParentLabel)
                             {
                                 section.ClbOtherChildren.SetItemChecked(i, isChecked);
                                 if (isChecked) section.CheckedOtherChildrenOffsets.Add(child.Item.Offset);
                                 else section.CheckedOtherChildrenOffsets.Remove(child.Item.Offset);
                             }
                         }
-                        section.SyncOtherChildrenSelectAllState();
                         section.IsUpdatingOtherChildrenChecks = false;
                         section.DepthOptionsDirty = true;
                         section.UpdateOtherChildrenButtonText();
                     }));
                 }
-                else if (clickedObj is IndentedSynsetDropdownItem indented)
+                else if (section.ClbOtherChildren.Items[e.Index] is IndentedSynsetDropdownItem indented)
                 {
                     if (isChecked) section.CheckedOtherChildrenOffsets.Add(indented.Item.Offset);
                     else section.CheckedOtherChildrenOffsets.Remove(indented.Item.Offset);
-
+                    section.DepthOptionsDirty = true;
                     section.ClbOtherChildren.BeginInvoke((Action)(() =>
                     {
-                        section.IsUpdatingOtherChildrenChecks = true;
-
-                        int headerIndex = -1;
-                        bool allGroupChecked = true;
-                        for (int i = 0; i < section.ClbOtherChildren.Items.Count; i++)
-                        {
-                            if (section.ClbOtherChildren.Items[i] is DepthParentHeaderItem h &&
-                                h.ParentLabel == indented.ParentLabel)
-                            {
-                                headerIndex = i;
-                            }
-                            else if (section.ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child &&
-                                     child.ParentLabel == indented.ParentLabel)
-                            {
-                                if (!section.ClbOtherChildren.GetItemChecked(i))
-                                    allGroupChecked = false;
-                            }
-                        }
-
-                        if (headerIndex >= 0)
-                            section.ClbOtherChildren.SetItemChecked(headerIndex, allGroupChecked);
-
-                        section.SyncOtherChildrenSelectAllState();
-                        section.IsUpdatingOtherChildrenChecks = false;
-                        section.DepthOptionsDirty = true;
+                        section.UpdateOtherChildrenParentHeaderState(indented.ParentLabel);
                         section.UpdateOtherChildrenButtonText();
                     }));
                 }
@@ -2848,11 +2183,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             var picker = new DepthPickerControl();
             picker.BtnPick = new Button { Text = "Choose Synsets ▼", Location = new Point(inputLeft, 5), Size = new Size(inputWidth, 28), TextAlign = ContentAlignment.MiddleLeft, BackColor = Color.White, Font = rowFont };
-            section.ChkDescendantNodes.CheckedChanged += (s, e) =>
-            {
-                picker.BtnPick.Enabled = section.ChkDescendantNodes.Checked;
-                MarkDescendantOptionsDirty();
-            };
+            section.ChkDescendantNodes.CheckedChanged += (s, e) => picker.BtnPick.Enabled = section.ChkDescendantNodes.Checked;
 
             Panel popupPanel = new Panel { Size = new Size(360, 250), BackColor = Color.White };
             picker.TxtSearch = new TextBox { Location = new Point(6, 6), Width = 348, Font = new Font("Tahoma", 9f) };
@@ -2876,7 +2207,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 }
                 picker.IsUpdatingChecks = false;
-                MarkDescendantOptionsDirty();
+                MarkDescendantSublayersDirty(section.Level);
                 section.UpdateDescendantPickerButtonText();
             };
 
@@ -2885,62 +2216,33 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 if (picker.IsUpdatingChecks) return;
                 section.HasCustomDescendantSelection = true;
                 bool isChecked = (e.NewValue == CheckState.Checked);
-                object clickedObj = picker.ClbNodes.Items[e.Index];
-
-                if (clickedObj is DepthParentHeaderItem header)
+                if (picker.ClbNodes.Items[e.Index] is DepthParentHeaderItem header)
                 {
                     picker.ClbNodes.BeginInvoke((Action)(() =>
                     {
                         picker.IsUpdatingChecks = true;
                         for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
                         {
-                            if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child &&
-                                child.ParentLabel == header.ParentLabel)
+                            if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == header.ParentLabel)
                             {
                                 picker.ClbNodes.SetItemChecked(i, isChecked);
                                 if (isChecked) section.CheckedDescendantNodeOffsets.Add(child.Item.Offset);
                                 else section.CheckedDescendantNodeOffsets.Remove(child.Item.Offset);
                             }
                         }
-
-                        section.SyncPickerSelectAllState(picker);
                         picker.IsUpdatingChecks = false;
-                        MarkDescendantOptionsDirty();
+                        MarkDescendantSublayersDirty(section.Level);
                         section.UpdateDescendantPickerButtonText();
                     }));
                 }
-                else if (clickedObj is IndentedSynsetDropdownItem indented)
+                else if (picker.ClbNodes.Items[e.Index] is IndentedSynsetDropdownItem indented)
                 {
                     if (isChecked) section.CheckedDescendantNodeOffsets.Add(indented.Item.Offset);
                     else section.CheckedDescendantNodeOffsets.Remove(indented.Item.Offset);
-
+                    MarkDescendantSublayersDirty(section.Level);
                     picker.ClbNodes.BeginInvoke((Action)(() =>
                     {
-                        picker.IsUpdatingChecks = true;
-
-                        int headerIndex = -1;
-                        bool allGroupChecked = true;
-                        for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
-                        {
-                            if (picker.ClbNodes.Items[i] is DepthParentHeaderItem h &&
-                                h.ParentLabel == indented.ParentLabel)
-                            {
-                                headerIndex = i;
-                            }
-                            else if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child &&
-                                     child.ParentLabel == indented.ParentLabel)
-                            {
-                                if (!picker.ClbNodes.GetItemChecked(i))
-                                    allGroupChecked = false;
-                            }
-                        }
-
-                        if (headerIndex >= 0)
-                            picker.ClbNodes.SetItemChecked(headerIndex, allGroupChecked);
-
-                        section.SyncPickerSelectAllState(picker);
-                        picker.IsUpdatingChecks = false;
-                        MarkDescendantOptionsDirty();
+                        section.UpdateDescendantParentHeaderState(indented.ParentLabel);
                         section.UpdateDescendantPickerButtonText();
                     }));
                 }
@@ -2951,11 +2253,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
             picker.Popup.Items.Add(new ToolStripControlHost(popupPanel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = popupPanel.Size });
             picker.BtnPick.Click += async (s, e) =>
             {
-                if (section.DescendantOptionsDirty && section.OnNeedDescendantOptions != null)
+                if (section.DescendantOptionsDirty)
                 {
-                    await section.OnNeedDescendantOptions();
+                    picker.BtnPick.Enabled = false;
+                    try { await FetchDescendantOptionsFromPythonAsync(section.Level); }
+                    finally { picker.BtnPick.Enabled = section.ChkDescendantNodes.Checked; }
                 }
-
                 picker.Popup.Show(picker.BtnPick, new Point(0, picker.BtnPick.Height));
                 picker.TxtSearch.Focus();
             };
@@ -2967,112 +2270,32 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return row;
         }
 
-        private void PopulateNewFilterDropdownOptions(string pythonOutput)
+        private void MarkDescendantSublayersDirty(int changedLevel)
         {
-            var optionsBySection = new Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>>();
-            var depthOptionsBySection = new Dictionary<(int AncLevel, int DepthIndex), List<SynsetDropdownItem>>();
-
-            if (pythonOutput.Contains("DROPDOWN_OPTIONS_START"))
+            foreach (var sec in newFilterDropdownSections)
             {
-                string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
-                bool capture = false;
-                foreach (string line in lines)
-                {
-                    if (line == "DROPDOWN_OPTIONS_END") capture = false;
-                    if (capture)
-                    {
-                        string[] fields = line.Split('|');
-                        if (fields.Length >= 5 &&
-                            fields[0].Trim().Equals("ANC_DEPTH", StringComparison.OrdinalIgnoreCase) &&
-                            int.TryParse(fields[1], out int ancLevel) &&
-                            int.TryParse(fields[2], out int depthIdx))
-                        {
-                            var dKey = (ancLevel, depthIdx);
-                            if (!depthOptionsBySection.ContainsKey(dKey))
-                                depthOptionsBySection[dKey] = new List<SynsetDropdownItem>();
-
-                            depthOptionsBySection[dKey].Add(new SynsetDropdownItem
-                            {
-                                Offset = fields[3].Trim(),
-                                DisplayText = fields[4].Trim()
-                            });
-                        }
-                        else if (fields.Length >= 4 && int.TryParse(fields[1], out int level) &&
-                            (fields[0].Trim().Equals("ANC", StringComparison.OrdinalIgnoreCase) ||
-                             fields[0].Trim().Equals("DESC", StringComparison.OrdinalIgnoreCase)))
-                        {
-                            var key = (fields[0].Trim().Equals("ANC", StringComparison.OrdinalIgnoreCase), level);
-                            if (!optionsBySection.ContainsKey(key)) optionsBySection[key] = new List<SynsetDropdownItem>();
-                            optionsBySection[key].Add(new SynsetDropdownItem { Offset = fields[2].Trim(), DisplayText = fields[3].Trim() });
-                        }
-                    }
-                    if (line == "DROPDOWN_OPTIONS_START") capture = true;
-                }
-            }
-
-            lastDropdownOptionsCache.Clear();
-            foreach (var kv in optionsBySection)
-                lastDropdownOptionsCache[kv.Key] = kv.Value.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList();
-
-            lastDepthDropdownOptionsCache.Clear();
-            foreach (var kv in depthOptionsBySection)
-                lastDepthDropdownOptionsCache[kv.Key] = kv.Value.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList();
-
-            foreach (var section in newFilterDropdownSections)
-            {
-                var items = optionsBySection.TryGetValue((section.IsAncestor, section.Level), out var list) ? list : new List<SynsetDropdownItem>();
-                if (!section.IsAncestor)
-                {
-                    section.PopulateDescendantNodeOptions(items);
-                    section.DescendantOptionsDirty = false;
-                    continue;
-                }
-
-                section.PopulateOtherChildrenOptions(items);
-
-                var depthKeysToUpdate = new HashSet<int>(section.DepthPickers.Keys);
-                foreach (var k in section.DepthNodeItems.Keys) depthKeysToUpdate.Add(k);
-                foreach (var dKey in depthOptionsBySection.Keys.Where(x => x.AncLevel == section.Level))
-                    depthKeysToUpdate.Add(dKey.DepthIndex);
-
-                foreach (int depthIdx in depthKeysToUpdate)
-                {
-                    var dItems = depthOptionsBySection.TryGetValue((section.Level, depthIdx), out var dList)
-                        ? dList
-                        : new List<SynsetDropdownItem>();
-
-                    section.PopulateDepthNodeOptions(depthIdx, dItems);
-                }
-
-                section.DepthOptionsDirty = false;
+                if (!sec.IsAncestor && sec.Level > changedLevel)
+                    sec.DescendantOptionsDirty = true;
             }
         }
 
-        private async Task FetchDepthOptionsAsync(DropdownSection section)
+        private async Task FetchDepthOptionsFromPythonAsync(DropdownSection section)
         {
-            if (section == null || !section.IsAncestor) return;
+            var rootOffsets = section.CheckedOtherChildrenOffsets.ToList();
+            int maxDepth = 0;
+            if (section.ChkDepth.Checked && int.TryParse(section.TxtDepth.Text.Trim(), out int parsedDepth) && parsedDepth > 0)
+                maxDepth = parsedDepth;
 
-            int depthVal = 0;
-            if (int.TryParse(section.TxtDepth.Text.Trim(), out int parsedDepth) && parsedDepth > 0)
+            if (rootOffsets.Count == 0 || maxDepth <= 0)
             {
-                depthVal = Math.Min(parsedDepth, MaxNewHierarchy);
-            }
-            if (depthVal <= 0) return;
-
-            List<string> rootOffsets = section.CheckedOtherChildrenOffsets.ToList();
-
-            if (rootOffsets.Count == 0)
-            {
-                for (int d = 1; d <= depthVal; d++)
-                    section.PopulateDepthNodeOptions(d, new List<SynsetDropdownItem>());
+                section.PopulateDepthNodeOptions(new Dictionary<int, List<SynsetDropdownItem>>());
                 section.DepthOptionsDirty = false;
                 return;
             }
 
-            string rootsJson = $"[{string.Join(",", rootOffsets.Select(off => $"\"{off}\""))}]";
-
+            string rootsJson = string.Join(",", rootOffsets.Select(off => $"\"{off}\""));
             var depthSelectedEntries = new List<string>();
-            for (int d = 1; d <= depthVal; d++)
+            for (int d = 1; d <= maxDepth; d++)
             {
                 if (section.CheckedDepthNodeOffsets.TryGetValue(d, out var pickedSet) && pickedSet.Count > 0)
                 {
@@ -3081,22 +2304,15 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
             }
 
-            string json = $"{{\"anc_level\":{section.Level}," +
-                          $"\"root_offsets\":{rootsJson}," +
-                          $"\"max_depth\":{depthVal}," +
-                          $"\"depth_selected\":{{{string.Join(",", depthSelectedEntries)}}}}}";
-
-            string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string args = $"\"{jsonFile}\" --depth-options {configBase64}";
+            string reqJson = $"{{\"anc_level\":{section.Level},\"root_offsets\":[{rootsJson}],\"max_depth\":{maxDepth},\"depth_selected\":{{{string.Join(",", depthSelectedEntries)}}}}}";
+            string reqBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(reqJson));
 
             try
             {
-                this.Cursor = Cursors.WaitCursor;
-
                 ProcessStartInfo startInfo = new ProcessStartInfo
                 {
                     FileName = "python",
-                    Arguments = $"\"{pythonScript}\" {args}",
+                    Arguments = $"\"{pythonScript}\" \"{jsonFile}\" --depth-options {reqBase64}",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -3119,15 +2335,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 {
                     string[] lines = output.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                     bool capture = false;
-
                     foreach (string line in lines)
                     {
                         if (line == "DROPDOWN_OPTIONS_END") capture = false;
                         if (capture)
                         {
                             string[] fields = line.Split('|');
-                            if (fields.Length >= 5 &&
-                                fields[0].Trim().Equals("ANC_DEPTH", StringComparison.OrdinalIgnoreCase) &&
+                            if (fields.Length >= 5 && fields[0].Trim() == "ANC_DEPTH" &&
+                                int.TryParse(fields[1], out int ancLvl) && ancLvl == section.Level &&
                                 int.TryParse(fields[2], out int depthIdx))
                             {
                                 if (!depthOptions.ContainsKey(depthIdx))
@@ -3144,63 +2359,41 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 }
 
-                for (int d = 1; d <= depthVal; d++)
-                {
-                    var items = depthOptions.TryGetValue(d, out var list)
-                        ? list
-                        : new List<SynsetDropdownItem>();
-                    section.PopulateDepthNodeOptions(d, items);
-                }
-
+                section.PopulateDepthNodeOptions(depthOptions);
                 section.DepthOptionsDirty = false;
             }
-            catch
+            catch (Exception ex)
             {
-                // Ignore transient lookup errors
-            }
-            finally
-            {
-                this.Cursor = Cursors.Default;
+                MessageBox.Show($"Could not load depth synset options.\n{ex.Message}", "Lookup Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }
 
-        private async Task FetchDescendantOptionsAsync()
+        private async Task FetchDescendantOptionsFromPythonAsync(int maxLayer)
         {
             string query = tbNodeX.Text.Trim();
-            if (string.IsNullOrEmpty(query)) return;
-
-            int descendantLayers = currentDescendantLayerCount;
-            if (descendantLayers <= 0) return;
+            if (string.IsNullOrEmpty(query) || maxLayer <= 0) return;
 
             var descEntries = newFilterDropdownSections
-                .Where(s => !s.IsAncestor)
-                .Select(section =>
+                .Where(s => !s.IsAncestor && s.Level <= maxLayer)
+                .Select(s =>
                 {
-                    bool showDescendants = section.ChkDescendantNodes != null && section.ChkDescendantNodes.Checked;
-                    bool useCustom = section.HasCustomDescendantSelection;
-
-                    var selectedDescOffsets = new List<string>();
-                    if (showDescendants && useCustom)
-                    {
-                        foreach (string off in section.CheckedDescendantNodeOffsets)
-                            selectedDescOffsets.Add($"\"{off}\"");
-                    }
-
-                    return $"\"{section.Level}\":{{\"show_descendants\":{(showDescendants ? "true" : "false")},\"use_custom_selection\":{(useCustom ? "true" : "false")},\"selected_descendants\":[{string.Join(",", selectedDescOffsets)}]}}";
+                    bool showDesc = s.ChkDescendantNodes != null && s.ChkDescendantNodes.Checked;
+                    bool useCustom = s.HasCustomDescendantSelection;
+                    var selectedOffsets = (showDesc && useCustom)
+                        ? s.CheckedDescendantNodeOffsets.Select(off => $"\"{off}\"").ToList()
+                        : new List<string>();
+                    return $"\"{s.Level}\":{{\"show_descendants\":{(showDesc ? "true" : "false")},\"use_custom_selection\":{(useCustom ? "true" : "false")},\"selected_descendants\":[{string.Join(",", selectedOffsets)}]}}";
                 });
 
-            string json = $"{{\"query\":\"{EscapeJson(query)}\",\"descendant_layers\":{descendantLayers},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
-            string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string args = $"\"{jsonFile}\" --descendant-options {configBase64}";
+            string reqJson = $"{{\"query\":\"{EscapeJson(query)}\",\"descendant_layers\":{maxLayer},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
+            string reqBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(reqJson));
 
             try
             {
-                this.Cursor = Cursors.WaitCursor;
-
                 ProcessStartInfo startInfo = new ProcessStartInfo
                 {
                     FileName = "python",
-                    Arguments = $"\"{pythonScript}\" {args}",
+                    Arguments = $"\"{pythonScript}\" \"{jsonFile}\" --descendant-options {reqBase64}",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
@@ -3218,26 +2411,23 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 });
 
-                var descOptionsByLevel = new Dictionary<int, List<SynsetDropdownItem>>();
+                var optionsByLevel = new Dictionary<int, List<SynsetDropdownItem>>();
                 if (output.Contains("DROPDOWN_OPTIONS_START"))
                 {
                     string[] lines = output.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                     bool capture = false;
-
                     foreach (string line in lines)
                     {
                         if (line == "DROPDOWN_OPTIONS_END") capture = false;
                         if (capture)
                         {
                             string[] fields = line.Split('|');
-                            if (fields.Length >= 4 &&
-                                fields[0].Trim().Equals("DESC", StringComparison.OrdinalIgnoreCase) &&
-                                int.TryParse(fields[1], out int level))
+                            if (fields.Length >= 4 && fields[0].Trim() == "DESC" && int.TryParse(fields[1], out int level))
                             {
-                                if (!descOptionsByLevel.ContainsKey(level))
-                                    descOptionsByLevel[level] = new List<SynsetDropdownItem>();
+                                if (!optionsByLevel.ContainsKey(level))
+                                    optionsByLevel[level] = new List<SynsetDropdownItem>();
 
-                                descOptionsByLevel[level].Add(new SynsetDropdownItem
+                                optionsByLevel[level].Add(new SynsetDropdownItem
                                 {
                                     Offset = fields[2].Trim(),
                                     DisplayText = fields[3].Trim()
@@ -3248,22 +2438,81 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                 }
 
-                foreach (var section in newFilterDropdownSections.Where(s => !s.IsAncestor))
+                foreach (var sec in newFilterDropdownSections.Where(s => !s.IsAncestor && s.Level <= maxLayer))
                 {
-                    var items = descOptionsByLevel.TryGetValue(section.Level, out var list)
-                        ? list
-                        : new List<SynsetDropdownItem>();
+                    if (sec.DescendantOptionsDirty)
+                    {
+                        var items = optionsByLevel.TryGetValue(sec.Level, out var list) ? list : new List<SynsetDropdownItem>();
+                        sec.PopulateDescendantNodeOptions(items);
+                        sec.DescendantOptionsDirty = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not load descendant synset options.\n{ex.Message}", "Lookup Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private void PopulateNewFilterDropdownOptions(string pythonOutput)
+        {
+            var optionsBySection = new Dictionary<(bool IsAncestor, int Level), List<SynsetDropdownItem>>();
+            var depthOptionsBySection = new Dictionary<(int AncLevel, int DepthIndex), List<SynsetDropdownItem>>();
+
+            if (pythonOutput.Contains("DROPDOWN_OPTIONS_START"))
+            {
+                string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
+                bool capture = false;
+                foreach (string line in lines)
+                {
+                    if (line == "DROPDOWN_OPTIONS_END") capture = false;
+                    if (capture)
+                    {
+                        string[] fields = line.Split('|');
+                        if (fields.Length >= 4 && int.TryParse(fields[1], out int level) &&
+                            (fields[0].Trim() == "ANC" || fields[0].Trim() == "DESC"))
+                        {
+                            var key = (fields[0].Trim() == "ANC", level);
+                            if (!optionsBySection.ContainsKey(key)) optionsBySection[key] = new List<SynsetDropdownItem>();
+                            optionsBySection[key].Add(new SynsetDropdownItem { Offset = fields[2].Trim(), DisplayText = fields[3].Trim() });
+                        }
+                        else if (fields.Length >= 5 && fields[0].Trim() == "ANC_DEPTH" &&
+                                 int.TryParse(fields[1], out int ancLevel) && int.TryParse(fields[2], out int depthIdx))
+                        {
+                            var dKey = (ancLevel, depthIdx);
+                            if (!depthOptionsBySection.ContainsKey(dKey)) depthOptionsBySection[dKey] = new List<SynsetDropdownItem>();
+                            depthOptionsBySection[dKey].Add(new SynsetDropdownItem { Offset = fields[3].Trim(), DisplayText = fields[4].Trim() });
+                        }
+                    }
+                    if (line == "DROPDOWN_OPTIONS_START") capture = true;
+                }
+            }
+
+            lastDropdownOptionsCache.Clear();
+            foreach (var kv in optionsBySection)
+                lastDropdownOptionsCache[kv.Key] = kv.Value.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList();
+
+            foreach (var section in newFilterDropdownSections)
+            {
+                var items = optionsBySection.TryGetValue((section.IsAncestor, section.Level), out var list) ? list : new List<SynsetDropdownItem>();
+                if (section.IsAncestor)
+                {
+                    section.PopulateOtherChildrenOptions(items);
+
+                    var sectionDepthMap = new Dictionary<int, List<SynsetDropdownItem>>();
+                    foreach (var kv in depthOptionsBySection)
+                    {
+                        if (kv.Key.AncLevel == section.Level)
+                            sectionDepthMap[kv.Key.DepthIndex] = kv.Value;
+                    }
+                    section.PopulateDepthNodeOptions(sectionDepthMap);
+                    section.DepthOptionsDirty = false;
+                }
+                else
+                {
                     section.PopulateDescendantNodeOptions(items);
                     section.DescendantOptionsDirty = false;
                 }
-            }
-            catch
-            {
-                // Ignore transient lookup errors
-            }
-            finally
-            {
-                this.Cursor = Cursors.Default;
             }
         }
 
@@ -3298,10 +2547,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             public int Level { get; set; }
             public int RowWidth { get; set; }
             public bool DepthOptionsDirty { get; set; } = true;
-            public Func<DropdownSection, Task> OnNeedDepthOptions { get; set; }
             public bool DescendantOptionsDirty { get; set; } = true;
-            public Func<Task> OnNeedDescendantOptions { get; set; }
-
+            public Func<DropdownSection, Task> FetchDepthOptionsCallback { get; set; }
             public Panel HeaderPanel { get; set; }
             public Panel ContentPanel { get; set; }
             public Label ChevronLabel { get; set; }
@@ -3329,28 +2576,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
             public List<SynsetDropdownItem> DescendantNodeItems { get; set; } = new List<SynsetDropdownItem>();
             public HashSet<string> CheckedDescendantNodeOffsets { get; set; } = new HashSet<string>();
 
-            private void DisposeDepthPickers()
-            {
-                foreach (var picker in DepthPickers.Values)
-                {
-                    picker.Dispose();
-                }
-                DepthPickers.Clear();
-            }
-
             public void RebuildDepthLimitRows()
             {
-                if (DepthLimitsPanel == null || TxtDepth == null) return;
+                if (DepthLimitsPanel == null) return;
 
-                int depth = 0;
-                if (int.TryParse(TxtDepth.Text.Trim(), out int parsed) && parsed > 0)
-                {
-                    depth = Math.Min(parsed, MaxNewHierarchy);
-                }
+                foreach (var picker in DepthPickers.Values) picker.Dispose();
+                DepthPickers.Clear();
 
                 DepthLimitsPanel.SuspendLayout();
-                DisposeDepthPickers();
-
                 while (DepthLimitsPanel.Controls.Count > 0)
                 {
                     Control c = DepthLimitsPanel.Controls[0];
@@ -3358,331 +2591,206 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     c.Dispose();
                 }
 
-                if (depth > 0)
-                {
-                    Font rowFont = new Font("Segoe UI", 8.5f);
-                    int indentLeft = 28;
-                    string widestLabel = $"Depth {depth}:";
-                    int labelWidth = TextRenderer.MeasureText(widestLabel, rowFont).Width + 12;
-                    int pickerLeft = indentLeft + labelWidth + 6;
-                    int pickerWidth = Math.Max(120, RowWidth - pickerLeft - 15);
-                    int actualRowWidth = Math.Max(RowWidth, pickerLeft + pickerWidth + 10);
-                    int popupWidth = Math.Max(pickerWidth, 360);
-
-                    for (int d = 1; d <= depth; d++)
-                    {
-                        int depthIndex = d;
-
-                        if (!DepthNodeItems.ContainsKey(depthIndex))
-                            DepthNodeItems[depthIndex] = new List<SynsetDropdownItem>();
-                        if (!CheckedDepthNodeOffsets.ContainsKey(depthIndex))
-                            CheckedDepthNodeOffsets[depthIndex] = new HashSet<string>();
-
-                        Panel subRow = new Panel
-                        {
-                            Size = new Size(actualRowWidth, 34),
-                            BackColor = Color.White,
-                            Margin = new Padding(0)
-                        };
-
-                        Label lbl = new Label
-                        {
-                            Text = $"Depth {depthIndex}:",
-                            AutoSize = true,
-                            Location = new Point(indentLeft, 9),
-                            ForeColor = Color.FromArgb(80, 80, 80),
-                            Font = rowFont
-                        };
-
-                        var picker = new DepthPickerControl();
-                        picker.BtnPick = new Button
-                        {
-                            Text = "Choose Nodes (All) ▼",
-                            Location = new Point(pickerLeft, 4),
-                            Size = new Size(pickerWidth, 26),
-                            TextAlign = ContentAlignment.MiddleLeft,
-                            BackColor = Color.White,
-                            FlatStyle = FlatStyle.Standard,
-                            Font = rowFont
-                        };
-
-                        Panel popupPanel = new Panel
-                        {
-                            Size = new Size(popupWidth, 250),
-                            BackColor = Color.White
-                        };
-
-                        picker.TxtSearch = new TextBox
-                        {
-                            Location = new Point(6, 6),
-                            Width = popupWidth - 12,
-                            Font = new Font("Tahoma", 9f)
-                        };
-
-                        picker.ChkSelectAll = new CheckBox
-                        {
-                            Text = "Select / Unselect Visible (None = Show All)",
-                            Location = new Point(8, 34),
-                            AutoSize = true,
-                            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
-                        };
-
-                        picker.ClbNodes = new CheckedListBox
-                        {
-                            Location = new Point(4, 58),
-                            Size = new Size(popupWidth - 8, 186),
-                            CheckOnClick = true,
-                            HorizontalScrollbar = true,
-                            BorderStyle = BorderStyle.FixedSingle,
-                            Font = new Font("Tahoma", 8.5f)
-                        };
-
-                        picker.TxtSearch.TextChanged += (s, e) =>
-                        {
-                            ApplyDepthSearchFilter(depthIndex, picker.TxtSearch.Text);
-                        };
-
-                        picker.ChkSelectAll.CheckedChanged += (s, e) =>
-                        {
-                            if (picker.IsUpdatingChecks) return;
-
-                            picker.IsUpdatingChecks = true;
-                            bool checkAll = picker.ChkSelectAll.Checked;
-                            var checkedSet = CheckedDepthNodeOffsets[depthIndex];
-                            for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
-                            {
-                                picker.ClbNodes.SetItemChecked(i, checkAll);
-                                if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem indented)
-                                {
-                                    if (checkAll) checkedSet.Add(indented.Item.Offset);
-                                    else checkedSet.Remove(indented.Item.Offset);
-                                }
-                            }
-                            picker.IsUpdatingChecks = false;
-
-                            DepthOptionsDirty = true;
-                            UpdateDepthPickerButtonText(depthIndex);
-                        };
-
-                        picker.ClbNodes.ItemCheck += (s, e) =>
-                        {
-                            if (picker.IsUpdatingChecks) return;
-
-                            var checkedSet = CheckedDepthNodeOffsets[depthIndex];
-                            bool isChecked = (e.NewValue == CheckState.Checked);
-                            object clickedObj = picker.ClbNodes.Items[e.Index];
-
-                            if (clickedObj is DepthParentHeaderItem header)
-                            {
-                                picker.ClbNodes.BeginInvoke((Action)(() =>
-                                {
-                                    picker.IsUpdatingChecks = true;
-                                    for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
-                                    {
-                                        if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child &&
-                                            child.ParentLabel == header.ParentLabel)
-                                        {
-                                            picker.ClbNodes.SetItemChecked(i, isChecked);
-                                            if (isChecked) checkedSet.Add(child.Item.Offset);
-                                            else checkedSet.Remove(child.Item.Offset);
-                                        }
-                                    }
-
-                                    SyncDepthSelectAllState(picker);
-                                    picker.IsUpdatingChecks = false;
-
-                                    DepthOptionsDirty = true;
-                                    UpdateDepthPickerButtonText(depthIndex);
-                                }));
-                            }
-                            else if (clickedObj is IndentedSynsetDropdownItem indented)
-                            {
-                                if (isChecked) checkedSet.Add(indented.Item.Offset);
-                                else checkedSet.Remove(indented.Item.Offset);
-
-                                picker.ClbNodes.BeginInvoke((Action)(() =>
-                                {
-                                    picker.IsUpdatingChecks = true;
-
-                                    int headerIndex = -1;
-                                    bool allGroupChecked = true;
-                                    for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
-                                    {
-                                        if (picker.ClbNodes.Items[i] is DepthParentHeaderItem h &&
-                                            h.ParentLabel == indented.ParentLabel)
-                                        {
-                                            headerIndex = i;
-                                        }
-                                        else if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child &&
-                                                 child.ParentLabel == indented.ParentLabel)
-                                        {
-                                            if (!picker.ClbNodes.GetItemChecked(i))
-                                                allGroupChecked = false;
-                                        }
-                                    }
-
-                                    if (headerIndex >= 0)
-                                        picker.ClbNodes.SetItemChecked(headerIndex, allGroupChecked);
-
-                                    SyncDepthSelectAllState(picker);
-                                    picker.IsUpdatingChecks = false;
-
-                                    DepthOptionsDirty = true;
-                                    UpdateDepthPickerButtonText(depthIndex);
-                                }));
-                            }
-                        };
-
-                        popupPanel.Controls.Add(picker.TxtSearch);
-                        popupPanel.Controls.Add(picker.ChkSelectAll);
-                        popupPanel.Controls.Add(picker.ClbNodes);
-
-                        ToolStripControlHost host = new ToolStripControlHost(popupPanel)
-                        {
-                            Margin = Padding.Empty,
-                            Padding = Padding.Empty,
-                            AutoSize = false,
-                            Size = popupPanel.Size
-                        };
-
-                        picker.Popup = new ToolStripDropDown
-                        {
-                            Margin = Padding.Empty,
-                            Padding = Padding.Empty,
-                            AutoClose = true
-                        };
-                        picker.Popup.Items.Add(host);
-
-                        picker.BtnPick.Click += async (s, e) =>
-                        {
-                            if (DepthOptionsDirty && OnNeedDepthOptions != null)
-                            {
-                                await OnNeedDepthOptions(this);
-                            }
-
-                            picker.Popup.Show(
-                                picker.BtnPick,
-                                new Point(0, picker.BtnPick.Height));
-                            picker.TxtSearch.Focus();
-                        };
-
-                        DepthPickers[depthIndex] = picker;
-                        ApplyDepthSearchFilter(depthIndex, string.Empty);
-                        UpdateDepthPickerButtonText(depthIndex);
-
-                        subRow.Controls.Add(lbl);
-                        subRow.Controls.Add(picker.BtnPick);
-                        DepthLimitsPanel.Controls.Add(subRow);
-                    }
-
-                    DepthLimitsPanel.Visible = true;
-                    DepthLimitsPanel.Enabled = ChkDepth?.Checked ?? true;
-                }
-                else
+                if (!int.TryParse(TxtDepth.Text.Trim(), out int depthCount) || depthCount <= 0)
                 {
                     DepthLimitsPanel.Visible = false;
+                    DepthLimitsPanel.ResumeLayout(true);
+                    return;
                 }
 
+                if (depthCount > MaxNewHierarchy) depthCount = MaxNewHierarchy;
+
+                Font rowFont = new Font("Segoe UI", 9f);
+                int labelColWidth = TextRenderer.MeasureText("Other Children:", rowFont).Width + 28;
+                int inputLeft = 20 + labelColWidth + 6;
+                int inputWidth = Math.Max(100, RowWidth - inputLeft - 15);
+
+                for (int d = 1; d <= depthCount; d++)
+                {
+                    int depthIndex = d;
+                    if (!DepthNodeItems.ContainsKey(depthIndex))
+                        DepthNodeItems[depthIndex] = new List<SynsetDropdownItem>();
+                    if (!CheckedDepthNodeOffsets.ContainsKey(depthIndex))
+                        CheckedDepthNodeOffsets[depthIndex] = new HashSet<string>();
+
+                    Panel row = new Panel { Size = new Size(RowWidth, 38), BackColor = Color.White, Margin = new Padding(0) };
+                    Label lbl = new Label
+                    {
+                        Text = $"{GetOrdinal(depthIndex)} Depth:",
+                        AutoSize = true,
+                        Location = new Point(36, 9),
+                        ForeColor = Color.FromArgb(70, 70, 70),
+                        Font = rowFont
+                    };
+
+                    var picker = new DepthPickerControl();
+                    picker.BtnPick = new Button
+                    {
+                        Text = "Choose Synsets ▼",
+                        Location = new Point(inputLeft, 5),
+                        Size = new Size(inputWidth, 28),
+                        TextAlign = ContentAlignment.MiddleLeft,
+                        BackColor = Color.White,
+                        Font = rowFont
+                    };
+
+                    Panel popupPanel = new Panel { Size = new Size(360, 250), BackColor = Color.White };
+                    picker.TxtSearch = new TextBox { Location = new Point(6, 6), Width = 348, Font = new Font("Tahoma", 9f) };
+                    picker.ChkSelectAll = new CheckBox { Text = "Select / Unselect Visible", Location = new Point(8, 34), AutoSize = true, Font = new Font("Segoe UI", 8.5f, FontStyle.Bold) };
+                    picker.ClbNodes = new CheckedListBox { Location = new Point(4, 58), Size = new Size(352, 186), CheckOnClick = true, HorizontalScrollbar = true, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Tahoma", 8.5f) };
+
+                    picker.TxtSearch.TextChanged += (s, e) => ApplyDepthSearchFilter(depthIndex, picker.TxtSearch.Text);
+                    picker.ChkSelectAll.CheckedChanged += (s, e) =>
+                    {
+                        if (picker.IsUpdatingChecks) return;
+                        picker.IsUpdatingChecks = true;
+                        bool checkAll = picker.ChkSelectAll.Checked;
+                        for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
+                        {
+                            picker.ClbNodes.SetItemChecked(i, checkAll);
+                            if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem indented)
+                            {
+                                if (checkAll) CheckedDepthNodeOffsets[depthIndex].Add(indented.Item.Offset);
+                                else CheckedDepthNodeOffsets[depthIndex].Remove(indented.Item.Offset);
+                            }
+                        }
+                        picker.IsUpdatingChecks = false;
+                        DepthOptionsDirty = true;
+                        UpdateDepthPickerButtonText(depthIndex);
+                    };
+
+                    picker.ClbNodes.ItemCheck += (s, e) =>
+                    {
+                        if (picker.IsUpdatingChecks) return;
+                        bool isChecked = (e.NewValue == CheckState.Checked);
+                        if (picker.ClbNodes.Items[e.Index] is DepthParentHeaderItem header)
+                        {
+                            picker.ClbNodes.BeginInvoke((Action)(() =>
+                            {
+                                picker.IsUpdatingChecks = true;
+                                for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
+                                {
+                                    if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == header.ParentLabel)
+                                    {
+                                        picker.ClbNodes.SetItemChecked(i, isChecked);
+                                        if (isChecked) CheckedDepthNodeOffsets[depthIndex].Add(child.Item.Offset);
+                                        else CheckedDepthNodeOffsets[depthIndex].Remove(child.Item.Offset);
+                                    }
+                                }
+                                picker.IsUpdatingChecks = false;
+                                DepthOptionsDirty = true;
+                                UpdateDepthPickerButtonText(depthIndex);
+                            }));
+                        }
+                        else if (picker.ClbNodes.Items[e.Index] is IndentedSynsetDropdownItem indented)
+                        {
+                            if (isChecked) CheckedDepthNodeOffsets[depthIndex].Add(indented.Item.Offset);
+                            else CheckedDepthNodeOffsets[depthIndex].Remove(indented.Item.Offset);
+                            DepthOptionsDirty = true;
+                            picker.ClbNodes.BeginInvoke((Action)(() =>
+                            {
+                                UpdateDepthParentHeaderState(depthIndex, indented.ParentLabel);
+                                UpdateDepthPickerButtonText(depthIndex);
+                            }));
+                        }
+                    };
+
+                    popupPanel.Controls.AddRange(new Control[] { picker.TxtSearch, picker.ChkSelectAll, picker.ClbNodes });
+                    picker.Popup = new ToolStripDropDown { Margin = Padding.Empty, Padding = Padding.Empty, AutoClose = true };
+                    picker.Popup.Items.Add(new ToolStripControlHost(popupPanel) { Margin = Padding.Empty, Padding = Padding.Empty, AutoSize = false, Size = popupPanel.Size });
+
+                    picker.BtnPick.Click += async (s, e) =>
+                    {
+                        if (DepthOptionsDirty && FetchDepthOptionsCallback != null)
+                        {
+                            picker.BtnPick.Enabled = false;
+                            try { await FetchDepthOptionsCallback(this); }
+                            finally { picker.BtnPick.Enabled = ChkDepth.Checked; }
+                        }
+                        picker.Popup.Show(picker.BtnPick, new Point(0, picker.BtnPick.Height));
+                        picker.TxtSearch.Focus();
+                    };
+
+                    DepthPickers[depthIndex] = picker;
+                    ApplyDepthSearchFilter(depthIndex, string.Empty);
+                    UpdateDepthPickerButtonText(depthIndex);
+
+                    row.Controls.Add(lbl);
+                    row.Controls.Add(picker.BtnPick);
+                    DepthLimitsPanel.Controls.Add(row);
+                }
+
+                DepthLimitsPanel.Visible = true;
+                DepthLimitsPanel.Enabled = ChkDepth.Checked;
                 DepthLimitsPanel.ResumeLayout(true);
             }
 
             public void UpdateDepthPickerButtonText(int depthIndex)
             {
                 if (!DepthPickers.TryGetValue(depthIndex, out var picker) || picker.BtnPick == null) return;
-
-                int total = DepthNodeItems.TryGetValue(depthIndex, out var list) ? list.Count : 0;
-                int count = CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var set) ? set.Count : 0;
-
-                if (total == 0)
-                    picker.BtnPick.Text = "Choose Nodes (All) ▼";
-                else if (count == 0)
-                    picker.BtnPick.Text = $"All ({total} avail) ▼";
-                else if (count == total)
-                    picker.BtnPick.Text = $"All ({total}) Picked ▼";
-                else
-                    picker.BtnPick.Text = $"{count}/{total} Picked ▼";
-            }
-
-            public void SyncPickerSelectAllState(DepthPickerControl picker)
-            {
-                SyncDepthSelectAllState(picker);
-            }
-
-            private void SyncDepthSelectAllState(DepthPickerControl picker)
-            {
-                int totalChildren = 0;
-                int checkedChildren = 0;
-
-                for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
-                {
-                    if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem)
-                    {
-                        totalChildren++;
-                        if (picker.ClbNodes.GetItemChecked(i))
-                            checkedChildren++;
-                    }
-                }
-
-                picker.ChkSelectAll.Checked = (totalChildren > 0 && checkedChildren == totalChildren);
+                int total = DepthNodeItems.TryGetValue(depthIndex, out var items) ? items.Count : 0;
+                int count = CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var checkedSet) ? checkedSet.Count : 0;
+                picker.BtnPick.Text = total == 0 ? "Choose Synsets ▼" : $"{count}/{total} Selected ▼";
             }
 
             public void ApplyDepthSearchFilter(int depthIndex, string searchText)
             {
                 if (!DepthPickers.TryGetValue(depthIndex, out var picker) || picker.ClbNodes == null) return;
+                if (!DepthNodeItems.TryGetValue(depthIndex, out var items)) items = new List<SynsetDropdownItem>();
+                if (!CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var checkedSet)) checkedSet = new HashSet<string>();
 
                 string filter = (searchText ?? string.Empty).Trim();
-                var items = DepthNodeItems.TryGetValue(depthIndex, out var list) ? list : new List<SynsetDropdownItem>();
-                var checkedSet = CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var set) ? set : new HashSet<string>();
-
-                var matchingItems = items
-                    .Where(item => string.IsNullOrEmpty(filter) ||
-                                   item.DisplayText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
-                    .ToList();
-
-                var grouped = matchingItems
+                var grouped = items
+                    .Where(item => string.IsNullOrEmpty(filter) || item.DisplayText.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0)
                     .GroupBy(item => ExtractParentLabel(item.DisplayText));
 
                 picker.IsUpdatingChecks = true;
                 picker.ClbNodes.Items.Clear();
-
                 foreach (var group in grouped)
                 {
-                    bool allGroupChecked = group.All(item => checkedSet.Contains(item.Offset));
-                    picker.ClbNodes.Items.Add(new DepthParentHeaderItem { ParentLabel = group.Key }, allGroupChecked);
-
+                    picker.ClbNodes.Items.Add(new DepthParentHeaderItem { ParentLabel = group.Key }, group.All(i => checkedSet.Contains(i.Offset)));
                     foreach (var item in group)
-                    {
-                        bool isChecked = checkedSet.Contains(item.Offset);
-                        picker.ClbNodes.Items.Add(
-                            new IndentedSynsetDropdownItem { Item = item, ParentLabel = group.Key },
-                            isChecked
-                        );
-                    }
+                        picker.ClbNodes.Items.Add(new IndentedSynsetDropdownItem { Item = item, ParentLabel = group.Key }, checkedSet.Contains(item.Offset));
                 }
-
-                SyncDepthSelectAllState(picker);
                 picker.IsUpdatingChecks = false;
             }
 
-            public void PopulateDepthNodeOptions(int depthIndex, List<SynsetDropdownItem> items)
+            public void PopulateDepthNodeOptions(Dictionary<int, List<SynsetDropdownItem>> depthMap)
             {
-                var validOffsets = new HashSet<string>(items.Select(x => x.Offset));
-                DepthNodeItems[depthIndex] = items.ToList();
-
-                if (!CheckedDepthNodeOffsets.ContainsKey(depthIndex))
-                    CheckedDepthNodeOffsets[depthIndex] = new HashSet<string>();
-
-                CheckedDepthNodeOffsets[depthIndex] = new HashSet<string>(
-                    CheckedDepthNodeOffsets[depthIndex].Where(off => validOffsets.Contains(off))
-                );
-
-                if (DepthPickers.TryGetValue(depthIndex, out var picker))
+                foreach (var kv in depthMap)
                 {
-                    if (picker.TxtSearch != null)
-                        picker.TxtSearch.Text = string.Empty;
+                    int d = kv.Key;
+                    var validOffsets = new HashSet<string>(kv.Value.Select(x => x.Offset));
+                    DepthNodeItems[d] = kv.Value.ToList();
+                    if (!CheckedDepthNodeOffsets.ContainsKey(d))
+                        CheckedDepthNodeOffsets[d] = new HashSet<string>();
+                    else
+                        CheckedDepthNodeOffsets[d] = new HashSet<string>(CheckedDepthNodeOffsets[d].Where(off => validOffsets.Contains(off)));
 
-                    ApplyDepthSearchFilter(depthIndex, string.Empty);
-                    UpdateDepthPickerButtonText(depthIndex);
+                    ApplyDepthSearchFilter(d, string.Empty);
+                    UpdateDepthPickerButtonText(d);
+                }
+            }
+
+            private void UpdateDepthParentHeaderState(int depthIndex, string parentLabel)
+            {
+                if (!DepthPickers.TryGetValue(depthIndex, out var picker) || picker.ClbNodes == null) return;
+                int headerIdx = -1;
+                bool anyChildren = false, allChecked = true;
+                for (int i = 0; i < picker.ClbNodes.Items.Count; i++)
+                {
+                    if (picker.ClbNodes.Items[i] is DepthParentHeaderItem h && h.ParentLabel == parentLabel) headerIdx = i;
+                    else if (picker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == parentLabel)
+                    {
+                        anyChildren = true;
+                        if (!picker.ClbNodes.GetItemChecked(i)) allChecked = false;
+                    }
+                }
+                if (headerIdx >= 0 && anyChildren)
+                {
+                    picker.IsUpdatingChecks = true;
+                    picker.ClbNodes.SetItemChecked(headerIdx, allChecked);
+                    picker.IsUpdatingChecks = false;
                 }
             }
 
@@ -3690,14 +2798,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 if (DescendantPicker?.BtnPick == null) return;
                 int total = DescendantNodeItems.Count, count = CheckedDescendantNodeOffsets.Count;
-                if (total == 0)
-                    DescendantPicker.BtnPick.Text = "Choose Synsets ▼";
-                else if (count == 0)
-                    DescendantPicker.BtnPick.Text = $"Choose Synsets (0/{total}) ▼";
-                else if (count == total)
-                    DescendantPicker.BtnPick.Text = $"All Selected ({total}) ▼";
-                else
-                    DescendantPicker.BtnPick.Text = $"{count}/{total} Selected ▼";
+                DescendantPicker.BtnPick.Text = total == 0 ? "Choose Synsets ▼" : $"{count}/{total} Selected ▼";
             }
 
             public void ApplyDescendantSearchFilter(string searchText)
@@ -3716,7 +2817,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     foreach (var item in group)
                         DescendantPicker.ClbNodes.Items.Add(new IndentedSynsetDropdownItem { Item = item, ParentLabel = group.Key }, CheckedDescendantNodeOffsets.Contains(item.Offset));
                 }
-                SyncDepthSelectAllState(DescendantPicker);
                 DescendantPicker.IsUpdatingChecks = false;
             }
 
@@ -3728,45 +2828,37 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 else if (!HasCustomDescendantSelection) CheckedDescendantNodeOffsets = new HashSet<string>(validOffsets);
                 else CheckedDescendantNodeOffsets = new HashSet<string>(CheckedDescendantNodeOffsets.Where(off => validOffsets.Contains(off)));
 
-                if (DescendantPicker?.TxtSearch != null)
-                    DescendantPicker.TxtSearch.Text = string.Empty;
-
                 ApplyDescendantSearchFilter(string.Empty);
                 UpdateDescendantPickerButtonText();
+            }
+
+            public void UpdateDescendantParentHeaderState(string parentLabel)
+            {
+                if (DescendantPicker?.ClbNodes == null) return;
+                int headerIdx = -1;
+                bool anyChildren = false, allChecked = true;
+                for (int i = 0; i < DescendantPicker.ClbNodes.Items.Count; i++)
+                {
+                    if (DescendantPicker.ClbNodes.Items[i] is DepthParentHeaderItem h && h.ParentLabel == parentLabel) headerIdx = i;
+                    else if (DescendantPicker.ClbNodes.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == parentLabel)
+                    {
+                        anyChildren = true;
+                        if (!DescendantPicker.ClbNodes.GetItemChecked(i)) allChecked = false;
+                    }
+                }
+                if (headerIdx >= 0 && anyChildren)
+                {
+                    DescendantPicker.IsUpdatingChecks = true;
+                    DescendantPicker.ClbNodes.SetItemChecked(headerIdx, allChecked);
+                    DescendantPicker.IsUpdatingChecks = false;
+                }
             }
 
             public void UpdateOtherChildrenButtonText()
             {
                 if (BtnOtherChildren == null) return;
                 int total = AllOtherChildrenItems.Count, count = CheckedOtherChildrenOffsets.Count;
-                if (total == 0)
-                    BtnOtherChildren.Text = "No Other Children ▼";
-                else if (count == 0)
-                    BtnOtherChildren.Text = $"Choose Other Children (0/{total}) ▼";
-                else if (count == total)
-                    BtnOtherChildren.Text = $"All Selected ({total}) ▼";
-                else
-                    BtnOtherChildren.Text = $"{count}/{total} Selected ▼";
-            }
-
-            public void SyncOtherChildrenSelectAllState()
-            {
-                if (ClbOtherChildren == null || ChkOtherChildrenSelectAll == null) return;
-
-                int totalChildren = 0;
-                int checkedChildren = 0;
-
-                for (int i = 0; i < ClbOtherChildren.Items.Count; i++)
-                {
-                    if (ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem)
-                    {
-                        totalChildren++;
-                        if (ClbOtherChildren.GetItemChecked(i))
-                            checkedChildren++;
-                    }
-                }
-
-                ChkOtherChildrenSelectAll.Checked = (totalChildren > 0 && checkedChildren == totalChildren);
+                BtnOtherChildren.Text = total == 0 ? "No Other Children ▼" : $"{count}/{total} Selected ▼";
             }
 
             public void ApplyOtherChildrenSearchFilter(string searchText)
@@ -3785,7 +2877,6 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     foreach (var item in group)
                         ClbOtherChildren.Items.Add(new IndentedSynsetDropdownItem { Item = item, ParentLabel = group.Key }, CheckedOtherChildrenOffsets.Contains(item.Offset));
                 }
-                SyncOtherChildrenSelectAllState();
                 IsUpdatingOtherChildrenChecks = false;
             }
 
@@ -3795,17 +2886,35 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 var validOffsets = new HashSet<string>(items.Select(x => x.Offset));
                 AllOtherChildrenItems = items.ToList();
                 CheckedOtherChildrenOffsets = new HashSet<string>((explicitChecked ?? CheckedOtherChildrenOffsets).Where(off => validOffsets.Contains(off)));
-
-                if (TxtOtherChildrenSearch != null)
-                    TxtOtherChildrenSearch.Text = string.Empty;
-
                 ApplyOtherChildrenSearchFilter(string.Empty);
                 UpdateOtherChildrenButtonText();
             }
 
+            public void UpdateOtherChildrenParentHeaderState(string parentLabel)
+            {
+                if (ClbOtherChildren == null) return;
+                int headerIdx = -1;
+                bool anyChildren = false, allChecked = true;
+                for (int i = 0; i < ClbOtherChildren.Items.Count; i++)
+                {
+                    if (ClbOtherChildren.Items[i] is DepthParentHeaderItem h && h.ParentLabel == parentLabel) headerIdx = i;
+                    else if (ClbOtherChildren.Items[i] is IndentedSynsetDropdownItem child && child.ParentLabel == parentLabel)
+                    {
+                        anyChildren = true;
+                        if (!ClbOtherChildren.GetItemChecked(i)) allChecked = false;
+                    }
+                }
+                if (headerIdx >= 0 && anyChildren)
+                {
+                    IsUpdatingOtherChildrenChecks = true;
+                    ClbOtherChildren.SetItemChecked(headerIdx, allChecked);
+                    IsUpdatingOtherChildrenChecks = false;
+                }
+            }
+
             public void Dispose()
             {
-                DisposeDepthPickers();
+                foreach (var p in DepthPickers.Values) p.Dispose();
                 DescendantPicker?.Dispose();
                 OtherChildrenPopup?.Dispose();
                 HeaderPanel?.Dispose();

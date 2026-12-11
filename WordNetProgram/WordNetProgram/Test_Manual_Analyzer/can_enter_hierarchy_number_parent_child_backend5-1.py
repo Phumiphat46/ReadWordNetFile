@@ -19,7 +19,6 @@ def load_json_data(filename):
 def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     matches = []
 
-    # Clean extra spaces and create underscore versions (e.g., "hot dog" -> "hot_dog")
     query_clean = " ".join(query.strip().split())
     query_underscore = query_clean.replace(" ", "_")
 
@@ -27,18 +26,15 @@ def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     query_underscore_lower = query_underscore.lower()
 
     for entry in data_dict.values():
-        # 1. Match by exact offset
         if entry["Offset"] == query_clean:
             matches.append(entry)
             continue
 
-        # 2. Match English words (checks both "hot dog" and "hot_dog" case-insensitively)
         eng_words_lower = [w.lower() for w in entry.get("Words", [])]
         if query_lower in eng_words_lower or query_underscore_lower in eng_words_lower:
             matches.append(entry)
             continue
 
-        # 3. Match Thai words (checks both with space and with underscore)
         thai_words = entry.get("ThaiWords", [])
         if query_clean in thai_words or query_underscore in thai_words:
             matches.append(entry)
@@ -47,7 +43,6 @@ def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     if matches:
         return matches, query_clean
 
-    # 4. Fuzzy fallback when user makes a minor spelling mistake in X or Y
     if len(query_clean) < 2:
         return [], query_clean
 
@@ -93,6 +88,135 @@ def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
 def find_target_synsets(data_dict, query):
     matches, _ = find_target_synsets_with_fuzzy(data_dict, query)
     return matches
+
+
+def format_synset_brief(data_dict, offset):
+    entry = data_dict.get(offset)
+    if not entry:
+        return f"{offset} (unknown)"
+    eng = entry.get("Words", ["unknown"])[0]
+    thai_words = entry.get("ThaiWords", [])
+    if thai_words:
+        return f"[{offset}] {', '.join(thai_words)} ({eng})"
+    return f"[{offset}] {eng}"
+
+
+def get_primary_ancestor_chain(data_dict, start_offset, max_hops=25):
+    chain = [start_offset]
+    visited = {start_offset}
+    curr = start_offset
+    for _ in range(max_hops):
+        entry = data_dict.get(curr)
+        if not entry:
+            break
+        hypers = entry.get("Hypernyms", [])
+        if not hypers:
+            break
+        nxt = hypers[0]["Target"]
+        if nxt in visited or nxt not in data_dict:
+            break
+        visited.add(nxt)
+        chain.append(nxt)
+        curr = nxt
+    return chain
+
+
+def build_evidence_steps(
+    data_dict,
+    raw_x,
+    target_offset,
+    raw_y,
+    goal_offsets,
+    status_code,
+    auto_path,
+    is_auto_mode=True,
+    focused_offset=None
+):
+    steps = []
+
+    # Step 1: Verify Node X
+    if not target_offset or target_offset not in data_dict:
+        steps.append(f"Step 1 [Node X]: NOT FOUND — No node matching '{raw_x}' exists in the WordNet dataset.")
+    else:
+        steps.append(f"Step 1 [Node X]: FOUND — '{raw_x}' resolves to {format_synset_brief(data_dict, target_offset)}.")
+
+    # Step 2: Verify Node Y
+    if not raw_y:
+        steps.append("Step 2 [Node Y]: NOT PROVIDED — No target category (Y) was specified.")
+        return steps
+    elif not goal_offsets:
+        steps.append(f"Step 2 [Node Y]: NOT FOUND — No node matching '{raw_y}' exists in the WordNet dataset.")
+        steps.append(f"Step 3 [Conclusion]: Cannot establish '{raw_x}' Is-A '{raw_y}' because target node Y ('{raw_y}') does not exist.")
+        return steps
+    else:
+        y_descriptions = "; ".join(format_synset_brief(data_dict, g) for g in goal_offsets)
+        steps.append(f"Step 2 [Node Y]: FOUND — '{raw_y}' resolves to {y_descriptions}.")
+
+    # Stop here if X was missing (after verifying Y so both checks are reported)
+    if not target_offset or target_offset not in data_dict:
+        steps.append(f"Step 3 [Conclusion]: Cannot establish '{raw_x}' Is-A '{raw_y}' because starting node X ('{raw_x}') does not exist.")
+        return steps
+
+    # Step 3+: Taxonomic / Relationship Evidence
+    x_brief = format_synset_brief(data_dict, target_offset)
+    y_brief = format_synset_brief(data_dict, goal_offsets[0])
+
+    if is_auto_mode:
+        if status_code == "PROVED":
+            chain_str = " ⊂ ".join(format_synset_brief(data_dict, n) for n in auto_path)
+            steps.append(f"Step 3 [Taxonomic Path]: VERIFIED — Found upward Is-A chain ({len(auto_path) - 1} hop(s)): {chain_str}.")
+        elif status_code == "FALSE_SUBSET":
+            rev_chain = " ⊂ ".join(format_synset_brief(data_dict, n) for n in reversed(auto_path))
+            steps.append(f"Step 3 [Hierarchy Direction]: INVALID — {x_brief} is NOT a child/descendant of {y_brief}.")
+            steps.append(f"Step 4 [Reverse Evidence]: Instead, {y_brief} is a descendant of {x_brief} ({len(auto_path) - 1} hop(s)): {rev_chain}.")
+        elif status_code == "FALSE_BRANCH":
+            # Split auto_path into upward steps (X -> LCA) and downward steps (LCA -> Y)
+            u_steps = 0
+            while u_steps + 1 < len(auto_path):
+                curr_parents = {h["Target"] for h in data_dict.get(auto_path[u_steps], {}).get("Hypernyms", [])}
+                if auto_path[u_steps + 1] in curr_parents:
+                    u_steps += 1
+                else:
+                    break
+            lca_offset = auto_path[u_steps]
+            lca_brief = format_synset_brief(data_dict, lca_offset)
+            x_to_lca = " → ".join(format_synset_brief(data_dict, n) for n in auto_path[:u_steps + 1])
+            y_to_lca = " → ".join(format_synset_brief(data_dict, n) for n in reversed(auto_path[u_steps:]))
+
+            steps.append(f"Step 3 [Branch Comparison]: INVALID — {x_brief} is NOT a child/descendant of {y_brief}; they belong to separate branches.")
+            steps.append(f"Step 4 [Common Ancestor Evidence]: Both share ancestor {lca_brief} (X lineage: {x_to_lca} | Y lineage: {y_to_lca}).")
+        else:
+            x_chain = get_primary_ancestor_chain(data_dict, target_offset)
+            y_chain = get_primary_ancestor_chain(data_dict, goal_offsets[0])
+            x_chain_str = " → ".join(format_synset_brief(data_dict, n) for n in x_chain)
+            y_chain_str = " → ".join(format_synset_brief(data_dict, n) for n in y_chain)
+            steps.append(f"Step 3 [Hierarchy Search]: INVALID — Traversed all hypernyms of {x_brief} ({x_chain_str}) and never reached {y_brief}.")
+            steps.append(f"Step 4 [Target Y Lineage]: {y_brief} resides in an unconnected hierarchy ({y_chain_str}).")
+    else:
+        # Manual mode evidence
+        up_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="up")
+        if focused_offset and focused_offset in goal_offsets and up_path:
+            chain_str = " ⊂ ".join(format_synset_brief(data_dict, n) for n in up_path)
+            steps.append(f"Step 3 [Manual Proof]: VERIFIED — Reached target {y_brief} via Is-A chain: {chain_str}.")
+        elif up_path:
+            steps.append(f"Step 3 [Manual Exploration]: In progress — A valid upward path of {len(up_path) - 1} hop(s) exists from {x_brief} to {y_brief}. Keep navigating ▲.")
+        else:
+            down_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="down")
+            if down_path:
+                steps.append(f"Step 3 [Hierarchy Evidence]: INVALID — {x_brief} is not a child of {y_brief}; {y_brief} is actually {len(down_path) - 1} level(s) below {x_brief}.")
+            else:
+                x_chain = get_primary_ancestor_chain(data_dict, target_offset)
+                x_chain_str = " → ".join(format_synset_brief(data_dict, n) for n in x_chain)
+                steps.append(f"Step 3 [Hierarchy Evidence]: INVALID — {y_brief} does not appear anywhere in the ancestor lineage of {x_brief} ({x_chain_str}).")
+
+    return steps
+
+
+def print_evidence_block(steps):
+    print("EVIDENCE_START")
+    for s in steps:
+        print(s.replace("|", "/"))
+    print("EVIDENCE_END")
 
 
 # Builds a multi-line string containing all Thai words, English word, and Source
@@ -622,7 +746,6 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
             if d_steps > 1:
                 anc_depths[u_steps] = d_steps - 1
 
-    # Populate dropdown_options for the snapped Advance Filter layers so pickers are ready immediately
     sim_anc_cfg = {}
     for lvl in range(1, anc_layers + 1):
         sim_anc_cfg[str(lvl)] = {
@@ -882,8 +1005,30 @@ def main():
         print("DROPDOWN_OPTIONS_END")
         sys.exit(0)
 
+    # Pre-parse new-filter config so Goal (Y) is available even when X is not found
+    new_filter_config = None
+    goal_query = ""
+    if len(sys.argv) >= 5 and sys.argv[3] == "--new-filter":
+        try:
+            config_json = base64.b64decode(sys.argv[4]).decode("utf-8")
+            new_filter_config = json.loads(config_json)
+            goal_query = new_filter_config.get("goal_query", "").strip()
+        except Exception as e:
+            print(f"ERROR: Invalid new-filter config. {e}")
+            sys.exit(1)
+
     target_synsets, resolved_start_word = find_target_synsets_with_fuzzy(data_dict, query)
     if not target_synsets:
+        goal_offsets_missing_x = []
+        if goal_query:
+            g_matches, _ = find_target_synsets_with_fuzzy(data_dict, goal_query)
+            goal_offsets_missing_x = [m["Offset"] for m in g_matches]
+
+        evidence_steps = build_evidence_steps(
+            data_dict, query, None, goal_query, goal_offsets_missing_x,
+            "NOT_FOUND_X", [], is_auto_mode=True
+        )
+        print_evidence_block(evidence_steps)
         print(f"NOT_FOUND_X|{query}")
         sys.exit(0)
 
@@ -916,26 +1061,19 @@ def main():
     edges = set()
     dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
     expand_snapshot = {"active": False, "expand_level": 0, "ancestors": {}, "descendants": {}}
+    is_auto_mode = False
 
-    if len(sys.argv) >= 5 and sys.argv[3] == "--new-filter":
-        try:
-            config_json = base64.b64decode(sys.argv[4]).decode("utf-8")
-            new_filter_config = json.loads(config_json)
-        except Exception as e:
-            print(f"ERROR: Invalid new-filter config. {e}")
-            sys.exit(1)
-
+    if new_filter_config is not None:
         req_focused = new_filter_config.get("focused_offset")
         if req_focused and req_focused in data_dict:
             focused_offset = req_focused
 
-        # Resolve Goal (Y) query into matching synset offsets (with fuzzy typo recovery)
-        goal_query = new_filter_config.get("goal_query", "").strip()
         if goal_query:
             goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
 
         if new_filter_config.get("mode") == "auto":
+            is_auto_mode = True
             if not goal_offsets:
                 auto_status = "GOAL_NOT_FOUND"
                 auto_path = [target_offset]
@@ -1091,6 +1229,18 @@ def main():
         parent_entry = data_dict.get(nav_parent, {})
         focused_siblings = [h["Target"] for h in parent_entry.get("Hyponyms", [])]
 
+    evidence_steps = build_evidence_steps(
+        data_dict,
+        resolved_start_word or query,
+        target_offset,
+        resolved_goal_word or goal_query,
+        goal_offsets,
+        auto_status,
+        auto_path,
+        is_auto_mode=is_auto_mode,
+        focused_offset=focused_offset
+    )
+
     output_filename = f"hypernym_tree_{target_offset}"
     try:
         dot.render(output_filename, format="svg", view=False)
@@ -1111,6 +1261,8 @@ def main():
         print(f"CHILDREN|{','.join(focused_children)}")
         print(f"SIBLINGS|{','.join(focused_siblings)}")
         print("NAV_END")
+
+        print_evidence_block(evidence_steps)
 
         if auto_advance_snapshot is not None:
             print("AUTO_SNAPSHOT_START")

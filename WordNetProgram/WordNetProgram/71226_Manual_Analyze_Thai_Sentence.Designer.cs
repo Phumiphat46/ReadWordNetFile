@@ -39,6 +39,10 @@
             lblStepCount = new Label();
             lblProofStatus = new Label();
             pnlInput = new Panel();
+            tbNodeY = new Label();
+            tbNodeX = new Label();
+            textBox2 = new TextBox();
+            textBox1 = new TextBox();
             label3 = new Label();
             label2 = new Label();
             label1 = new Label();
@@ -54,10 +58,6 @@
             btRevealPicInFolder = new Button();
             btZoomOut = new Button();
             btZoomIn = new Button();
-            textBox1 = new TextBox();
-            textBox2 = new TextBox();
-            tbNodeX = new Label();
-            tbNodeY = new Label();
             pnlLeft.SuspendLayout();
             tabControl1.SuspendLayout();
             pnlProofTrail.SuspendLayout();
@@ -108,7 +108,7 @@
             tpNewFilter.Location = new Point(4, 29);
             tpNewFilter.Name = "tpNewFilter";
             tpNewFilter.Padding = new Padding(3);
-            tpNewFilter.Size = new Size(515, 588);
+            tpNewFilter.Size = new Size(515, 521);
             tpNewFilter.TabIndex = 1;
             tpNewFilter.Text = "Filter";
             // 
@@ -192,6 +192,38 @@
             pnlInput.Name = "pnlInput";
             pnlInput.Size = new Size(523, 156);
             pnlInput.TabIndex = 0;
+            // 
+            // tbNodeY
+            // 
+            tbNodeY.AutoSize = true;
+            tbNodeY.Location = new Point(15, 125);
+            tbNodeY.Name = "tbNodeY";
+            tbNodeY.Size = new Size(40, 20);
+            tbNodeY.TabIndex = 11;
+            tbNodeY.Text = "Goal";
+            // 
+            // tbNodeX
+            // 
+            tbNodeX.AutoSize = true;
+            tbNodeX.Location = new Point(15, 87);
+            tbNodeX.Name = "tbNodeX";
+            tbNodeX.Size = new Size(40, 20);
+            tbNodeX.TabIndex = 10;
+            tbNodeX.Text = "Start";
+            // 
+            // textBox2
+            // 
+            textBox2.Location = new Point(70, 122);
+            textBox2.Name = "textBox2";
+            textBox2.Size = new Size(125, 27);
+            textBox2.TabIndex = 9;
+            // 
+            // textBox1
+            // 
+            textBox1.Location = new Point(71, 84);
+            textBox1.Name = "textBox1";
+            textBox1.Size = new Size(125, 27);
+            textBox1.TabIndex = 8;
             // 
             // label3
             // 
@@ -334,38 +366,6 @@
             btZoomIn.TabIndex = 0;
             btZoomIn.Text = "Zoom In (+)";
             btZoomIn.UseVisualStyleBackColor = true;
-            // 
-            // textBox1
-            // 
-            textBox1.Location = new Point(71, 84);
-            textBox1.Name = "textBox1";
-            textBox1.Size = new Size(125, 27);
-            textBox1.TabIndex = 8;
-            // 
-            // textBox2
-            // 
-            textBox2.Location = new Point(70, 122);
-            textBox2.Name = "textBox2";
-            textBox2.Size = new Size(125, 27);
-            textBox2.TabIndex = 9;
-            // 
-            // tbNodeX
-            // 
-            tbNodeX.AutoSize = true;
-            tbNodeX.Location = new Point(15, 87);
-            tbNodeX.Name = "tbNodeX";
-            tbNodeX.Size = new Size(40, 20);
-            tbNodeX.TabIndex = 10;
-            tbNodeX.Text = "Start";
-            // 
-            // tbNodeY
-            // 
-            tbNodeY.AutoSize = true;
-            tbNodeY.Location = new Point(15, 125);
-            tbNodeY.Name = "tbNodeY";
-            tbNodeY.Size = new Size(40, 20);
-            tbNodeY.TabIndex = 11;
-            tbNodeY.Text = "Goal";
             // 
             // _71226_Manual_Analyze_Thai_Sentence
             // 
