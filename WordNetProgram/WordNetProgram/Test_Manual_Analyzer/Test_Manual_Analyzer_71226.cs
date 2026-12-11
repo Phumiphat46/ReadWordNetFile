@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -23,6 +24,10 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Entity_to_Substance.json";
 
+        // Path to your Query Patterns JSON file
+        //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\query_patterns.json";
+        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\mini_query_patterns.json";
+
         // ==========================================
         // CORE STATE
         // ==========================================
@@ -32,20 +37,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private WebBrowser svgViewer = null;
         private double zoomFactor = 1.0;
 
-        // Proof / Sentence Analyzer State
-        private enum SentencePatternType
-        {
-            None,
-            ThaiStatement,      // 1. X เป็น Y
-            ThaiIsOrNot,        // 2. X เป็น Y หรือเปล่า ?
-            ThaiCasualSurprise, // 3. X เป็น Y หรอ/เหรอ ?
-            ThaiConfirmMai,     // 4. X ใช่ Y ไหม ?
-            ThaiHearsayTruth,   // 5. จริงหรือเปล่าที่เขาว่า X เป็น Y ?
-            ThaiClassifyOrNot,  // 6. X ใช่ Y หรือเปล่า ?
-            EnglishDefault      // English: X is (a/an) Y
-        }
+        // JSON Query Pattern State
+        private QueryPatternConfig patternConfig = new QueryPatternConfig();
+        private string loadedPatternFilePath = string.Empty;
+        private DateTime loadedPatternLastWriteUtc = DateTime.MinValue;
+        private QueryPatternRule currentMatchedPattern = null;
 
-        private SentencePatternType currentPatternType = SentencePatternType.None;
+        // Proof / Sentence Analyzer State
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
         private string autoCorrectedHint = string.Empty;
@@ -153,6 +151,32 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         // DATA MODELS
         // ==========================================
+        private class QueryPatternConfig
+        {
+            public string Relation { get; set; } = "is-a";
+            public string PoliteTailRegex { get; set; } = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
+            public List<TypoNormalizationRule> TypoNormalizations { get; set; } = new List<TypoNormalizationRule>();
+            public List<QueryPatternRule> Patterns { get; set; } = new List<QueryPatternRule>();
+        }
+
+        private class TypoNormalizationRule
+        {
+            public string WrongPattern { get; set; }
+            public string Canonical { get; set; }
+        }
+
+        private class QueryPatternRule
+        {
+            public string Id { get; set; }
+            public string Language { get; set; }
+            public string Template { get; set; }
+            public string Regex { get; set; }
+            public string ExpandedRegex { get; set; }
+            public string ResponseTrue { get; set; }
+            public string ResponseFalse { get; set; }
+            public List<string> Examples { get; set; } = new List<string>();
+        }
+
         private class SynsetEntityInfo
         {
             public string Offset { get; set; }
@@ -213,6 +237,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         public Test_Manual_Analyzer_71226()
         {
+            EnsurePatternsLoaded(showWarningIfMissing: true);
+
             InitializeManualLayout();
             InitializeEntitiesTabLayout();
             InitializeNewFilterTabLayout();
@@ -225,6 +251,338 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 DisposeNewFilterDropdowns();
                 cmsParentPicker?.Dispose();
             };
+        }
+
+        // ==========================================
+        // JSON PATTERN LOADER & PARSER
+        // ==========================================
+        private string ResolvePatternJsonFilePath()
+        {
+            if (!string.IsNullOrWhiteSpace(patternJsonFile) && File.Exists(patternJsonFile))
+                return patternJsonFile;
+
+            string appDirCandidate = Path.Combine(AppContext.BaseDirectory, "query_patterns.json");
+            if (File.Exists(appDirCandidate))
+                return appDirCandidate;
+
+            string scriptDir = Path.GetDirectoryName(pythonScript);
+            if (!string.IsNullOrEmpty(scriptDir))
+            {
+                string scriptDirCandidate = Path.Combine(scriptDir, "query_patterns.json");
+                if (File.Exists(scriptDirCandidate))
+                    return scriptDirCandidate;
+            }
+
+            return null;
+        }
+
+        private void EnsurePatternsLoaded(bool showWarningIfMissing = false)
+        {
+            string resolvedPath = ResolvePatternJsonFilePath();
+            if (string.IsNullOrEmpty(resolvedPath))
+            {
+                if (patternConfig.Patterns.Count == 0)
+                {
+                    LoadFallbackPatterns();
+                    if (showWarningIfMissing)
+                    {
+                        MessageBox.Show(
+                            $"Could not find query_patterns.json at:\n{patternJsonFile}\n\nLoaded basic fallback patterns instead.",
+                            "Pattern JSON Not Found",
+                            MessageBoxButtons.OK,
+                            MessageBoxIcon.Warning);
+                    }
+                }
+                return;
+            }
+
+            DateTime currentWriteUtc = File.GetLastWriteTimeUtc(resolvedPath);
+            if (string.Equals(resolvedPath, loadedPatternFilePath, StringComparison.OrdinalIgnoreCase) &&
+                currentWriteUtc == loadedPatternLastWriteUtc &&
+                patternConfig.Patterns.Count > 0)
+            {
+                return;
+            }
+
+            try
+            {
+                string jsonText = File.ReadAllText(resolvedPath, Encoding.UTF8);
+                var parsedRoot = SimpleJsonParser.Parse(jsonText) as Dictionary<string, object>;
+                if (parsedRoot == null)
+                    throw new InvalidDataException("Root JSON element must be an object.");
+
+                var config = new QueryPatternConfig
+                {
+                    Relation = GetJsonString(parsedRoot, "relation", "is-a"),
+                    PoliteTailRegex = GetJsonString(parsedRoot, "polite_tail_regex", @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$")
+                };
+
+                if (parsedRoot.TryGetValue("typo_normalizations", out object typosObj) && typosObj is List<object> typosList)
+                {
+                    foreach (var item in typosList)
+                    {
+                        if (item is Dictionary<string, object> typoDict)
+                        {
+                            string wrong = GetJsonString(typoDict, "wrong_pattern", string.Empty);
+                            string canonical = GetJsonString(typoDict, "canonical", string.Empty);
+                            if (!string.IsNullOrEmpty(wrong))
+                            {
+                                config.TypoNormalizations.Add(new TypoNormalizationRule
+                                {
+                                    WrongPattern = wrong,
+                                    Canonical = canonical
+                                });
+                            }
+                        }
+                    }
+                }
+
+                if (parsedRoot.TryGetValue("patterns", out object patternsObj) && patternsObj is List<object> patternsList)
+                {
+                    foreach (var item in patternsList)
+                    {
+                        if (item is Dictionary<string, object> patDict)
+                        {
+                            string rawRegex = GetJsonString(patDict, "regex", string.Empty);
+                            if (string.IsNullOrEmpty(rawRegex)) continue;
+
+                            var rule = new QueryPatternRule
+                            {
+                                Id = GetJsonString(patDict, "id", "UnnamedPattern"),
+                                Language = GetJsonString(patDict, "language", "th"),
+                                Template = GetJsonString(patDict, "template", string.Empty),
+                                Regex = rawRegex,
+                                ExpandedRegex = rawRegex.Replace("{POLITE_TAIL}", config.PoliteTailRegex ?? string.Empty),
+                                ResponseTrue = GetJsonString(patDict, "response_true", "✔ {x} is {y}"),
+                                ResponseFalse = GetJsonString(patDict, "response_false", "✖ {x} is not {y}")
+                            };
+
+                            if (patDict.TryGetValue("examples", out object exObj) && exObj is List<object> exList)
+                            {
+                                foreach (var ex in exList)
+                                {
+                                    if (ex != null) rule.Examples.Add(ex.ToString());
+                                }
+                            }
+
+                            config.Patterns.Add(rule);
+                        }
+                    }
+                }
+
+                if (config.Patterns.Count == 0)
+                    throw new InvalidDataException("No valid patterns found in 'patterns' array.");
+
+                patternConfig = config;
+                loadedPatternFilePath = resolvedPath;
+                loadedPatternLastWriteUtc = currentWriteUtc;
+            }
+            catch (Exception ex)
+            {
+                if (patternConfig.Patterns.Count == 0)
+                    LoadFallbackPatterns();
+
+                MessageBox.Show(
+                    $"Failed to parse query_patterns.json:\n{ex.Message}",
+                    "Pattern JSON Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadFallbackPatterns()
+        {
+            string politeTail = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
+            patternConfig = new QueryPatternConfig
+            {
+                Relation = "is-a",
+                PoliteTailRegex = politeTail,
+                Patterns = new List<QueryPatternRule>
+                {
+                    new QueryPatternRule
+                    {
+                        Id = "ThaiStatement",
+                        Language = "th",
+                        Template = "{x} เป็น {y}",
+                        Regex = @"^(?<x>.+?)\s*(?:เป็น|คือ|จัดเป็น|ถือเป็น|นับเป็น)\s*(?<y>.+?){POLITE_TAIL}",
+                        ExpandedRegex = @"^(?<x>.+?)\s*(?:เป็น|คือ|จัดเป็น|ถือเป็น|นับเป็น)\s*(?<y>.+?)" + politeTail,
+                        ResponseTrue = "ถูกต้องครับ {x} เป็น {y}",
+                        ResponseFalse = "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}",
+                        Examples = new List<string> { "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม" }
+                    },
+                    new QueryPatternRule
+                    {
+                        Id = "EnglishDefault",
+                        Language = "en",
+                        Template = "{x} is (a/an) {y}",
+                        Regex = @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$",
+                        ExpandedRegex = @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$",
+                        ResponseTrue = "PROVED: '{x}' is a '{y}'!",
+                        ResponseFalse = "FALSE: '{x}' is not a '{y}'.",
+                        Examples = new List<string> { "dog is a mammal" }
+                    }
+                }
+            };
+        }
+
+        private static string GetJsonString(Dictionary<string, object> dict, string key, string defaultValue)
+        {
+            if (dict != null && dict.TryGetValue(key, out object val) && val != null)
+                return val.ToString();
+            return defaultValue;
+        }
+
+        // Self-contained JSON parser (works across all .NET Framework and .NET versions without extra references)
+        private static class SimpleJsonParser
+        {
+            public static object Parse(string json)
+            {
+                if (string.IsNullOrWhiteSpace(json)) return null;
+                int index = 0;
+                return ParseValue(json, ref index);
+            }
+
+            private static object ParseValue(string json, ref int index)
+            {
+                SkipWhitespace(json, ref index);
+                if (index >= json.Length) return null;
+
+                char c = json[index];
+                if (c == '{') return ParseObject(json, ref index);
+                if (c == '[') return ParseArray(json, ref index);
+                if (c == '"') return ParseString(json, ref index);
+                if (c == 't' || c == 'f') return ParseBoolean(json, ref index);
+                if (c == 'n') return ParseNull(json, ref index);
+                return ParseNumber(json, ref index);
+            }
+
+            private static Dictionary<string, object> ParseObject(string json, ref int index)
+            {
+                var dict = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                index++; // skip '{'
+
+                while (true)
+                {
+                    SkipWhitespace(json, ref index);
+                    if (index >= json.Length) break;
+                    if (json[index] == '}') { index++; break; }
+                    if (json[index] == ',') { index++; continue; }
+
+                    string key = ParseString(json, ref index);
+                    SkipWhitespace(json, ref index);
+                    if (index < json.Length && json[index] == ':') index++;
+
+                    object val = ParseValue(json, ref index);
+                    dict[key] = val;
+                }
+                return dict;
+            }
+
+            private static List<object> ParseArray(string json, ref int index)
+            {
+                var list = new List<object>();
+                index++; // skip '['
+
+                while (true)
+                {
+                    SkipWhitespace(json, ref index);
+                    if (index >= json.Length) break;
+                    if (json[index] == ']') { index++; break; }
+                    if (json[index] == ',') { index++; continue; }
+
+                    list.Add(ParseValue(json, ref index));
+                }
+                return list;
+            }
+
+            private static string ParseString(string json, ref int index)
+            {
+                var sb = new StringBuilder();
+                index++; // skip opening '"'
+
+                while (index < json.Length)
+                {
+                    char c = json[index++];
+                    if (c == '"') break;
+
+                    if (c == '\\' && index < json.Length)
+                    {
+                        char esc = json[index++];
+                        switch (esc)
+                        {
+                            case '"': sb.Append('"'); break;
+                            case '\\': sb.Append('\\'); break;
+                            case '/': sb.Append('/'); break;
+                            case 'b': sb.Append('\b'); break;
+                            case 'f': sb.Append('\f'); break;
+                            case 'n': sb.Append('\n'); break;
+                            case 'r': sb.Append('\r'); break;
+                            case 't': sb.Append('\t'); break;
+                            case 'u':
+                                if (index + 4 <= json.Length)
+                                {
+                                    string hex = json.Substring(index, 4);
+                                    if (int.TryParse(hex, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out int code))
+                                        sb.Append((char)code);
+                                    index += 4;
+                                }
+                                break;
+                            default:
+                                sb.Append(esc);
+                                break;
+                        }
+                    }
+                    else
+                    {
+                        sb.Append(c);
+                    }
+                }
+                return sb.ToString();
+            }
+
+            private static object ParseBoolean(string json, ref int index)
+            {
+                if (json.Substring(index).StartsWith("true", StringComparison.Ordinal))
+                {
+                    index += 4;
+                    return true;
+                }
+                if (json.Substring(index).StartsWith("false", StringComparison.Ordinal))
+                {
+                    index += 5;
+                    return false;
+                }
+                throw new FormatException($"Invalid boolean at position {index}");
+            }
+
+            private static object ParseNull(string json, ref int index)
+            {
+                if (json.Substring(index).StartsWith("null", StringComparison.Ordinal))
+                {
+                    index += 4;
+                    return null;
+                }
+                throw new FormatException($"Invalid null literal at position {index}");
+            }
+
+            private static object ParseNumber(string json, ref int index)
+            {
+                int start = index;
+                while (index < json.Length && "-0123456789.eE+".IndexOf(json[index]) >= 0)
+                    index++;
+
+                string numStr = json.Substring(start, index - start);
+                if (double.TryParse(numStr, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
+                    return d;
+
+                throw new FormatException($"Invalid number '{numStr}' at position {start}");
+            }
+
+            private static void SkipWhitespace(string json, ref int index)
+            {
+                while (index < json.Length && char.IsWhiteSpace(json[index]))
+                    index++;
+            }
         }
 
         // ==========================================
@@ -520,11 +878,19 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
-        // AI-STYLE FUZZY SENTENCE PARSING & ANSWERS
+        // JSON-DRIVEN FUZZY SENTENCE PARSING & ANSWERS
         // ==========================================
         private static bool ContainsThai(string text)
         {
             return !string.IsNullOrEmpty(text) && Regex.IsMatch(text, @"[\u0E00-\u0E7F]");
+        }
+
+        private bool IsCurrentQueryThai()
+        {
+            if (currentMatchedPattern != null && !string.IsNullOrWhiteSpace(currentMatchedPattern.Language))
+                return string.Equals(currentMatchedPattern.Language, "th", StringComparison.OrdinalIgnoreCase);
+
+            return ContainsThai(currentStartX) || ContainsThai(currentGoalY);
         }
 
         private static int LevenshteinDistance(string s, string t)
@@ -549,41 +915,41 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return d[s.Length, t.Length];
         }
 
-        private static string NormalizeThaiTypos(string raw, out bool hadTypoFix)
+        private string NormalizeThaiTypos(string raw, out bool hadTypoFix)
         {
             hadTypoFix = false;
             string s = Regex.Replace(raw.Trim(), @"\s+", " ");
 
-            // Common keyboard/spelling typos in Thai connectors & question particles
-            var typoReplacements = new (string WrongPattern, string Canonical)[]
-            {
-                (@"จริงรึเปล่าที่เขาว่า|จิงหรือเปล่าที่เขาว่า|จริงป่าวที่เขาว่า|จิงป่าวที่เขาว่า", "จริงหรือเปล่าที่เขาว่า"),
-                (@"จริงรึเปล่าที่|จิงหรือเปล่าที่|จริงป่าวที่|จิงป่าวที่", "จริงหรือเปล่าที่"),
-                (@"เป็ย|เปน|เป้น|เป๊น|เป็ฯ|เป็นน", "เป็น"),
-                (@"ใข่|ใข|ใช(?!่)|ช่าย|ใช่ย", "ใช่"),
-                (@"หรือป่าว|รึเปล่า|รึป่าว|หรอเปล่า|หรือเป่า|หรือปล่าว", "หรือเปล่า"),
-                (@"หรา|เหรา|เหยอ|หรออ|เหรออ", "หรอ"),
-                (@"มั้ย|มัย|ไม(?!่)|ม้าย|ไหมม", "ไหม")
-            };
+            if (patternConfig?.TypoNormalizations == null)
+                return s;
 
-            foreach (var (wrongPattern, canonical) in typoReplacements)
+            foreach (var rule in patternConfig.TypoNormalizations)
             {
-                string updated = Regex.Replace(s, wrongPattern, canonical);
-                if (!string.Equals(updated, s, StringComparison.Ordinal))
+                if (string.IsNullOrEmpty(rule.WrongPattern)) continue;
+
+                try
                 {
-                    hadTypoFix = true;
-                    s = updated;
+                    string updated = Regex.Replace(s, rule.WrongPattern, rule.Canonical ?? string.Empty);
+                    if (!string.Equals(updated, s, StringComparison.Ordinal))
+                    {
+                        hadTypoFix = true;
+                        s = updated;
+                    }
+                }
+                catch (ArgumentException)
+                {
+                    // Skip malformed regex rule in JSON
                 }
             }
 
             return s;
         }
 
-        // Fallback scanner: catches ANY 1-character typo inside "เป็น" (len 4) or "ใช่" (len 3)
+        // Fallback scanner: catches ANY 1-character typo inside core Thai connectors ("เป็น", "ใช่", "คือ")
         private static string RepairFuzzyConnectorInSentence(string input, out bool repaired)
         {
             repaired = false;
-            string[] targets = { "เป็น", "ใช่" };
+            string[] targets = { "เป็น", "ใช่", "คือ" };
 
             foreach (string target in targets)
             {
@@ -605,58 +971,35 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return input;
         }
 
-        private bool TryMatchSentenceRules(string candidate, out string x, out string y, out SentencePatternType patternType)
+        private bool TryMatchSentenceRules(string candidate, out string x, out string y, out QueryPatternRule matchedRule)
         {
             x = string.Empty;
             y = string.Empty;
-            patternType = SentencePatternType.None;
+            matchedRule = null;
 
-            // Optional polite endings (ครับ/ค่ะ/คะ/นะ) are allowed before "?"
-            const string politeTail = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
+            if (patternConfig?.Patterns == null) return false;
 
-            var rules = new (SentencePatternType Type, string Pattern)[]
+            foreach (var rule in patternConfig.Patterns)
             {
-                // 5. จริงหรือเปล่าที่เขาว่า X เป็น Y ?
-                (SentencePatternType.ThaiHearsayTruth,
-                 @"^จริงหรือเปล่าที่(?:เขาว่า)?\s*(?<x>.+?)\s*เป็น\s*(?<y>.+?)" + politeTail),
+                if (string.IsNullOrEmpty(rule.ExpandedRegex)) continue;
 
-                // 2. X เป็น Y หรือเปล่า ?
-                (SentencePatternType.ThaiIsOrNot,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*หรือเปล่า" + politeTail),
-
-                // 3. X เป็น Y หรอ/เหรอ ?
-                (SentencePatternType.ThaiCasualSurprise,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)\s*(?:หรอ|เหรอ)" + politeTail),
-
-                // 6. X ใช่ Y หรือเปล่า ?
-                (SentencePatternType.ThaiClassifyOrNot,
-                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*หรือเปล่า" + politeTail),
-
-                // 4. X ใช่ Y ไหม ?
-                (SentencePatternType.ThaiConfirmMai,
-                 @"^(?<x>.+?)\s*ใช่\s*(?<y>.+?)\s*ไหม" + politeTail),
-
-                // 1. X เป็น Y
-                (SentencePatternType.ThaiStatement,
-                 @"^(?<x>.+?)\s*เป็น\s*(?<y>.+?)" + politeTail),
-
-                // English fallback: X is a/an Y
-                (SentencePatternType.EnglishDefault,
-                 @"^(?<x>.+?)\s*(?:\bis\s+an\b|\bis\s+a\b|\bare\b|\bis\b)\s*(?<y>.+?)\s*[?？]*$")
-            };
-
-            foreach (var rule in rules)
-            {
-                Match m = Regex.Match(candidate, rule.Pattern, RegexOptions.IgnoreCase);
-                if (m.Success)
+                try
                 {
-                    x = m.Groups["x"].Value.Trim();
-                    y = m.Groups["y"].Value.Trim();
-                    if (!string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y))
+                    Match m = Regex.Match(candidate, rule.ExpandedRegex, RegexOptions.IgnoreCase);
+                    if (m.Success)
                     {
-                        patternType = rule.Type;
-                        return true;
+                        x = m.Groups["x"].Value.Trim();
+                        y = m.Groups["y"].Value.Trim();
+                        if (!string.IsNullOrEmpty(x) && !string.IsNullOrEmpty(y))
+                        {
+                            matchedRule = rule;
+                            return true;
+                        }
                     }
+                }
+                catch (ArgumentException)
+                {
+                    // Skip malformed regex rule in JSON
                 }
             }
 
@@ -667,38 +1010,33 @@ namespace WordNetProgram.Test_Manual_Analyzer
             string sentence,
             out string x,
             out string y,
-            out SentencePatternType patternType,
+            out QueryPatternRule matchedRule,
             out string normalizedSentence,
             out bool wasAutoCorrected)
         {
             x = string.Empty;
             y = string.Empty;
-            patternType = SentencePatternType.None;
+            matchedRule = null;
             normalizedSentence = string.Empty;
             wasAutoCorrected = false;
 
             if (string.IsNullOrWhiteSpace(sentence)) return false;
 
-            // Pass 1: Exact match
             string cleaned = Regex.Replace(sentence.Trim(), @"\s+", " ");
-            if (TryMatchSentenceRules(cleaned, out x, out y, out patternType))
-            {
-                normalizedSentence = cleaned;
-                return true;
-            }
 
-            // Pass 2: Normalize common Thai typos (e.g., เป็ย -> เป็น, หรือป่าว -> หรือเปล่า)
+            // Pass 1: Normalize Thai slang/typos from JSON BEFORE matching patterns
+            // so catch-all rules (like ThaiStatement) don't swallow unnormalized endings like "อะป่าว"
             string normalized = NormalizeThaiTypos(cleaned, out bool typoFixed);
-            if (typoFixed && TryMatchSentenceRules(normalized, out x, out y, out patternType))
+            if (TryMatchSentenceRules(normalized, out x, out y, out matchedRule))
             {
-                wasAutoCorrected = true;
+                wasAutoCorrected = typoFixed;
                 normalizedSentence = normalized;
                 return true;
             }
 
-            // Pass 3: Sliding-window Levenshtein distance 1 repair on "เป็น" / "ใช่"
+            // Pass 2: Sliding-window Levenshtein distance 1 repair on core connectors ("เป็น", "ใช่", "คือ")
             string fuzzyRepaired = RepairFuzzyConnectorInSentence(normalized, out bool fuzzyFixed);
-            if (fuzzyFixed && TryMatchSentenceRules(fuzzyRepaired, out x, out y, out patternType))
+            if (fuzzyFixed && TryMatchSentenceRules(fuzzyRepaired, out x, out y, out matchedRule))
             {
                 wasAutoCorrected = true;
                 normalizedSentence = fuzzyRepaired;
@@ -710,51 +1048,21 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         private string FormatAnswerResponse(bool isTrue, string x, string y, string extraDetail = "")
         {
-            string baseAnswer;
-            switch (currentPatternType)
+            string template;
+            if (currentMatchedPattern != null)
             {
-                case SentencePatternType.ThaiStatement:
-                    baseAnswer = isTrue
-                        ? $"ถูกต้องครับ {x} เป็น {y}"
-                        : $"ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}";
-                    break;
-
-                case SentencePatternType.ThaiIsOrNot:
-                    baseAnswer = isTrue
-                        ? $"ใช่ครับ {x} เป็น {y}"
-                        : $"ไม่ใช่ครับ {x} ไม่ได้เป็น {y}";
-                    break;
-
-                case SentencePatternType.ThaiCasualSurprise:
-                    baseAnswer = isTrue
-                        ? $"ใช่แล้วครับ {x} เป็น {y} จริงๆ"
-                        : $"เปล่าครับ {x} ไม่ได้เป็น {y}";
-                    break;
-
-                case SentencePatternType.ThaiConfirmMai:
-                    baseAnswer = isTrue
-                        ? $"ใช่ครับ {x} คือ {y}"
-                        : $"ไม่ใช่ครับ {x} ไม่ใช่ {y}";
-                    break;
-
-                case SentencePatternType.ThaiHearsayTruth:
-                    baseAnswer = isTrue
-                        ? $"เป็นความจริงครับ {x} เป็น {y}"
-                        : $"ไม่จริงครับ ความจริงแล้ว {x} ไม่ได้เป็น {y}";
-                    break;
-
-                case SentencePatternType.ThaiClassifyOrNot:
-                    baseAnswer = isTrue
-                        ? $"ใช่ครับ {x} จัดเป็น {y}"
-                        : $"ไม่ใช่ครับ {x} ไม่ได้จัดเป็น {y}";
-                    break;
-
-                default:
-                    baseAnswer = isTrue
-                        ? $"PROVED: '{x}' is a '{y}'!"
-                        : $"FALSE: '{x}' is not a '{y}'.";
-                    break;
+                template = isTrue ? currentMatchedPattern.ResponseTrue : currentMatchedPattern.ResponseFalse;
             }
+            else
+            {
+                template = isTrue
+                    ? (IsCurrentQueryThai() ? "ถูกต้องครับ {x} เป็น {y}" : "PROVED: '{x}' is a '{y}'!")
+                    : (IsCurrentQueryThai() ? "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}" : "FALSE: '{x}' is not a '{y}'.");
+            }
+
+            string baseAnswer = (template ?? string.Empty)
+                .Replace("{x}", x)
+                .Replace("{y}", y);
 
             string prefix = isTrue ? "✔ " : "✖ ";
             return string.IsNullOrEmpty(extraDetail)
@@ -766,6 +1074,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
         {
             if (isRunningBackend) return;
 
+            // Automatically reload query_patterns.json if modified on disk
+            EnsurePatternsLoaded(showWarningIfMissing: false);
+
             autoCorrectedHint = string.Empty;
             string sentence = tbSentence.Text.Trim();
 
@@ -775,13 +1086,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     sentence,
                     out string parsedX,
                     out string parsedY,
-                    out SentencePatternType parsedPattern,
+                    out QueryPatternRule matchedRule,
                     out string normalizedSentence,
                     out bool wasAutoCorrected))
                 {
                     tbNodeX.Text = parsedX;
                     tbNodeY.Text = parsedY;
-                    currentPatternType = parsedPattern;
+                    currentMatchedPattern = matchedRule;
 
                     if (wasAutoCorrected)
                     {
@@ -790,21 +1101,28 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
                 else
                 {
+                    string sampleExample = patternConfig?.Patterns?
+                        .SelectMany(p => p.Examples ?? Enumerable.Empty<string>())
+                        .FirstOrDefault() ?? "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?";
+
                     SetProofBanner(
                         Color.FromArgb(232, 240, 254),
                         Color.FromArgb(25, 103, 210),
-                        "🤖 ผมยังไม่แน่ใจคำถามครับ ลองถามประมาณว่า \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\" หรือกรอก Start (X) และ Goal (Y) ด้านบนได้เลยครับ",
+                        $"🤖 ผมยังไม่แน่ใจคำถามครับ ลองถามประมาณว่า \"{sampleExample}\" หรือกรอก Start (X) และ Goal (Y) ด้านบนได้เลยครับ",
                         "รอรับคำถาม...");
                     return;
                 }
             }
             else
             {
+                // User entered Start (X) and Goal (Y) directly without a full sentence
                 string rawX = tbNodeX.Text.Trim();
                 string rawY = tbNodeY.Text.Trim();
-                currentPatternType = (ContainsThai(rawX) || ContainsThai(rawY))
-                    ? SentencePatternType.ThaiStatement
-                    : SentencePatternType.EnglishDefault;
+                bool isThaiDirect = ContainsThai(rawX) || ContainsThai(rawY);
+                string defaultRuleId = isThaiDirect ? "ThaiStatement" : "EnglishDefault";
+
+                currentMatchedPattern = patternConfig?.Patterns?
+                    .FirstOrDefault(p => string.Equals(p.Id, defaultRuleId, StringComparison.OrdinalIgnoreCase));
             }
 
             string startX = tbNodeX.Text.Trim();
@@ -857,7 +1175,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             currentStartX = string.Empty;
             currentGoalY = string.Empty;
             autoCorrectedHint = string.Empty;
-            currentPatternType = SentencePatternType.None;
+            currentMatchedPattern = null;
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
@@ -925,8 +1243,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             if (string.IsNullOrEmpty(currentGoalY) || string.IsNullOrEmpty(currentFocusedOffset))
                 return;
 
-            bool isThaiMode = currentPatternType != SentencePatternType.EnglishDefault &&
-                              currentPatternType != SentencePatternType.None;
+            bool isThaiMode = IsCurrentQueryThai();
 
             // AUTO MODE (Shortest-Path BFS)
             if (rbAuto != null && rbAuto.Checked && !string.IsNullOrEmpty(lastAutoStatus))
@@ -1874,8 +2191,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
                 if (output.Contains("NOT_FOUND_X|"))
                 {
-                    bool isThaiMode = currentPatternType != SentencePatternType.EnglishDefault &&
-                                      currentPatternType != SentencePatternType.None;
+                    bool isThaiMode = IsCurrentQueryThai();
                     SetProofBanner(
                         Color.FromArgb(255, 235, 238),
                         Color.FromArgb(183, 28, 28),
