@@ -1196,17 +1196,20 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 Padding = new Padding(0, 8, 0, 0)
             };
 
-            items.Controls.Add(MakeLegendItem("Start (X)", Color.FromArgb(255, 205, 210), Color.FromArgb(229, 57, 53), false));
-            items.Controls.Add(MakeLegendItem("Goal (Y)", Color.FromArgb(200, 230, 201), Color.FromArgb(0, 200, 83), false));
-            items.Controls.Add(MakeLegendItem("Proof path", Color.Empty, Color.FromArgb(0, 200, 83), true));
-            items.Controls.Add(MakeLegendItem("Others (+n) = hidden nodes", Color.FromArgb(249, 249, 249), Color.FromArgb(150, 150, 150), false));
+            // Fill = role (X / Y), border and line = verdict (green proved, red disproved)
+            items.Controls.Add(MakeLegendItem("Start (X)", Color.FromArgb(187, 222, 251), Color.FromArgb(30, 136, 229), false));
+            items.Controls.Add(MakeLegendItem("Goal (Y)", Color.FromArgb(255, 224, 178), Color.FromArgb(251, 140, 0), false));
+            items.Controls.Add(MakeLegendItem("Proved", Color.Empty, Color.FromArgb(0, 200, 83), true));
+            items.Controls.Add(MakeLegendItem("Disproved", Color.Empty, Color.FromArgb(229, 57, 53), true, dashed: true));
+            items.Controls.Add(MakeLegendItem("Current node", Color.FromArgb(249, 249, 249), Color.FromArgb(13, 71, 161), false, thickBorder: true));
+            items.Controls.Add(MakeLegendItem("Others (+n) = hidden", Color.FromArgb(249, 249, 249), Color.FromArgb(150, 150, 150), false));
 
             legend.Controls.Add(items);
             legend.Controls.Add(topBorder);
             return legend;
         }
 
-        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine)
+        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine, bool dashed = false, bool thickBorder = false)
         {
             FlowLayoutPanel item = new FlowLayoutPanel
             {
@@ -1225,13 +1228,16 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 if (isLine)
                 {
                     using (Pen pen = new Pen(stroke, 3f))
+                    {
+                        if (dashed) pen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
                         e.Graphics.DrawLine(pen, 1, swatch.Height / 2, swatch.Width - 2, swatch.Height / 2);
+                    }
                 }
                 else
                 {
                     Rectangle r = new Rectangle(1, 1, swatch.Width - 3, swatch.Height - 3);
                     using (SolidBrush brush = new SolidBrush(fill)) e.Graphics.FillRectangle(brush, r);
-                    using (Pen pen = new Pen(stroke, 1.5f)) e.Graphics.DrawRectangle(pen, r);
+                    using (Pen pen = new Pen(stroke, thickBorder ? 2.5f : 1.5f)) e.Graphics.DrawRectangle(pen, r);
                 }
             };
 
@@ -4428,13 +4434,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                     TextAlign = ContentAlignment.MiddleLeft,
                     Font = new Font("Tahoma", 8.5f, i == 0 ? FontStyle.Bold : FontStyle.Regular),
-                    BackColor = isGoal
-                        ? Color.FromArgb(200, 230, 201)
-                        : (i == 0 ? Color.FromArgb(255, 224, 178) : Color.FromArgb(249, 249, 249)),
+                    BackColor = isGoal ? Color.FromArgb(255, 224, 178) : Color.FromArgb(249, 249, 249),
                     FlatStyle = FlatStyle.Flat,
                     Cursor = Cursors.Hand
                 };
-                btn.FlatAppearance.BorderColor = Color.LightGray;
+                // Same meaning as the graph: amber = goal (Y), dark-blue border = current node
+                btn.FlatAppearance.BorderColor = i == 0 ? Color.FromArgb(13, 71, 161) : Color.LightGray;
+                btn.FlatAppearance.BorderSize = i == 0 ? 2 : 1;
                 btn.Click += (s, e) => ShowSynsetDetails(info, btn);
 
                 pnlEntityButtons.Controls.Add(btn);

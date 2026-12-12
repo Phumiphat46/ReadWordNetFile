@@ -1155,6 +1155,7 @@ def prepare_list(data_dict, query, goal_query):
         return (" หรือ " if op == "or" else " และ ").join(names)
 
     passed = len({(i, y) for i, y in info["proven"]})
+    info["result"] = result
     info["summary"] = f"LIST_RESULT|{int(result)}|{passed}|{len(xs) * len(ys)}|{label(xs, x_op)}|{label(ys, y_op)}"
     return info
 
@@ -1393,6 +1394,17 @@ def main():
                 for root in lst["roots"][1:]:
                     build_family_tree_edges_new_filter(data_dict, root, edges, new_filter_config, dropdown_options, expand_snapshot)
                 edges.update(lst["path_edges"])  # keep every X-Y connection visible
+                # Summarise the hidden siblings / uncles / other parents along those paths as
+                # "Others (+n)", the same way Auto mode does. reconcile_edges_and_others()
+                # replaces the 0 with the real number of hidden nodes, or drops the marker if none.
+                for path_node in lst["path_nodes"]:
+                    entry = data_dict.get(path_node)
+                    if not entry:
+                        continue
+                    if entry.get("Hyponyms"):
+                        edges.add((path_node, f"OTHERS_DES_OF_{path_node}_0"))
+                    if entry.get("Hypernyms"):
+                        edges.add((f"OTHERS_ANC_OF_{path_node}_0", path_node))
     else:
         max_children = parse_limit(sys.argv[3]) if len(sys.argv) > 3 else None
         max_grandchildren = parse_limit(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -1448,16 +1460,50 @@ def main():
             proven_x.add(x_off)
             proof_path_edges.update(get_proof_path_edges(edges, y_off, x_off))
 
+    # ------------------------------------------
+    # NODE COLOURS
+    #   Fill   = role:    X (start) light blue, Y (goal) light amber - never changes with the answer
+    #   Border = verdict: green = proved, red = disproved, plain role colour = no verdict yet
+    #   Manual-mode focus (the node the arrow keys move from) = thick dark-blue border
+    # ------------------------------------------
+    X_FILL, X_NEUTRAL = "#BBDEFB", "#1E88E5"
+    Y_FILL, Y_NEUTRAL = "#FFE0B2", "#FB8C00"
+    TRUE_BORDER, FALSE_BORDER, FOCUS_BORDER = "#00C853", "#E53935", "#0D47A1"
+
+    if lst:
+        overall_verdict = bool(lst.get("result"))
+        x_nodes = set(lst["roots"])
+    else:
+        if is_proved or auto_status == "PROVED":
+            overall_verdict = True
+        elif auto_status in ("FALSE_SUBSET", "FALSE_BRANCH", "NOT_CONNECTED"):
+            overall_verdict = False
+        else:
+            overall_verdict = None  # Manual mode before reaching Y, or Y not found
+        x_nodes = {target_offset}
+
+    def verdict_border(verdict, neutral):
+        if verdict is True:
+            return TRUE_BORDER
+        if verdict is False:
+            return FALSE_BORDER
+        return neutral
+
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
-        if node_id == focused_offset and node_id in goal_offsets:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C8E6C9" color="#00C853" penwidth=3]')
-        elif (node_id in proven_x) if lst else (is_proved and node_id == target_offset):
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFCDD2" color="#E53935" penwidth=3]')
-        elif node_id == focused_offset:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFE0B2" penwidth=2]')
+        is_focus = node_id == focused_offset
+        if node_id in x_nodes:
+            x_verdict = (node_id in proven_x) if lst else overall_verdict
+            border = verdict_border(x_verdict, X_NEUTRAL)
+            width = 4 if is_focus else 3
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{X_FILL}" color="{border}" penwidth={width}]')
         elif node_id in goal_offsets:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C8E6C9" penwidth=2]')
+            reached = is_focus and not lst and overall_verdict is None
+            border = TRUE_BORDER if reached else verdict_border(overall_verdict, Y_NEUTRAL)
+            width = 4 if is_focus else 3
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{Y_FILL}" color="{border}" penwidth={width}]')
+        elif is_focus:
+            dot.body.append(f'\t"{node_id}" [label="{label}" color="{FOCUS_BORDER}" penwidth=3]')
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
 

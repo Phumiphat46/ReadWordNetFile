@@ -18,7 +18,13 @@ namespace WordNetProgram
     {
         // private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\16-Oct-2026_Holonym_Meronym_WinForm\holonym_meronym_backend5.py";
         //private string pythonScript = System.IO.Path.Combine(AppContext.BaseDirectory, "holonym_meronym_backend5.py");
-        private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\holonym_meronym_backend6.py";
+        //private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\holonym_meronym_backend6.py";
+        // backend7 = backend6 + in-memory server mode + word index (same output, much faster)
+        private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\holonym_meronym_backend7.py";
+
+        // Background Python process that keeps Merged_Thai_Noun.json (about 100 MB) loaded in memory,
+        // so each graph does not re-read and re-parse the whole file
+        private PythonBackendServer backendServer;
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\all_Merged_Thai\Merged_Thai_Noun.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\No_Gemini_Merged_Thai_Noun.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_case_eastern_hemisphere_to_paris.json";
@@ -30,6 +36,46 @@ namespace WordNetProgram
         private WebBrowser svgViewer = null;
         private double zoomFactor = 1.0;
         private bool isGenerating = false; // Prevents double-execution race conditions
+
+        // ==========================================
+        // LAYOUT CONTROLS (built in code by InitializeMainLayout, same approach as the Is-A Analyzer)
+        // ==========================================
+        private SplitContainer splitMain;
+        private Panel pnlLeft;
+        private Panel pnlRight;
+        private Panel pnlGraphToolbar;
+        private Panel pbGraph;                 // host for the SVG WebBrowser
+        private Label lblGraphEmpty;
+        private Label lblGraphTitle;
+
+        // Search card
+        private Panel pnlSearchCard;
+        private TextBox tbSynsetWord;
+        private Button btGenGraph;
+
+        // Status card (what the graph is showing right now)
+        private Panel pnlStatusCard;
+        private Panel pnlStatusAccent;
+        private Label lblStatusCaption;
+        private Label lblStatusMain;
+        private Label lblStatusDetail;
+
+        // Tabs (Entities + Filter)
+        private TabControl tabControl1;
+        private TabPage tpEntities;
+        private TabPage tpNewFilter;
+
+        // Graph toolbar
+        private Button btZoomIn;
+        private Button btZoomOut;
+        private Button btZoomReset;
+        private Button btRevealPicInFolder;
+        private Button btFullScreen;
+
+        // Entities tab extras
+        private Label lblEntityCount;
+        private TextBox tbEntitySearch;
+
 
         // Data structure to hold each displayed synset's button label and details
         private class SynsetEntityInfo
@@ -155,14 +201,9 @@ namespace WordNetProgram
         public modified_141126_Part_Holonym_Part_Meronym_of_Noun()
         {
             InitializeComponent();
-            SetupEventHandlers();
 
-            // Fill the container (panel1 / splitContainer1) so the embedded WebBrowser uses the entire viewing area
-            if (pbGraph.Parent is ScrollableControl parentContainer)
-            {
-                parentContainer.AutoScroll = true;
-            }
-            pbGraph.Dock = DockStyle.Fill;
+            // Sidebar (search + status + tabs) on the left, graph on the right, like the Is-A Analyzer
+            InitializeMainLayout();
 
             // Initialize the split layout inside tpEntities (Buttons List on top, Details Panel at bottom)
             InitializeEntitiesTabLayout();
@@ -170,7 +211,7 @@ namespace WordNetProgram
             // Initialize the dynamic nested dropdown area inside tpNewFilter
             InitializeNewFilterTabLayout();
 
-            // Initialize the floating arrow buttons in the top-right corner of the form
+            // Initialize the floating arrow pad in the top-right corner of the graph
             InitializeArrowButtons();
 
             // Enable pressing 'F' for Full Screen
@@ -181,6 +222,579 @@ namespace WordNetProgram
                 DisposeNewFilterDropdowns();
                 cmsWholePicker?.Dispose();
             };
+
+            // Load the WordNet JSON into memory as soon as the window opens
+            backendServer = new PythonBackendServer(pythonScript, jsonFile);
+            this.Shown += async (s, e) => await PreloadGraphAsync();
+            this.FormClosed += (s, e) => backendServer?.Dispose();
+        }
+
+        // ==========================================
+        // UI THEME (same palette and fonts as the Is-A Analyzer)
+        // ==========================================
+        private static class Ui
+        {
+            public static readonly Color Accent = Color.FromArgb(37, 99, 235);
+            public static readonly Color AccentHover = Color.FromArgb(29, 78, 216);
+            public static readonly Color AccentPressed = Color.FromArgb(30, 64, 175);
+            public static readonly Color AccentSoft = Color.FromArgb(219, 234, 254);
+            public static readonly Color AccentWash = Color.FromArgb(239, 246, 255);
+            public static readonly Color AccentDisabled = Color.FromArgb(147, 197, 253);
+            public static readonly Color Canvas = Color.FromArgb(243, 245, 248);
+            public static readonly Color Border = Color.FromArgb(221, 225, 231);
+            public static readonly Color Hover = Color.FromArgb(243, 244, 246);
+            public static readonly Color Pressed = Color.FromArgb(229, 231, 235);
+            public static readonly Color Text = Color.FromArgb(31, 41, 55);
+            public static readonly Color Muted = Color.FromArgb(107, 114, 128);
+            public static readonly Color Success = Color.FromArgb(22, 128, 61);
+            public static readonly Color Danger = Color.FromArgb(185, 28, 28);
+            public static readonly Color Focus = Color.FromArgb(134, 248, 166);       // same fill as the focused node in the graph (#86f8a6)
+            public static readonly Color FocusBorder = Color.FromArgb(46, 139, 87);
+            public static readonly Color Root = Color.FromArgb(221, 252, 230);        // root node fill in the graph (#DDFCE6)
+            public static readonly Color AncestorTag = Color.FromArgb(124, 58, 237);   // violet = wholes (upward)
+            public static readonly Color DescendantTag = Color.FromArgb(13, 148, 136); // teal = parts (downward)
+
+            // Segoe UI for interface text; Leelawadee UI renders Thai cleanly. Falls back to Tahoma.
+            public static readonly string UiFamily = PickFont("Segoe UI", "Tahoma");
+            public static readonly string ThaiFamily = PickFont("Leelawadee UI", "Leelawadee", "Tahoma");
+
+            private static string PickFont(params string[] names)
+            {
+                foreach (string name in names)
+                {
+                    using (Font probe = new Font(name, 9f))
+                    {
+                        if (string.Equals(probe.Name, name, StringComparison.OrdinalIgnoreCase))
+                            return name;
+                    }
+                }
+                return names[names.Length - 1];
+            }
+
+            public static Font F(float size, FontStyle style = FontStyle.Regular) => new Font(UiFamily, size, style);
+            public static Font Th(float size, FontStyle style = FontStyle.Regular) => new Font(ThaiFamily, size, style);
+        }
+
+        // Height for buttons and input boxes, measured from the real fonts so it grows with Windows display scaling
+        private static int ControlHeight()
+        {
+            using (Font ui = Ui.F(9.5f, FontStyle.Bold))
+            using (Font th = Ui.Th(10.5f))
+                return Math.Max(ui.Height, th.Height) + 16;
+        }
+
+        // Converts a size designed at 100% scaling to the current screen's scaling
+        private int Dpi(int px) => (int)Math.Round(px * this.DeviceDpi / 96.0);
+
+        private static Button MakeButton(string text, bool primary)
+        {
+            Button b = new Button
+            {
+                Text = text,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowOnly,
+                MinimumSize = new Size(0, ControlHeight()),
+                Padding = new Padding(8, 0, 8, 0),
+                TextAlign = ContentAlignment.MiddleCenter,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false,
+                Font = Ui.F(9.5f, primary ? FontStyle.Bold : FontStyle.Regular),
+                BackColor = primary ? Ui.Accent : Color.White,
+                ForeColor = primary ? Color.White : Ui.Text,
+                Margin = new Padding(0)
+            };
+            b.FlatAppearance.BorderSize = primary ? 0 : 1;
+            b.FlatAppearance.BorderColor = Ui.Border;
+            b.FlatAppearance.MouseOverBackColor = primary ? Ui.AccentHover : Ui.Hover;
+            b.FlatAppearance.MouseDownBackColor = primary ? Ui.AccentPressed : Ui.Pressed;
+            return b;
+        }
+
+        // Small square toolbar button (zoom - / +)
+        private static Button MakeIconButton(string text)
+        {
+            Button b = MakeButton(text, primary: false);
+            b.AutoSize = false;
+            b.Size = new Size(ControlHeight(), ControlHeight());
+            b.Padding = new Padding(0);
+            b.Font = Ui.F(11f, FontStyle.Bold);
+            return b;
+        }
+
+        // Borderless TextBox inside a 1px frame that turns blue while focused
+        private static Panel WrapInput(TextBox tb, string placeholder, bool dockFill = true)
+        {
+            tb.BorderStyle = BorderStyle.None;
+            tb.Dock = DockStyle.Fill;
+            tb.Font = Ui.Th(10.5f);
+            tb.ForeColor = Ui.Text;
+            tb.BackColor = Color.White;
+            tb.PlaceholderText = placeholder;
+
+            int height = ControlHeight();
+            int topPad = Math.Max(2, (height - 2 - tb.PreferredHeight) / 2);
+
+            Panel inner = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(9, topPad, 9, 0), Cursor = Cursors.IBeam };
+            Panel outer = new Panel { Height = height, Dock = dockFill ? DockStyle.Fill : DockStyle.None, BackColor = Ui.Border, Padding = new Padding(1), Margin = new Padding(0) };
+            inner.Controls.Add(tb);
+            outer.Controls.Add(inner);
+
+            tb.Enter += (s, e) => outer.BackColor = Ui.Accent;
+            tb.Leave += (s, e) => outer.BackColor = Ui.Border;
+            inner.Click += (s, e) => tb.Focus();
+            return outer;
+        }
+
+        // Dropdown-style picker button used inside the Filter tab
+        private static void StylePickerButton(Button b)
+        {
+            b.UseVisualStyleBackColor = false;
+            b.BackColor = Color.White;
+            b.FlatAppearance.BorderColor = Ui.Border;
+            b.FlatAppearance.MouseOverBackColor = Ui.Hover;
+            b.FlatAppearance.MouseDownBackColor = Ui.Pressed;
+            b.Padding = new Padding(6, 0, 0, 0);
+        }
+
+        // Returns the control that really has keyboard focus (SplitContainer is a ContainerControl,
+        // so Form.ActiveControl alone would stop at the SplitContainer)
+        private Control GetFocusedControl()
+        {
+            Control c = this.ActiveControl;
+            while (c is ContainerControl cc && cc.ActiveControl != null)
+                c = cc.ActiveControl;
+            return c;
+        }
+
+        private void InitializeMainLayout()
+        {
+            this.SuspendLayout();
+
+            this.Text = "Part Holonym–Part Meronym Graph (Noun) - Thai WordNet";
+            this.Size = new Size(Dpi(1320), Dpi(860));
+            this.MinimumSize = new Size(Dpi(1000), Dpi(660));
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.BackColor = Color.White;
+            this.Font = new Font("Tahoma", 9f);   // the Filter tab rows are measured with this font
+
+            // ------------------------------------------
+            // LEFT SIDEBAR
+            // ------------------------------------------
+            pnlLeft = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Canvas };
+
+            // 1. Search card
+            pnlSearchCard = new Panel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(14, 12, 14, 12),
+                BackColor = Color.White
+            };
+
+            Label lblTitle = new Label
+            {
+                Text = "Whole–Part graph of a noun",
+                AutoSize = true,
+                Font = Ui.F(12f, FontStyle.Bold),
+                ForeColor = Ui.Text,
+                Margin = new Padding(0, 0, 0, 2)
+            };
+
+            Label lblSubtitle = new Label
+            {
+                Text = "Part holonyms (wholes) and part meronyms (parts) in Thai WordNet",
+                AutoSize = true,
+                Font = Ui.F(8.5f),
+                ForeColor = Ui.Muted,
+                Margin = new Padding(0, 0, 0, 10)
+            };
+
+            tbSynsetWord = new TextBox();
+            tbSynsetWord.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    if (btGenGraph.Enabled) btGenGraph.PerformClick();
+                }
+            };
+
+            btGenGraph = MakeButton("Generate", primary: true);
+            btGenGraph.Dock = DockStyle.Fill;
+            btGenGraph.Margin = new Padding(6, 0, 0, 0);
+            btGenGraph.Click += BtGenGraph_Click;
+            // Every backend call already toggles Enabled, so this shows progress everywhere
+            btGenGraph.EnabledChanged += (s, e) =>
+            {
+                btGenGraph.Text = btGenGraph.Enabled ? "Generate" : "Working…";
+                btGenGraph.BackColor = btGenGraph.Enabled ? Ui.Accent : Ui.AccentDisabled;
+                if (!btGenGraph.Enabled) SetStatusBusy();
+                else RestoreStatusAfterRun();
+            };
+
+            TableLayoutPanel rowSearch = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                RowCount = 1,
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+            rowSearch.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            rowSearch.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            rowSearch.RowStyles.Add(new RowStyle(SizeType.Absolute, ControlHeight()));
+            rowSearch.Controls.Add(WrapInput(tbSynsetWord, "English, Thai or offset  เช่น Paris, ปารีส, car"), 0, 0);
+            rowSearch.Controls.Add(btGenGraph, 1, 0);
+
+            Label lblSearchHint = new Label
+            {
+                Text = "Enter = generate  ·  Alt + arrows = move focus  ·  F = full screen",
+                AutoSize = true,
+                Font = Ui.F(8f),
+                ForeColor = Ui.Muted,
+                Margin = new Padding(0, 6, 0, 0)
+            };
+
+            TableLayoutPanel tlpSearch = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 1,
+                RowCount = 4,
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+            tlpSearch.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            for (int r = 0; r < 4; r++) tlpSearch.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            tlpSearch.Controls.Add(lblTitle, 0, 0);
+            tlpSearch.Controls.Add(lblSubtitle, 0, 1);
+            tlpSearch.Controls.Add(rowSearch, 0, 2);
+            tlpSearch.Controls.Add(lblSearchHint, 0, 3);
+
+            pnlSearchCard.Controls.Add(tlpSearch);
+            pnlSearchCard.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border });
+
+            // 2. Status card (accent strip + what is on screen)
+            pnlStatusCard = new Panel { Dock = DockStyle.Top, Height = Dpi(92), BackColor = Color.White };
+            pnlStatusAccent = new Panel { Dock = DockStyle.Left, Width = 5, BackColor = Ui.Muted };
+
+            lblStatusCaption = new Label
+            {
+                Text = "GRAPH",
+                Location = new Point(18, 10),
+                AutoSize = true,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.Muted
+            };
+            lblStatusMain = new Label
+            {
+                Text = "ยังไม่มีกราฟ – พิมพ์คำแล้วกด Generate",
+                Location = new Point(18, 28),
+                AutoSize = true,
+                UseMnemonic = false,
+                Font = Ui.Th(10.5f, FontStyle.Bold),
+                ForeColor = Ui.Text
+            };
+            lblStatusDetail = new Label
+            {
+                Text = "No graph yet. Type a word above and press Generate.",
+                Location = new Point(18, 56),
+                AutoSize = true,
+                UseMnemonic = false,
+                Font = Ui.Th(9f),
+                ForeColor = Ui.Muted
+            };
+            pnlStatusCard.Controls.AddRange(new Control[]
+            {
+                lblStatusCaption, lblStatusMain, lblStatusDetail, pnlStatusAccent,
+                new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border }
+            });
+            pnlStatusCard.Resize += (s, e) => AdjustStatusCardLayout();
+
+            // 3. Tabs (Entities + Filter)
+            tabControl1 = new TabControl
+            {
+                Dock = DockStyle.Fill,
+                Font = Ui.F(9.5f),
+                Padding = new Point(14, 5)
+            };
+            tpEntities = new TabPage("Entities") { BackColor = Color.White };
+            tpNewFilter = new TabPage("Filter") { BackColor = Color.White };
+            tabControl1.TabPages.Add(tpEntities);
+            tabControl1.TabPages.Add(tpNewFilter);
+
+            Panel tabsHost = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Canvas, Padding = new Padding(8, 8, 8, 8) };
+            tabsHost.Controls.Add(tabControl1);
+
+            // Dock order: Fill first, then Top panels from bottom to top
+            pnlLeft.Controls.Add(tabsHost);
+            pnlLeft.Controls.Add(pnlStatusCard);
+            pnlLeft.Controls.Add(pnlSearchCard);
+
+            // ------------------------------------------
+            // RIGHT PANEL (toolbar + graph + legend)
+            // ------------------------------------------
+            pnlRight = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
+
+            pnlGraphToolbar = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = ControlHeight() + 18,
+                BackColor = Color.White,
+                Padding = new Padding(16, 8, 12, 8)
+            };
+
+            lblGraphTitle = new Label
+            {
+                Text = "Part-whole graph",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = true,
+                UseMnemonic = false,
+                Font = Ui.F(11f, FontStyle.Bold),
+                ForeColor = Ui.Text
+            };
+
+            btZoomOut = MakeIconButton("−");
+            btZoomOut.Click += BtZoomOut_Click;
+
+            btZoomReset = MakeButton("100%", primary: false);
+            btZoomReset.AutoSize = false;
+            btZoomReset.Size = new Size(Dpi(62), ControlHeight());
+            btZoomReset.Margin = new Padding(4, 0, 4, 0);
+            btZoomReset.Click += (s, e) =>
+            {
+                if (svgViewer != null && svgViewer.Visible) { zoomFactor = 1.0; ApplyZoom(); }
+            };
+
+            btZoomIn = MakeIconButton("+");
+            btZoomIn.Click += BtZoomIn_Click;
+
+            btRevealPicInFolder = MakeButton("Reveal SVG", primary: false);
+            btRevealPicInFolder.Margin = new Padding(14, 0, 0, 0);
+            btRevealPicInFolder.Click += BtRevealPicInFolder_Click;
+
+            btFullScreen = MakeButton("Full screen (F)", primary: false);
+            btFullScreen.Margin = new Padding(6, 0, 0, 0);
+            btFullScreen.Click += (s, e) => OpenGraphFullScreen();
+
+            ToolTip tips = new ToolTip();
+            tips.SetToolTip(btZoomOut, "Zoom out (Ctrl -)");
+            tips.SetToolTip(btZoomReset, "Reset zoom to 100% (Ctrl 0)");
+            tips.SetToolTip(btZoomIn, "Zoom in (Ctrl +)");
+            tips.SetToolTip(btRevealPicInFolder, "Show the SVG file in File Explorer");
+            tips.SetToolTip(btFullScreen, "Open the graph full screen (press F)");
+
+            FlowLayoutPanel toolbarButtons = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                BackColor = Color.White,
+                Padding = new Padding(0, 1, 0, 0)
+            };
+            toolbarButtons.Controls.AddRange(new Control[] { btZoomOut, btZoomReset, btZoomIn, btRevealPicInFolder, btFullScreen });
+
+            pnlGraphToolbar.Controls.Add(lblGraphTitle);
+            pnlGraphToolbar.Controls.Add(toolbarButtons);
+            pnlGraphToolbar.Controls.Add(new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border });
+
+            pbGraph = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, AutoScroll = true };
+
+            lblGraphEmpty = new Label
+            {
+                Text = "The graph appears here after you press Generate.\nกราฟจะแสดงที่นี่หลังจากกด Generate",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = Ui.Th(11f),
+                ForeColor = Ui.Muted,
+                BackColor = Color.White
+            };
+            pbGraph.Controls.Add(lblGraphEmpty);
+
+            pnlRight.Controls.Add(pbGraph);
+            pnlRight.Controls.Add(BuildGraphLegend());
+            pnlRight.Controls.Add(pnlGraphToolbar);
+
+            // ------------------------------------------
+            // RESIZABLE SPLIT: sidebar | graph
+            // ------------------------------------------
+            splitMain = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                FixedPanel = FixedPanel.Panel1,
+                SplitterWidth = 6,
+                BackColor = Ui.Border,
+                TabStop = false
+            };
+            splitMain.Panel1.BackColor = Ui.Canvas;
+            splitMain.Panel2.BackColor = Color.White;
+            splitMain.Panel1.Controls.Add(pnlLeft);
+            splitMain.Panel2.Controls.Add(pnlRight);
+
+            this.Controls.Add(splitMain);
+
+            // SplitContainer sizes can only be set once the form has its real width
+            this.Load += (s, e) =>
+            {
+                try
+                {
+                    splitMain.SplitterDistance = Dpi(440);
+                    splitMain.Panel1MinSize = Dpi(360);
+                    splitMain.Panel2MinSize = Dpi(420);
+                }
+                catch (Exception)
+                {
+                    // Window too narrow for the preferred split: keep the default position
+                }
+                AdjustStatusCardLayout();
+            };
+
+            this.ResumeLayout(true);
+        }
+
+        private Panel BuildGraphLegend()
+        {
+            Panel legend = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = Ui.F(8.5f).Height + 18,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(14, 0, 14, 0)
+            };
+
+            FlowLayoutPanel items = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+
+            // Colors match what the Python backend draws
+            items.Controls.Add(MakeLegendItem("Focused node", Ui.Focus, Color.FromArgb(60, 60, 60), thickBorder: true));
+            items.Controls.Add(MakeLegendItem("Root synset", Ui.Root, Color.FromArgb(90, 90, 90)));
+            items.Controls.Add(MakeLegendItem("Synset", Color.FromArgb(249, 249, 249), Color.FromArgb(120, 120, 120)));
+            items.Controls.Add(MakeLegendItem("Others (+n) = hidden nodes", Color.FromArgb(249, 249, 249), Color.FromArgb(170, 170, 170)));
+            items.Controls.Add(MakeLegendItem("Arrow = whole → part", Color.Empty, Color.FromArgb(85, 85, 85), isLine: true));
+
+            legend.Controls.Add(items);
+            legend.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Ui.Border });
+            return legend;
+        }
+
+        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine = false, bool thickBorder = false)
+        {
+            FlowLayoutPanel item = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Margin = new Padding(0, 0, 18, 0),
+                BackColor = Ui.Canvas
+            };
+
+            Panel swatch = new Panel { Size = new Size(isLine ? 22 : 14, 14), Margin = new Padding(0, 2, 6, 0), BackColor = Ui.Canvas };
+            swatch.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                if (isLine)
+                {
+                    using (Pen pen = new Pen(stroke, 2f) { CustomEndCap = new System.Drawing.Drawing2D.AdjustableArrowCap(3, 3) })
+                        e.Graphics.DrawLine(pen, 1, swatch.Height / 2, swatch.Width - 3, swatch.Height / 2);
+                }
+                else
+                {
+                    Rectangle r = new Rectangle(1, 1, swatch.Width - 3, swatch.Height - 3);
+                    using (SolidBrush brush = new SolidBrush(fill)) e.Graphics.FillRectangle(brush, r);
+                    using (Pen pen = new Pen(stroke, thickBorder ? 2.5f : 1.2f)) e.Graphics.DrawRectangle(pen, r);
+                }
+            };
+
+            Label lbl = new Label { Text = text, AutoSize = true, Font = Ui.F(8.5f), ForeColor = Ui.Muted, Margin = new Padding(0, 1, 0, 0) };
+            item.Controls.Add(swatch);
+            item.Controls.Add(lbl);
+            return item;
+        }
+
+        // ==========================================
+        // STATUS CARD
+        // ==========================================
+        private void AdjustStatusCardLayout()
+        {
+            if (pnlStatusCard == null) return;
+            int maxWidth = Math.Max(120, pnlStatusCard.ClientSize.Width - 30);
+            lblStatusMain.MaximumSize = new Size(maxWidth, 0);
+            lblStatusDetail.MaximumSize = new Size(maxWidth, 0);
+            lblStatusMain.Top = lblStatusCaption.Bottom + 4;
+            lblStatusDetail.Top = lblStatusMain.Bottom + 4;
+            int wanted = lblStatusDetail.Bottom + 12;
+            if (pnlStatusCard.Height != wanted) pnlStatusCard.Height = wanted;
+        }
+
+        private void SetStatus(Color accent, string caption, string main, string detail)
+        {
+            if (pnlStatusCard == null || pnlStatusCard.IsDisposed) return;
+            pnlStatusAccent.BackColor = accent;
+            lblStatusCaption.ForeColor = accent;
+            lblStatusCaption.Text = caption;
+            lblStatusMain.Text = main;
+            lblStatusDetail.Text = detail;
+            AdjustStatusCardLayout();
+        }
+
+        private void SetStatusBusy()
+        {
+            string word = tbSynsetWord?.Text.Trim() ?? string.Empty;
+            SetStatus(Ui.Accent, "WORKING",
+                string.IsNullOrEmpty(word) ? "กำลังสร้างกราฟ…" : $"กำลังสร้างกราฟของ '{word}'…",
+                "Generating the graph, please wait");
+        }
+
+        // Called when a run ends without drawing a graph (e.g. the meaning picker was cancelled)
+        private void RestoreStatusAfterRun()
+        {
+            if (lblStatusCaption == null || lblStatusCaption.Text != "WORKING") return;
+            if (string.IsNullOrEmpty(currentRootOffset) || displayedSynsets.Count == 0)
+                SetStatus(Ui.Muted, "GRAPH", "ยังไม่มีกราฟ – พิมพ์คำแล้วกด Generate", "No graph yet. Type a word above and press Generate.");
+            else
+                UpdateGraphStatus();
+        }
+
+        private string DescribeActiveFilter()
+        {
+            if (isBasicExpandMode)
+            {
+                int n = nudExpand != null ? (int)nudExpand.Value : 0;
+                return n == 0 ? "Filter: none (Expand 0)" : $"Filter: Expand {n}";
+            }
+            return $"Filter: Advanced ({currentWholeLayerCount} whole layers, {currentPartLayerCount} part layers)";
+        }
+
+        private void UpdateGraphStatus()
+        {
+            SynsetEntityInfo root = displayedSynsets.FirstOrDefault(x => x.Offset == currentRootOffset);
+            SynsetEntityInfo focused = displayedSynsets.FirstOrDefault(x => x.Offset == currentFocusedOffset);
+            string rootText = root?.ButtonText ?? currentRootOffset;
+
+            string detail = $"{displayedSynsets.Count} synset(s) shown  ·  {DescribeActiveFilter()}";
+            if (focused != null && focused.Offset != currentRootOffset)
+                detail = $"Focused: {focused.ButtonText}\n" + detail;
+
+            SetStatus(Ui.Success, "ROOT SYNSET", rootText, detail);
+
+            if (lblGraphTitle != null)
+                lblGraphTitle.Text = root != null ? $"Part-whole graph  ·  {root.ButtonText}" : "Part-whole graph";
         }
 
         // ==========================================
@@ -190,60 +804,105 @@ namespace WordNetProgram
         {
             if (pnlArrowButtons != null) return;
 
-            int btnSize = 36;
-            int gap = 4;
-            int pad = 6;
+            int btnSize = Dpi(34);
+            int gap = Dpi(4);
+            int pad = Dpi(8);
+            int captionHeight = Ui.F(7.5f).Height + Dpi(4);
 
             int panelWidth = (pad * 2) + (btnSize * 3) + (gap * 2);
-            int panelHeight = (pad * 2) + (btnSize * 2) + gap;
+            int panelHeight = (pad * 2) + captionHeight + (btnSize * 2) + gap;
 
             pnlArrowButtons = new Panel
             {
                 Size = new Size(panelWidth, panelHeight),
-                Location = new Point(this.ClientSize.Width - panelWidth - 16, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                BackColor = Color.FromArgb(245, 245, 245),
-                BorderStyle = BorderStyle.FixedSingle
+                BackColor = Color.White
+            };
+            // 1px rounded-looking frame in the theme border color
+            pnlArrowButtons.Paint += (s, e) =>
+            {
+                using (Pen pen = new Pen(Ui.Border))
+                    e.Graphics.DrawRectangle(pen, 0, 0, pnlArrowButtons.Width - 1, pnlArrowButtons.Height - 1);
             };
 
-            btnArrowUp = CreateNavArrowButton(
-                ArrowDirectionKP.Up,
-                new Point(pad + btnSize + gap, pad),
-                btnSize);
+            Label lblPadCaption = new Label
+            {
+                Text = "MOVE FOCUS",
+                AutoSize = false,
+                Location = new Point(pad, pad - Dpi(2)),
+                Size = new Size(panelWidth - pad * 2, captionHeight),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.Muted,
+                BackColor = Color.White
+            };
+
+            int top = pad + captionHeight;
+            btnArrowUp = CreateNavArrowButton(ArrowDirectionKP.Up, new Point(pad + btnSize + gap, top), btnSize);
 
             cmsWholePicker = new ContextMenuStrip
             {
-                Font = new Font("Tahoma", 9f),
+                Font = Ui.Th(9.5f),
                 ShowImageMargin = false
             };
 
             btnArrowUp.MouseEnter += (s, e) => ShowWholePickerIfMultiple();
 
-            btnArrowLeft = CreateNavArrowButton(
-                ArrowDirectionKP.Left,
-                new Point(pad, pad + btnSize + gap),
-                btnSize);
+            btnArrowLeft = CreateNavArrowButton(ArrowDirectionKP.Left, new Point(pad, top + btnSize + gap), btnSize);
+            btnArrowDown = CreateNavArrowButton(ArrowDirectionKP.Down, new Point(pad + btnSize + gap, top + btnSize + gap), btnSize);
+            btnArrowRight = CreateNavArrowButton(ArrowDirectionKP.Right, new Point(pad + (btnSize + gap) * 2, top + btnSize + gap), btnSize);
 
-            btnArrowDown = CreateNavArrowButton(
-                ArrowDirectionKP.Down,
-                new Point(pad + btnSize + gap, pad + btnSize + gap),
-                btnSize);
-
-            btnArrowRight = CreateNavArrowButton(
-                ArrowDirectionKP.Right,
-                new Point(pad + (btnSize + gap) * 2, pad + btnSize + gap),
-                btnSize);
+            ToolTip padTips = new ToolTip();
+            padTips.SetToolTip(btnArrowUp, "Whole (holonym)  ·  Alt+Up\nHover to choose when there are several");
+            padTips.SetToolTip(btnArrowDown, "First part (meronym)  ·  Alt+Down");
+            padTips.SetToolTip(btnArrowLeft, "Previous co-part  ·  Alt+Left");
+            padTips.SetToolTip(btnArrowRight, "Next co-part  ·  Alt+Right");
 
             pnlArrowButtons.Controls.AddRange(new Control[]
             {
+                lblPadCaption,
                 btnArrowUp,
                 btnArrowLeft,
                 btnArrowDown,
                 btnArrowRight
             });
 
-            this.Controls.Add(pnlArrowButtons);
+            // Float over the graph, just below the toolbar, in the top-right corner
+            void PlacePad()
+            {
+                int y = (pnlGraphToolbar?.Height ?? 0) + Dpi(12);
+                int x = pnlRight.ClientSize.Width - panelWidth - Dpi(16) - SystemInformation.VerticalScrollBarWidth;
+                pnlArrowButtons.Location = new Point(Math.Max(0, x), y);
+            }
+            pnlRight.Resize += (s, e) => PlacePad();
+            PlacePad();
+
+            pnlRight.Controls.Add(pnlArrowButtons);
             pnlArrowButtons.BringToFront();
+            UpdateArrowPadState();
+        }
+
+        // Grey out the arrows that cannot move from the current focus
+        private void UpdateArrowPadState()
+        {
+            if (pnlArrowButtons == null) return;
+
+            bool hasGraph = !string.IsNullOrEmpty(currentRootOffset);
+            bool canSideways = focusedCoParts.Count > 1 && focusedCoParts.IndexOf(currentFocusedOffset) >= 0;
+
+            void Style(ArrowKeyButton btn, bool available)
+            {
+                btn.NormalColor = available ? Ui.Text : Color.FromArgb(209, 213, 219);
+                btn.BorderColor = btn.NormalColor;
+                btn.HoverColor = available ? Ui.Accent : Color.FromArgb(209, 213, 219);
+                btn.PressedColor = available ? Ui.AccentPressed : Color.FromArgb(209, 213, 219);
+                btn.Cursor = available ? Cursors.Hand : Cursors.Default;
+            }
+
+            Style(btnArrowUp, hasGraph && focusedWholes.Count > 0);
+            Style(btnArrowDown, hasGraph && focusedParts.Count > 0);
+            Style(btnArrowLeft, hasGraph && canSideways);
+            Style(btnArrowRight, hasGraph && canSideways);
         }
 
         private ArrowKeyButton CreateNavArrowButton(ArrowDirectionKP direction, Point location, int size)
@@ -697,26 +1356,39 @@ namespace WordNetProgram
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoScroll = true,
-                Padding = new Padding(8),
+                Padding = new Padding(8, 10, 8, 8),
                 BackColor = Color.White
             };
 
-            int sectionWidth = Math.Max(320, tpNewFilter.ClientSize.Width - 28);
+            // The tab page has no real size yet, so size the rows from the sidebar's default width
+            int sectionWidth = Math.Max(300, Dpi(440) - Dpi(16) - 48 - SystemInformation.VerticalScrollBarWidth);
+
+            Label lblFilterIntro = new Label
+            {
+                Text = "Quick Filter shows up to N other parts of each whole and N parts per level.\n" +
+                       "Advanced Filter lets you choose every layer yourself. Moving with the arrow pad switches to Advanced automatically.",
+                AutoSize = true,
+                MaximumSize = new Size(sectionWidth - 8, 0),
+                Font = Ui.F(8.5f),
+                ForeColor = Ui.Muted,
+                Margin = new Padding(4, 0, 0, 10)
+            };
+            pnlNewFilterMainFlow.Controls.Add(lblFilterIntro);
 
             // ==========================================
-            // COLLAPSIBLE "Filter" SECTION
+            // COLLAPSIBLE "Quick Filter" SECTION (Expand: N)
             // ==========================================
             pnlBasicFilterContent = new FlowLayoutPanel
             {
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
                 AutoSize = true,
-                Margin = new Padding(0, 0, 0, 8),
+                Margin = new Padding(0, 0, 0, 10),
                 Padding = new Padding(0),
                 BackColor = Color.White
             };
 
-            pnlBasicFilterHeader = CreateHeaderRow("Filter", 0, sectionWidth, out lblBasicFilterChevron, () =>
+            pnlBasicFilterHeader = CreateHeaderRow("Quick Filter", 0, sectionWidth, out lblBasicFilterChevron, () =>
             {
                 ToggleSection(pnlBasicFilterContent, lblBasicFilterChevron);
             });
@@ -729,7 +1401,7 @@ namespace WordNetProgram
             pnlNewFilterMainFlow.Controls.Add(pnlBasicFilterContent);
 
             // ==========================================
-            // COLLAPSIBLE "Advance Filter" SECTION
+            // COLLAPSIBLE "Advanced Filter" SECTION
             // ==========================================
             pnlAdvanceFilterContent = new FlowLayoutPanel
             {
@@ -741,16 +1413,17 @@ namespace WordNetProgram
                 BackColor = Color.White
             };
 
-            pnlAdvanceFilterHeader = CreateHeaderRow("Advance Filter", 0, sectionWidth, out lblAdvanceFilterChevron, () =>
+            pnlAdvanceFilterHeader = CreateHeaderRow("Advanced Filter", 0, sectionWidth, out lblAdvanceFilterChevron, () =>
             {
                 ToggleSection(pnlAdvanceFilterContent, lblAdvanceFilterChevron);
             });
 
-            // Dynamic Layer of Wholes & Layer of Parts rows
             pnlAdvanceFilterContent.Controls.Add(
                 CreateLabeledTextBoxRow("Layer of Wholes:", sectionWidth, out txtLayerOfWholes));
             pnlAdvanceFilterContent.Controls.Add(
                 CreateLabeledTextBoxRow("Layer of Parts:", sectionWidth, out txtLayerOfParts));
+            txtLayerOfWholes.PlaceholderText = $"0 – {MaxNewHierarchy}, then Enter";
+            txtLayerOfParts.PlaceholderText = $"0 – {MaxNewHierarchy}, then Enter";
 
             txtLayerOfWholes.KeyPress += TbLayerCount_KeyPress;
             txtLayerOfWholes.KeyDown += TbLayerCount_KeyDown;
@@ -759,7 +1432,7 @@ namespace WordNetProgram
             txtLayerOfWholes.TextChanged += (s, e) => { if (!isResettingFilters) isBasicExpandMode = false; };
             txtLayerOfParts.TextChanged += (s, e) => { if (!isResettingFilters) isBasicExpandMode = false; };
 
-            // Dynamic Whole / Part dropdown sections INSIDE "Advance Filter"
+            // Dynamic Ancestor / Descendant dropdown sections INSIDE "Advanced Filter"
             pnlNewFilterSections = new FlowLayoutPanel
             {
                 FlowDirection = FlowDirection.TopDown,
@@ -773,21 +1446,14 @@ namespace WordNetProgram
 
             pnlNewFilterApply = new Panel
             {
-                Size = new Size(340, 48),
-                Padding = new Padding(16, 10, 10, 0),
+                Size = new Size(sectionWidth, ControlHeight() + 20),
+                BackColor = Color.White,
+                Margin = new Padding(0),
                 Visible = false
             };
 
-            Button btnApplyNewFilter = new Button
-            {
-                Text = "Apply",
-                Location = new Point(16, 10),
-                Size = new Size(100, 30),
-                BackColor = Color.FromArgb(30, 30, 30),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Cursor = Cursors.Hand
-            };
+            Button btnApplyNewFilter = MakeButton("Apply filter", primary: true);
+            btnApplyNewFilter.Location = new Point(20, 10);
             btnApplyNewFilter.Click += BtnApplyNewFilter_Click;
             pnlNewFilterApply.Controls.Add(btnApplyNewFilter);
             pnlAdvanceFilterContent.Controls.Add(pnlNewFilterApply);
@@ -801,34 +1467,28 @@ namespace WordNetProgram
             Panel pnlClearFilterBar = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 48,
-                BackColor = Color.FromArgb(245, 245, 245),
-                Padding = new Padding(12, 9, 12, 9)
+                Height = ControlHeight() + 20,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(12, 10, 12, 10)
             };
 
-            Panel topBorder = new Panel
-            {
-                Dock = DockStyle.Top,
-                Height = 1,
-                BackColor = Color.FromArgb(220, 220, 220)
-            };
-
-            Button btnClearNewFilter = new Button
-            {
-                Text = "Clear Filter",
-                Size = new Size(110, 30),
-                Location = new Point(12, 9),
-                BackColor = Color.White,
-                ForeColor = Color.FromArgb(40, 40, 40),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9f),
-                Cursor = Cursors.Hand
-            };
-            btnClearNewFilter.FlatAppearance.BorderColor = Color.FromArgb(180, 180, 180);
+            Button btnClearNewFilter = MakeButton("Clear filter", primary: false);
+            btnClearNewFilter.Dock = DockStyle.Left;
             btnClearNewFilter.Click += BtnClearNewFilter_Click;
 
+            Label lblClearHint = new Label
+            {
+                Text = "Resets every filter and redraws the graph",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 0, 0),
+                Font = Ui.F(8f),
+                ForeColor = Ui.Muted
+            };
+
+            pnlClearFilterBar.Controls.Add(lblClearHint);
             pnlClearFilterBar.Controls.Add(btnClearNewFilter);
-            pnlClearFilterBar.Controls.Add(topBorder);
+            pnlClearFilterBar.Controls.Add(new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Ui.Border });
 
             tpNewFilter.Controls.Add(pnlNewFilterMainFlow);
             tpNewFilter.Controls.Add(pnlClearFilterBar);
@@ -853,7 +1513,7 @@ namespace WordNetProgram
                 Text = labelText,
                 AutoSize = true,
                 Location = new Point(20, 11),
-                ForeColor = Color.FromArgb(50, 50, 50),
+                ForeColor = Ui.Text,
                 Font = rowFont
             };
 
@@ -892,7 +1552,7 @@ namespace WordNetProgram
                 Text = labelText,
                 AutoSize = true,
                 Location = new Point(20, 11),
-                ForeColor = Color.FromArgb(50, 50, 50),
+                ForeColor = Ui.Text,
                 Font = rowFont
             };
 
@@ -1160,7 +1820,8 @@ namespace WordNetProgram
             currentWholeLayerCount = wholeCount;
             currentPartLayerCount = partCount;
 
-            int sectionWidth = Math.Max(320, pnlNewFilterMainFlow.ClientSize.Width - 28);
+            // Same width as the Quick / Advanced Filter headers so every row lines up
+            int sectionWidth = pnlAdvanceFilterHeader?.Width ?? Math.Max(300, Dpi(440) - Dpi(16) - 48 - SystemInformation.VerticalScrollBarWidth);
 
             // 1. Wholes in descending order: Nth Whole -> ... -> 1st Whole
             for (int i = wholeCount; i >= 1; i--)
@@ -1329,9 +1990,12 @@ namespace WordNetProgram
                 Size = new Size(inputWidth, 28),
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = Color.White,
-                FlatStyle = FlatStyle.Standard,
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Ui.Text,
+                Cursor = Cursors.Hand,
                 Font = rowFont
             };
+            StylePickerButton(picker.BtnPick);
 
             section.ChkPartNodes.CheckedChanged += (s, e) =>
             {
@@ -1349,7 +2013,7 @@ namespace WordNetProgram
             {
                 Location = new Point(6, 6),
                 Width = popupWidth - 12,
-                Font = new Font("Tahoma", 9f)
+                Font = Ui.Th(9.5f)
             };
 
             picker.ChkSelectAll = new CheckBox
@@ -1367,7 +2031,7 @@ namespace WordNetProgram
                 CheckOnClick = true,
                 HorizontalScrollbar = true,
                 BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Tahoma", 8.5f)
+                Font = Ui.Th(9f)
             };
 
             picker.TxtSearch.TextChanged += (s, e) =>
@@ -1507,61 +2171,75 @@ namespace WordNetProgram
             return row;
         }
 
+        // Collapsible section header.
+        // Top level (indentLeft == 0): bold title on a soft background.
+        // Nested Whole / Part sections: colored tag (violet = whole / up, teal = part / down) + title.
         private Panel CreateHeaderRow(string title, int indentLeft, int rowWidth, out Label chevronLabel, Action onClick)
         {
+            bool topLevel = indentLeft == 0;
+            bool isAncestor = title.IndexOf("Whole", StringComparison.OrdinalIgnoreCase) >= 0;
+            Color tagColor = topLevel ? Ui.Accent : (isAncestor ? Ui.AncestorTag : Ui.DescendantTag);
+            Color rowBack = topLevel ? Ui.AccentWash : Color.White;
+            int height = topLevel ? 38 : 34;
+
             Panel row = new Panel
             {
-                Size = new Size(rowWidth, 38),
-                BackColor = Color.White,
+                Size = new Size(rowWidth, height),
+                BackColor = rowBack,
                 Cursor = Cursors.Hand,
-                Margin = new Padding(0)
+                Margin = new Padding(0, topLevel ? 0 : 2, 0, 0)
             };
 
-            Label lblIcon = new Label
+            Panel tag = new Panel
             {
-                Text = "−",
-                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
-                BackColor = Color.FromArgb(30, 30, 30),
-                ForeColor = Color.White,
-                TextAlign = ContentAlignment.MiddleCenter,
-                Size = new Size(18, 18),
-                Location = new Point(indentLeft + 6, 10)
+                BackColor = tagColor,
+                Size = topLevel ? new Size(4, height - 12) : new Size(8, 8),
+                Location = topLevel ? new Point(indentLeft + 6, 6) : new Point(indentLeft + 10, (height - 8) / 2)
             };
 
             Label lblTitle = new Label
             {
-                Text = title,
+                Text = topLevel ? title : (isAncestor ? "↑  " : "↓  ") + title,
                 AutoSize = true,
-                Location = new Point(indentLeft + 32, 9),
-                ForeColor = Color.FromArgb(50, 50, 50),
-                Font = new Font("Segoe UI", 9.5f)
+                UseMnemonic = false,
+                ForeColor = topLevel ? Ui.Text : tagColor,
+                Font = Ui.F(topLevel ? 10f : 9.5f, FontStyle.Bold),
+                BackColor = rowBack
             };
+            lblTitle.Location = new Point(indentLeft + (topLevel ? 18 : 26), (height - lblTitle.PreferredHeight) / 2);
 
             Label chevron = new Label
             {
                 Text = "▲",
                 AutoSize = true,
-                Location = new Point(rowWidth - 24, 10),
-                ForeColor = Color.Gray,
-                Font = new Font("Segoe UI", 8f)
+                ForeColor = Ui.Muted,
+                Font = Ui.F(8f),
+                BackColor = rowBack
             };
+            chevron.Location = new Point(rowWidth - 24, (height - chevron.PreferredHeight) / 2);
             chevronLabel = chevron;
 
             Panel divider = new Panel
             {
                 Height = 1,
                 Width = rowWidth - indentLeft,
-                Location = new Point(indentLeft, 37),
-                BackColor = Color.FromArgb(230, 230, 230)
+                Location = new Point(indentLeft, height - 1),
+                BackColor = Ui.Border
             };
 
             EventHandler clickHandler = (s, e) => onClick?.Invoke();
             row.Click += clickHandler;
-            lblIcon.Click += clickHandler;
+            tag.Click += clickHandler;
             lblTitle.Click += clickHandler;
             chevron.Click += clickHandler;
 
-            row.Controls.AddRange(new Control[] { lblIcon, lblTitle, chevron, divider });
+            if (!topLevel)
+            {
+                row.MouseEnter += (s, e) => row.BackColor = lblTitle.BackColor = chevron.BackColor = Ui.Hover;
+                row.MouseLeave += (s, e) => row.BackColor = lblTitle.BackColor = chevron.BackColor = rowBack;
+            }
+
+            row.Controls.AddRange(new Control[] { tag, lblTitle, chevron, divider });
             return row;
         }
 
@@ -1653,9 +2331,12 @@ namespace WordNetProgram
                 Size = new Size(inputWidth, 28),
                 TextAlign = ContentAlignment.MiddleLeft,
                 BackColor = Color.White,
-                FlatStyle = FlatStyle.Standard,
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Ui.Text,
+                Cursor = Cursors.Hand,
                 Font = rowFont
             };
+            StylePickerButton(section.BtnOtherParts);
 
             section.ChkOtherParts.CheckedChanged += (s, e) =>
                 section.BtnOtherParts.Enabled = section.ChkOtherParts.Checked;
@@ -1670,7 +2351,7 @@ namespace WordNetProgram
             {
                 Location = new Point(6, 6),
                 Width = popupWidth - 12,
-                Font = new Font("Tahoma", 9f)
+                Font = Ui.Th(9.5f)
             };
 
             section.ChkOtherPartsSelectAll = new CheckBox
@@ -1688,7 +2369,7 @@ namespace WordNetProgram
                 CheckOnClick = true,
                 HorizontalScrollbar = true,
                 BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Tahoma", 8.5f)
+                Font = Ui.Th(9f)
             };
 
             section.TxtOtherPartsSearch.TextChanged += (s, e) =>
@@ -2026,32 +2707,14 @@ namespace WordNetProgram
                           $"\"depth_selected\":{{{string.Join(",", depthSelectedEntries)}}}}}";
 
             string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string arguments = $"\"{pythonScript}\" --query \"--depth-options\" --json \"{jsonFile}\" --new-filter {configBase64}";
-
             try
             {
                 this.Cursor = Cursors.WaitCursor;
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = arguments,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        output = process.StandardOutput.ReadToEnd();
-                        process.WaitForExit();
-                    }
-                });
+                // "--query=--depth-options" (with "="): argparse rejects "--query --depth-options"
+                // because it reads the value as another option, so the picker used to stay empty
+                BackendResult result = await RunBackendAsync("--query=--depth-options", "--json", jsonFile, "--new-filter", configBase64);
+                string output = result.Output ?? string.Empty;
 
                 var depthOptions = new Dictionary<int, List<SynsetDropdownItem>>();
                 if (output.Contains("DROPDOWN_OPTIONS_START"))
@@ -2131,32 +2794,12 @@ namespace WordNetProgram
             string escapedQuery = query.Replace("\\", "\\\\").Replace("\"", "\\\"");
             string json = $"{{\"query\":\"{escapedQuery}\",\"descendant_layers\":{partLayers},\"descendants\":{{{string.Join(",", partEntries)}}}}}";
             string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string arguments = $"\"{pythonScript}\" --query \"--descendant-options\" --json \"{jsonFile}\" --new-filter {configBase64}";
-
             try
             {
                 this.Cursor = Cursors.WaitCursor;
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = arguments,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        output = process.StandardOutput.ReadToEnd();
-                        process.WaitForExit();
-                    }
-                });
+                BackendResult result = await RunBackendAsync("--query=--descendant-options", "--json", jsonFile, "--new-filter", configBase64);
+                string output = result.Output ?? string.Empty;
 
                 var partOptionsByLevel = new Dictionary<int, List<SynsetDropdownItem>>();
                 if (output.Contains("DROPDOWN_OPTIONS_START"))
@@ -2440,9 +3083,12 @@ namespace WordNetProgram
                             Size = new Size(pickerWidth, 26),
                             TextAlign = ContentAlignment.MiddleLeft,
                             BackColor = Color.White,
-                            FlatStyle = FlatStyle.Standard,
+                            FlatStyle = FlatStyle.Flat,
+                            ForeColor = Ui.Text,
+                            Cursor = Cursors.Hand,
                             Font = rowFont
                         };
+                        StylePickerButton(picker.BtnPick);
 
                         Panel popupPanel = new Panel
                         {
@@ -2454,7 +3100,7 @@ namespace WordNetProgram
                         {
                             Location = new Point(6, 6),
                             Width = popupWidth - 12,
-                            Font = new Font("Tahoma", 9f)
+                            Font = Ui.Th(9.5f)
                         };
 
                         picker.ChkSelectAll = new CheckBox
@@ -2472,7 +3118,7 @@ namespace WordNetProgram
                             CheckOnClick = true,
                             HorizontalScrollbar = true,
                             BorderStyle = BorderStyle.FixedSingle,
-                            Font = new Font("Tahoma", 8.5f)
+                            Font = Ui.Th(9f)
                         };
 
                         picker.TxtSearch.TextChanged += (s, e) =>
@@ -2912,23 +3558,63 @@ namespace WordNetProgram
 
             tpEntities.Controls.Clear();
 
+            // ---- Header: count + search box ----
+            Panel pnlEntityHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = ControlHeight() + Ui.F(8.5f).Height + 22,
+                BackColor = Color.White,
+                Padding = new Padding(8, 8, 8, 6)
+            };
+
+            lblEntityCount = new Label
+            {
+                Text = "SYNSETS IN GRAPH",
+                Dock = DockStyle.Top,
+                Height = Ui.F(8.5f).Height + 4,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.Muted
+            };
+
+            tbEntitySearch = new TextBox();
+            tbEntitySearch.TextChanged += (s, e) => LayoutEntityButtons();
+            Panel searchFrame = WrapInput(tbEntitySearch, "Search in this list…  ค้นหา");
+            searchFrame.Dock = DockStyle.Top;
+
+            pnlEntityHeader.Controls.Add(searchFrame);
+            pnlEntityHeader.Controls.Add(lblEntityCount);
+
+            // ---- Details card ----
             pnlEntityDetails = new Panel
             {
                 Dock = DockStyle.Bottom,
-                Height = 350,
-                Padding = new Padding(8),
-                BackColor = Color.FromArgb(245, 247, 250),
-                BorderStyle = BorderStyle.FixedSingle
+                Height = Dpi(290),
+                Padding = new Padding(10, 8, 10, 8),
+                BackColor = Ui.Canvas
             };
 
+            Panel detailsHeader = new Panel { Dock = DockStyle.Top, Height = Ui.F(9.5f).Height + 8, BackColor = Ui.Canvas };
             Label lblDetailsHeader = new Label
             {
-                Text = "Synset Details (Click a blue synset link or double-click a button above to regenerate):",
-                Dock = DockStyle.Top,
-                Height = 22,
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(60, 60, 60)
+                Text = "Synset details",
+                Dock = DockStyle.Left,
+                AutoSize = true,
+                Font = Ui.F(9.5f, FontStyle.Bold),
+                ForeColor = Ui.Text,
+                BackColor = Ui.Canvas
             };
+            Label lblDetailsHint = new Label
+            {
+                Text = "Click a blue link to re-root",
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                Font = Ui.F(8f),
+                ForeColor = Ui.Muted,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(0, 2, 0, 0)
+            };
+            detailsHeader.Controls.Add(lblDetailsHeader);
+            detailsHeader.Controls.Add(lblDetailsHint);
 
             rtbEntityDetails = new RichTextBox
             {
@@ -2936,25 +3622,49 @@ namespace WordNetProgram
                 ReadOnly = true,
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.None,
-                Font = new Font("Tahoma", 9.5f),
+                Font = Ui.Th(10f),
+                ForeColor = Ui.Text,
                 DetectUrls = false,
-                Text = "Select any synset button above to inspect its full definition and lexical links."
+                Text = "Select any synset above to see its definition and links."
             };
 
             rtbEntityDetails.MouseMove += RtbEntityDetails_MouseMove;
             rtbEntityDetails.MouseDown += RtbEntityDetails_MouseDown;
 
-            pnlEntityDetails.Controls.Add(rtbEntityDetails);
-            pnlEntityDetails.Controls.Add(lblDetailsHeader);
+            // 1px frame + inner padding around the details text
+            Panel rtbInner = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(8, 6, 6, 6) };
+            rtbInner.Controls.Add(rtbEntityDetails);
+            Panel rtbFrame = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Border, Padding = new Padding(1) };
+            rtbFrame.Controls.Add(rtbInner);
 
+            pnlEntityDetails.Controls.Add(rtbFrame);
+            pnlEntityDetails.Controls.Add(detailsHeader);
+
+            // Drag this bar to give the details more or less room
+            Splitter detailsSplitter = new Splitter
+            {
+                Dock = DockStyle.Bottom,
+                Height = 6,
+                BackColor = Ui.Canvas,
+                MinSize = 120,
+                MinExtra = 120,
+                Cursor = Cursors.HSplit
+            };
+
+            // ---- List of entity buttons ----
             pnlEntityButtons = new Panel
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
-                Padding = new Padding(6)
+                Padding = new Padding(6),
+                BackColor = Color.White
             };
+            pnlEntityButtons.Resize += (s, e) => LayoutEntityButtons();
 
+            // Dock order: Fill first, then the edges
             tpEntities.Controls.Add(pnlEntityButtons);
+            tpEntities.Controls.Add(pnlEntityHeader);
+            tpEntities.Controls.Add(detailsSplitter);
             tpEntities.Controls.Add(pnlEntityDetails);
         }
 
@@ -3038,62 +3748,40 @@ namespace WordNetProgram
             }
         }
 
-        private void SetupEventHandlers()
-        {
-            btGenGraph.Click -= BtGenGraph_Click;
-            btGenGraph.Click += BtGenGraph_Click;
-
-            btRevealPicInFolder.Click -= BtRevealPicInFolder_Click;
-            btRevealPicInFolder.Click += BtRevealPicInFolder_Click;
-
-            btZoomIn.Click -= BtZoomIn_Click;
-            btZoomIn.Click += BtZoomIn_Click;
-
-            btZoomOut.Click -= BtZoomOut_Click;
-            btZoomOut.Click += BtZoomOut_Click;
-
-            tabControl1.DrawItem -= tabControl1_DrawItem;
-            tabControl1.DrawItem += tabControl1_DrawItem;
-        }
-
-        private void tabControl1_DrawItem(object sender, DrawItemEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            TabControl tabCtrl = (TabControl)sender;
-            TabPage tabPage = tabCtrl.TabPages[e.Index];
-            Rectangle tabBounds = tabCtrl.GetTabRect(e.Index);
-
-            bool isSelected = (e.State == DrawItemState.Selected);
-            Brush bgBrush = isSelected ? Brushes.White : SystemBrushes.Control;
-
-            g.FillRectangle(bgBrush, tabBounds);
-            g.DrawRectangle(SystemPens.ControlDark, tabBounds.X, tabBounds.Y, tabBounds.Width, tabBounds.Height);
-
-            StringFormat format = new StringFormat
-            {
-                Alignment = StringAlignment.Center,
-                LineAlignment = StringAlignment.Center
-            };
-
-            g.TranslateTransform(tabBounds.Left + (tabBounds.Width / 2f), tabBounds.Top + (tabBounds.Height / 2f));
-            g.RotateTransform(90);
-
-            RectangleF rotatedBounds = new RectangleF(-tabBounds.Height / 2f, -tabBounds.Width / 2f, tabBounds.Height, tabBounds.Width);
-
-            Brush textBrush = isSelected ? Brushes.Black : Brushes.DimGray;
-            Font textFont = isSelected ? new Font(e.Font, FontStyle.Bold) : e.Font;
-
-            g.DrawString(tabPage.Text, textFont, textBrush, rotatedBounds, format);
-            g.ResetTransform();
-        }
-
+        // Keyboard shortcuts:
+        //   F                 full screen (not while typing)
+        //   Alt + Arrow keys  move focus like the arrow pad
+        //   Ctrl + / Ctrl -   zoom,  Ctrl 0  reset zoom
         private void modified_141126_Part_Holonym_Part_Meronym_of_Noun_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.F && !(this.ActiveControl is TextBox))
+            Control focused = GetFocusedControl();
+            bool typing = focused is TextBoxBase || focused is UpDownBase;
+
+            if (e.KeyCode == Keys.F && !e.Control && !e.Alt && !typing)
             {
                 OpenGraphFullScreen();
                 e.Handled = true;
+                e.SuppressKeyPress = true;
             }
+        }
+
+        // Arrow keys are normally eaten by focus navigation before KeyDown, so catch these here
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            switch (keyData)
+            {
+                case Keys.Alt | Keys.Up: OnArrowButtonClicked(ArrowDirectionKP.Up); return true;
+                case Keys.Alt | Keys.Down: OnArrowButtonClicked(ArrowDirectionKP.Down); return true;
+                case Keys.Alt | Keys.Left: OnArrowButtonClicked(ArrowDirectionKP.Left); return true;
+                case Keys.Alt | Keys.Right: OnArrowButtonClicked(ArrowDirectionKP.Right); return true;
+                case Keys.Control | Keys.Oemplus:
+                case Keys.Control | Keys.Add: BtZoomIn_Click(this, EventArgs.Empty); return true;
+                case Keys.Control | Keys.OemMinus:
+                case Keys.Control | Keys.Subtract: BtZoomOut_Click(this, EventArgs.Empty); return true;
+                case Keys.Control | Keys.D0:
+                case Keys.Control | Keys.NumPad0: btZoomReset.PerformClick(); return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
 
         private void InitializeSvgViewer()
@@ -3104,18 +3792,25 @@ namespace WordNetProgram
                 {
                     Dock = DockStyle.Fill,
                     ScrollBarsEnabled = true,
-                    ScriptErrorsSuppressed = true
+                    ScriptErrorsSuppressed = true,
+                    IsWebBrowserContextMenuEnabled = false,
+                    WebBrowserShortcutsEnabled = false
                 };
 
+                // The WebBrowser swallows keys, so forward the shortcuts to the form handler
                 svgViewer.PreviewKeyDown += (s, args) =>
                 {
-                    if (args.KeyCode == Keys.F)
-                    {
+                    if (args.KeyCode == Keys.F && !args.Control && !args.Alt)
                         OpenGraphFullScreen();
-                    }
+                };
+                svgViewer.DocumentCompleted += (s, args) => ApplyZoom();
+                svgViewer.VisibleChanged += (s, args) =>
+                {
+                    if (lblGraphEmpty != null) lblGraphEmpty.Visible = !svgViewer.Visible;
                 };
 
                 pbGraph.Controls.Add(svgViewer);
+                svgViewer.BringToFront();
             }
         }
 
@@ -3191,38 +3886,14 @@ namespace WordNetProgram
                 configBase64 = BuildNewFilterConfigBase64(wholeLayers, partLayers);
             }
 
-            string arguments = $"\"{pythonScript}\" --query \"{query}\" --json \"{jsonFile}\" --new-filter {configBase64}";
-
             try
             {
                 string scriptDirectory = Path.GetDirectoryName(pythonScript);
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = arguments,
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                string errors = "";
-
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        var outputTask = process.StandardOutput.ReadToEndAsync();
-                        var errorTask = process.StandardError.ReadToEndAsync();
-                        process.WaitForExit();
-
-                        output = outputTask.Result;
-                        errors = errorTask.Result;
-                    }
-                });
+                // "--query=<text>" keeps queries that start with "-" from being read as options
+                BackendResult result = await RunBackendAsync("--query=" + query, "--json", jsonFile, "--new-filter", configBase64);
+                string output = result.Output ?? string.Empty;
+                string errors = result.Error ?? string.Empty;
 
                 if (output.Contains("POLYSEMY_START"))
                 {
@@ -3238,6 +3909,7 @@ namespace WordNetProgram
                     lastRenderedQuery = query;
                     ParseNavInfo(output);
                     ParseExpandSnapshot(output);
+                    UpdateArrowPadState();
 
                     displayedSynsets.Clear();
                     if (output.Contains("SYNSETS_START"))
@@ -3272,6 +3944,7 @@ namespace WordNetProgram
 
                     PopulateEntityButtons(displayedSynsets);
                     PopulateNewFilterDropdownOptions(output);
+                    UpdateGraphStatus();
 
                     string tag = output.Contains("SUCCESS:") ? "SUCCESS:" : "OUTPUT_IMAGE:";
                     string[] parts = output.Split(new[] { tag }, StringSplitOptions.None);
@@ -3287,43 +3960,69 @@ namespace WordNetProgram
                 }
                 else
                 {
+                    string firstLine = (output ?? string.Empty).Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault() ?? "Unknown error";
+                    SetStatus(Ui.Danger, "ERROR", firstLine.Replace("ERROR:", string.Empty).Trim(), "The graph was not generated. See the error message for details.");
                     MessageBox.Show($"Error running script:\n{errors}\n{output}", "Python Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
+                SetStatus(Ui.Danger, "ERROR", "Could not start Python", ex.Message);
                 MessageBox.Show("Could not launch Python. Ensure Python is in your PATH.\n\n" + ex.Message, "Execution Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private Button selectedEntityButton = null;
+        private readonly ToolTip entityTips = new ToolTip();
+
+        private int EntityButtonHeight()
+        {
+            using (Font th = Ui.Th(9.5f, FontStyle.Bold))
+                return Math.Max(Dpi(34), th.Height + 16);
         }
 
         private void PopulateEntityButtons(List<SynsetEntityInfo> synsets)
         {
             InitializeEntitiesTabLayout();
-            pnlEntityButtons.Controls.Clear();
 
-            int topPosition = 8;
-            int buttonHeight = 38;
-            int spacing = 6;
-            int buttonWidth = Math.Max(250, pnlEntityButtons.ClientSize.Width - 25);
+            pnlEntityButtons.SuspendLayout();
+            foreach (Control old in pnlEntityButtons.Controls.Cast<Control>().ToList())
+                old.Dispose();
+            pnlEntityButtons.Controls.Clear();
+            selectedEntityButton = null;
+
+            entityTips.RemoveAll();
 
             for (int i = 0; i < synsets.Count; i++)
             {
                 SynsetEntityInfo info = synsets[i];
+                bool isFocused = i == 0;                                // Python lists the focused synset first
+                bool isRoot = info.Offset == currentRootOffset;
 
                 Button btn = new Button
                 {
-                    Text = info.ButtonText,
+                    Text = (isRoot ? "★  " : string.Empty) + info.ButtonText,
                     Tag = info,
-                    Location = new Point(8, topPosition),
-                    Size = new Size(buttonWidth, buttonHeight),
-                    Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
                     TextAlign = ContentAlignment.MiddleLeft,
-                    Font = new Font("Tahoma", 9.5f, i == 0 ? FontStyle.Bold : FontStyle.Regular),
-                    BackColor = i == 0 ? Color.FromArgb(134, 248, 166) : Color.FromArgb(249, 249, 249),
+                    AutoEllipsis = true,
+                    UseMnemonic = false,
+                    Padding = new Padding(8, 0, 6, 0),
+                    Font = Ui.Th(9.5f, isFocused || isRoot ? FontStyle.Bold : FontStyle.Regular),
+                    ForeColor = Ui.Text,
+                    BackColor = isFocused ? Ui.Focus : (isRoot ? Ui.Root : Color.White),
                     FlatStyle = FlatStyle.Flat,
+                    UseVisualStyleBackColor = false,
                     Cursor = Cursors.Hand
                 };
-                btn.FlatAppearance.BorderColor = Color.LightGray;
+                btn.FlatAppearance.BorderColor = isFocused ? Ui.FocusBorder : Ui.Border;
+                btn.FlatAppearance.MouseOverBackColor = isFocused ? Ui.Focus : (isRoot ? Ui.Root : Ui.AccentWash);
+                btn.FlatAppearance.MouseDownBackColor = Ui.AccentSoft;
+
+                string tip = info.ButtonText +
+                             (isRoot ? "\n★ Root of this graph" : string.Empty) +
+                             (isFocused ? "\nFocused node (green in the graph)" : string.Empty) +
+                             "\nDouble-click to make it the root";
+                entityTips.SetToolTip(btn, tip);
 
                 btn.Click += (s, e) =>
                 {
@@ -3343,26 +4042,84 @@ namespace WordNetProgram
                 };
 
                 pnlEntityButtons.Controls.Add(btn);
-                topPosition += buttonHeight + spacing;
 
-                if (i == 0)
+                if (isFocused)
                 {
                     ShowSynsetDetails(info, btn);
                 }
             }
+
+            pnlEntityButtons.ResumeLayout(false);
+            LayoutEntityButtons();
+        }
+
+        // Positions the entity buttons top to bottom, hiding the ones that do not match the search box
+        private void LayoutEntityButtons()
+        {
+            if (pnlEntityButtons == null) return;
+
+            string filter = tbEntitySearch?.Text.Trim() ?? string.Empty;
+            int height = EntityButtonHeight();
+            int spacing = Dpi(5);
+            int top = pnlEntityButtons.Padding.Top + pnlEntityButtons.AutoScrollPosition.Y;
+            int left = pnlEntityButtons.Padding.Left;
+            int shown = 0;
+
+            // Work out first whether a vertical scrollbar will be needed, so the buttons never cause a horizontal one
+            int matchCount = pnlEntityButtons.Controls.OfType<Button>().Count(b => b.Tag is SynsetEntityInfo i && EntityMatches(i, filter));
+            int contentHeight = pnlEntityButtons.Padding.Vertical + matchCount * (height + spacing);
+            bool needsScroll = contentHeight > pnlEntityButtons.ClientSize.Height;
+            int width = Math.Max(160, pnlEntityButtons.ClientSize.Width - pnlEntityButtons.Padding.Horizontal
+                                      - (needsScroll && !pnlEntityButtons.VerticalScroll.Visible ? SystemInformation.VerticalScrollBarWidth : 0));
+
+            pnlEntityButtons.SuspendLayout();
+            foreach (Control c in pnlEntityButtons.Controls)
+            {
+                if (!(c is Button b) || !(b.Tag is SynsetEntityInfo info)) continue;
+
+                bool match = EntityMatches(info, filter);
+
+                b.Visible = match;
+                if (!match) continue;
+
+                b.SetBounds(left, top, width, height);
+                top += height + spacing;
+                shown++;
+            }
+            pnlEntityButtons.ResumeLayout(true);
+
+            int total = displayedSynsets.Count;
+            if (lblEntityCount != null)
+            {
+                lblEntityCount.Text = total == 0
+                    ? "SYNSETS IN GRAPH"
+                    : (filter.Length == 0 ? $"{total} SYNSETS IN GRAPH" : $"{shown} OF {total} SYNSETS MATCH");
+            }
+        }
+
+        private static bool EntityMatches(SynsetEntityInfo info, string filter)
+        {
+            return filter.Length == 0 ||
+                   (info.ButtonText ?? string.Empty).IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   (info.EnglishWords ?? string.Empty).IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   (info.Gloss ?? string.Empty).IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         private void ShowSynsetDetails(SynsetEntityInfo info, Button activeBtn)
         {
+            // Selected button = blue outline; the focused one keeps its green fill
             foreach (Control ctrl in pnlEntityButtons.Controls)
             {
-                if (ctrl is Button b)
+                if (ctrl is Button b && b.Tag is SynsetEntityInfo)
                 {
+                    bool isFocusedBtn = b.BackColor == Ui.Focus;
                     b.FlatAppearance.BorderSize = (b == activeBtn) ? 2 : 1;
-                    b.FlatAppearance.BorderColor = (b == activeBtn) ? Color.FromArgb(46, 139, 87) : Color.LightGray;
+                    b.FlatAppearance.BorderColor = (b == activeBtn) ? Ui.Accent : (isFocusedBtn ? Ui.FocusBorder : Ui.Border);
                 }
             }
+            selectedEntityButton = activeBtn;
 
+            // Keep this exact line format: GetOffsetAtCursor relies on "Offset:" and "Holonyms (Wholes):"
             rtbEntityDetails.Text =
                 $"Offset: {info.Offset}\n" +
                 $"Thai Words: {info.ThaiWords}   |   Source: {info.Source}\n" +
@@ -3371,31 +4128,43 @@ namespace WordNetProgram
                 $"Holonyms (Wholes): {info.Holonyms}\n" +
                 $"Meronyms (Parts): {info.Meronyms}";
 
+            rtbEntityDetails.SuspendLayout();
             rtbEntityDetails.SelectAll();
-            rtbEntityDetails.SelectionColor = Color.Black;
-            rtbEntityDetails.SelectionFont = new Font("Tahoma", 9.5f, FontStyle.Regular);
+            rtbEntityDetails.SelectionColor = Ui.Text;
+            rtbEntityDetails.SelectionFont = Ui.Th(10f);
+
+            // Field names in bold grey so the values stand out
+            foreach (string field in new[] { "Offset:", "Thai Words:", "Source:", "English Words:", "Gloss:", "Holonyms (Wholes):", "Meronyms (Parts):" })
+            {
+                int idx = rtbEntityDetails.Text.IndexOf(field, StringComparison.Ordinal);
+                if (idx < 0) continue;
+                rtbEntityDetails.Select(idx, field.Length);
+                rtbEntityDetails.SelectionColor = Ui.Muted;
+                rtbEntityDetails.SelectionFont = Ui.F(9f, FontStyle.Bold);
+            }
 
             Match offsetMatch = Regex.Match(rtbEntityDetails.Text, @"^Offset:\s*(\d{8})");
             if (offsetMatch.Success)
             {
                 rtbEntityDetails.Select(offsetMatch.Groups[1].Index, offsetMatch.Groups[1].Length);
-                rtbEntityDetails.SelectionColor = Color.FromArgb(0, 102, 204);
-                rtbEntityDetails.SelectionFont = new Font("Tahoma", 9.5f, FontStyle.Underline);
+                rtbEntityDetails.SelectionColor = Ui.Accent;
+                rtbEntityDetails.SelectionFont = Ui.Th(10f, FontStyle.Underline);
             }
 
-            int holoStartIndex = rtbEntityDetails.Text.IndexOf("Holonyms (Wholes):");
-            if (holoStartIndex != -1)
+            int hyperStartIndex = rtbEntityDetails.Text.IndexOf("Holonyms (Wholes):");
+            if (hyperStartIndex != -1)
             {
-                MatchCollection matches = Regex.Matches(rtbEntityDetails.Text.Substring(holoStartIndex), @"\d{8}-[^\s,\)]+");
+                MatchCollection matches = Regex.Matches(rtbEntityDetails.Text.Substring(hyperStartIndex), @"\d{8}-[^\s,\)]+");
                 foreach (Match m in matches)
                 {
-                    rtbEntityDetails.Select(holoStartIndex + m.Index, m.Length);
-                    rtbEntityDetails.SelectionColor = Color.FromArgb(0, 102, 204);
-                    rtbEntityDetails.SelectionFont = new Font("Tahoma", 9.5f, FontStyle.Underline);
+                    rtbEntityDetails.Select(hyperStartIndex + m.Index, m.Length);
+                    rtbEntityDetails.SelectionColor = Ui.Accent;
+                    rtbEntityDetails.SelectionFont = Ui.Th(10f, FontStyle.Underline);
                 }
             }
 
-            rtbEntityDetails.SelectionLength = 0;
+            rtbEntityDetails.Select(0, 0);
+            rtbEntityDetails.ResumeLayout();
         }
 
         private void DisplaySvgInForm(string svgPath)
@@ -3437,6 +4206,7 @@ namespace WordNetProgram
         }}
         svg {{
             display: inline-block;
+            margin: 16px;
         }}
     </style>
 </head>
@@ -3453,7 +4223,8 @@ namespace WordNetProgram
 
                 File.WriteAllText(htmlFilePath, htmlContent, new UTF8Encoding(false));
                 currentHtmlFilePath = htmlFilePath;
-                zoomFactor = 1.0;
+                // Zoom is kept between renders (re-applied in DocumentCompleted) so arrow-pad moves do not reset it
+                UpdateZoomLabel();
 
                 svgViewer.Visible = true;
                 svgViewer.Navigate(new Uri(htmlFilePath));
@@ -3464,67 +4235,548 @@ namespace WordNetProgram
             }
         }
 
+        // ==========================================
+        // PYTHON BACKEND ACCESS (JSON kept in memory)
+        // ==========================================
+        private async Task PreloadGraphAsync()
+        {
+            if (backendServer == null) return;
+
+            SetStatus(Ui.Accent, "LOADING", "กำลังโหลด WordNet… (Loading WordNet)",
+                "You can type a word now; it runs as soon as loading finishes");
+
+            Stopwatch watch = Stopwatch.StartNew();
+            bool loaded = await backendServer.StartAsync();
+            watch.Stop();
+
+            // Leave the status alone if a query has already replaced the loading message
+            if (lblStatusCaption == null || lblStatusCaption.IsDisposed || lblStatusCaption.Text != "LOADING") return;
+
+            if (loaded)
+            {
+                SetStatus(Ui.Muted, "GRAPH", "ยังไม่มีกราฟ – พิมพ์คำแล้วกด Generate",
+                    $"WordNet loaded: {backendServer.SynsetCount:N0} synsets in {watch.Elapsed.TotalSeconds:0.0} s");
+            }
+            else
+            {
+                SetStatus(Color.FromArgb(180, 120, 0), "WARNING",
+                    "Could not preload WordNet, so each graph will load it separately (slower)",
+                    string.IsNullOrWhiteSpace(backendServer.LastError) ? "Check the Python and JSON paths" : backendServer.LastError);
+            }
+        }
+
+        // Runs the backend with the same arguments as a normal command-line call.
+        // Uses the in-memory server; falls back to one Python run per request if the server is unavailable.
+        private async Task<BackendResult> RunBackendAsync(params string[] args)
+        {
+            if (backendServer != null)
+            {
+                BackendResult fromServer = await backendServer.RunAsync(args);
+                if (fromServer != null) return fromServer;
+            }
+            return await Task.Run(() => RunPythonOnce(args));
+        }
+
+        private BackendResult RunPythonOnce(string[] args)
+        {
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "python",
+                Arguments = $"\"{pythonScript}\" " + string.Join(" ", args.Select(a => "\"" + (a ?? string.Empty).Replace("\"", "\\\"") + "\"")),
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8
+            };
+
+            using (Process process = Process.Start(startInfo))
+            {
+                var outputTask = process.StandardOutput.ReadToEndAsync();
+                var errorTask = process.StandardError.ReadToEndAsync();
+                process.WaitForExit();
+                return new BackendResult { Output = outputTask.Result, Error = errorTask.Result, ExitCode = process.ExitCode };
+            }
+        }
+
+        private sealed class BackendResult
+        {
+            public string Output = string.Empty;
+            public string Error = string.Empty;
+            public int ExitCode;
+        }
+
+        private sealed class PythonBackendServer : IDisposable
+        {
+            private readonly string scriptPath;
+            private readonly string jsonPath;
+            private readonly System.Threading.SemaphoreSlim gate = new System.Threading.SemaphoreSlim(1, 1);
+            private readonly object startLock = new object();
+            private readonly StringBuilder stderrLog = new StringBuilder();
+
+            private Process process;
+            private StreamWriter stdin;
+            private StreamReader stdout;
+            private Task<bool> startTask;
+            private bool disposed;
+
+            public int SynsetCount { get; private set; }
+            public double LoadSeconds { get; private set; }
+            public string LastError { get; private set; } = string.Empty;
+            public bool IsReady => process != null && !process.HasExited && startTask != null
+                                   && startTask.IsCompleted && startTask.Result;
+
+            // Longest a single query may take before the server is restarted
+            public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(3);
+
+            public PythonBackendServer(string scriptPath, string jsonPath)
+            {
+                this.scriptPath = scriptPath;
+                this.jsonPath = jsonPath;
+            }
+
+            // Starts the server (or returns the start already in progress). True once the graph is loaded.
+            public Task<bool> StartAsync()
+            {
+                lock (startLock)
+                {
+                    bool needsStart = startTask == null
+                                      || (startTask.IsCompleted && (!startTask.Result || process == null || process.HasExited));
+                    if (needsStart && !disposed)
+                        startTask = Task.Run(() => StartCore());
+                    return startTask ?? Task.FromResult(false);
+                }
+            }
+
+            private bool StartCore()
+            {
+                KillProcess();
+                lock (stderrLog) stderrLog.Clear();
+
+                try
+                {
+                    ProcessStartInfo psi = new ProcessStartInfo
+                    {
+                        FileName = "python",
+                        Arguments = $"\"{scriptPath}\" --server \"{jsonPath}\"",
+                        UseShellExecute = false,
+                        RedirectStandardInput = true,
+                        RedirectStandardOutput = true,
+                        RedirectStandardError = true,
+                        CreateNoWindow = true,
+                        StandardOutputEncoding = Encoding.UTF8
+                    };
+                    psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+                    psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
+
+                    process = Process.Start(psi);
+                    stdin = process.StandardInput;
+                    stdin.AutoFlush = true;
+                    stdout = process.StandardOutput;
+                    process.ErrorDataReceived += (s, e) =>
+                    {
+                        if (e.Data == null) return;
+                        lock (stderrLog)
+                        {
+                            if (stderrLog.Length < 20000) stderrLog.AppendLine(e.Data);
+                        }
+                    };
+                    process.BeginErrorReadLine();
+
+                    string line;
+                    while ((line = stdout.ReadLine()) != null)
+                    {
+                        if (line.StartsWith("READY|", StringComparison.Ordinal))
+                        {
+                            string[] parts = line.Split('|');
+                            if (parts.Length > 1 && int.TryParse(parts[1], out int count)) SynsetCount = count;
+                            if (parts.Length > 2 && double.TryParse(parts[2], System.Globalization.NumberStyles.Float,
+                                    System.Globalization.CultureInfo.InvariantCulture, out double secs)) LoadSeconds = secs;
+                            LastError = string.Empty;
+                            return true;
+                        }
+                        if (line.StartsWith("LOAD_ERROR|", StringComparison.Ordinal))
+                        {
+                            LastError = line.Substring("LOAD_ERROR|".Length);
+                            KillProcess();
+                            return false;
+                        }
+                    }
+
+                    process.WaitForExit(2000);
+                    lock (stderrLog) LastError = "Python stopped while loading. " + stderrLog.ToString().Trim();
+                    KillProcess();
+                    return false;
+                }
+                catch (Exception ex)
+                {
+                    LastError = ex.Message;
+                    KillProcess();
+                    return false;
+                }
+            }
+
+            // Runs one request with the same arguments a normal "python script.py ..." call would get.
+            // Returns null when the server is unavailable, so the caller can fall back.
+            public async Task<BackendResult> RunAsync(params string[] args)
+            {
+                if (disposed) return null;
+
+                bool ready = await StartAsync().ConfigureAwait(false);
+                if (!ready) return null;
+
+                await gate.WaitAsync().ConfigureAwait(false);
+                try
+                {
+                    for (int attempt = 0; attempt < 2; attempt++)
+                    {
+                        if (!IsReady)
+                        {
+                            if (!await StartAsync().ConfigureAwait(false)) return null;
+                        }
+
+                        try
+                        {
+                            string request = "REQ|" + string.Join("|", args.Select(a =>
+                                Convert.ToBase64String(Encoding.UTF8.GetBytes(a ?? string.Empty))));
+                            await stdin.WriteLineAsync(request).ConfigureAwait(false);
+
+                            while (true)
+                            {
+                                Task<string> readTask = stdout.ReadLineAsync();
+                                Task finished = await Task.WhenAny(readTask, Task.Delay(RequestTimeout)).ConfigureAwait(false);
+                                if (finished != readTask)
+                                {
+                                    LastError = "A query took too long, so the Python backend was restarted.";
+                                    KillProcess();
+                                    return null;
+                                }
+
+                                string line = await readTask.ConfigureAwait(false);
+                                if (line == null) break;                                   // process died: retry once
+                                if (!line.StartsWith("RESP|", StringComparison.Ordinal)) continue;  // ignore stray prints
+
+                                string[] parts = line.Split('|');
+                                return new BackendResult
+                                {
+                                    Output = parts.Length > 1 ? Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])) : string.Empty,
+                                    Error = parts.Length > 2 ? Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])) : string.Empty,
+                                    ExitCode = parts.Length > 3 && int.TryParse(parts[3], out int code) ? code : 0
+                                };
+                            }
+                        }
+                        catch (IOException)
+                        {
+                            // Pipe broke because the process exited: fall through and restart once
+                        }
+
+                        KillProcess();
+                    }
+                    return null;
+                }
+                finally
+                {
+                    gate.Release();
+                }
+            }
+
+            private void KillProcess()
+            {
+                try
+                {
+                    if (process != null && !process.HasExited)
+                    {
+                        try { stdin?.WriteLine("QUIT"); } catch { }
+                        if (!process.WaitForExit(500)) process.Kill();
+                    }
+                }
+                catch
+                {
+                    // Already gone
+                }
+                finally
+                {
+                    process?.Dispose();
+                    process = null;
+                    stdin = null;
+                    stdout = null;
+                }
+            }
+
+            public void Dispose()
+            {
+                if (disposed) return;
+                disposed = true;
+                KillProcess();
+                gate.Dispose();
+            }
+        }
+
         private string ShowPolysemyDialog(string output)
         {
-            List<string[]> options = new List<string[]>();
+            // Python prints each meaning as "offset||words||thai words||gloss"
+            List<string> options = new List<string>();
             string[] lines = output.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
             bool inPolysemy = false;
 
             foreach (string line in lines)
             {
                 if (line == "POLYSEMY_START") { inPolysemy = true; continue; }
-                if (line == "POLYSEMY_END") { inPolysemy = false; break; }
+                if (line == "POLYSEMY_END") break;
 
                 if (inPolysemy)
                 {
-                    string[] parts = line.Split(new string[] { "||" }, StringSplitOptions.None);
-                    if (parts.Length >= 4) options.Add(parts);
+                    string[] parts = line.Split(new[] { "||" }, StringSplitOptions.None);
+                    if (parts.Length >= 4)
+                        options.Add(string.Join("|", parts[0], parts[1], parts[2], string.Join(" ", parts.Skip(3)).Replace("|", "/")));
                 }
             }
 
             if (options.Count == 0) return null;
+            return ShowMeaningPicker(options, tbSynsetWord.Text.Trim());
+        }
 
-            using (Form prompt = new Form()
-            {
-                Width = 850,
-                Height = 400,
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                Text = $"Multiple meanings found for '{tbSynsetWord.Text}'. Please select one:",
-                StartPosition = FormStartPosition.CenterParent,
-                MaximizeBox = false
-            })
-            {
-                ListBox listBox = new ListBox() { Left = 10, Top = 10, Width = 810, Height = 280, Font = new Font("Tahoma", 10), HorizontalScrollbar = true };
+        private string ShowMeaningPicker(List<string> options, string originalQuery)
+        {
+            // Keep each option's original text so the returned offset is always the chosen one
+            var meanings = options
+                .Select(o => new { Option = o, Parts = o.Split('|') })
+                .Where(m => m.Parts.Length >= 4)
+                .ToList();
+            if (meanings.Count == 0) return null;
 
-                for (int i = 0; i < options.Count; i++)
+            using (Form prompt = new Form())
+            {
+                prompt.Text = $"Choose a meaning for '{originalQuery}'";
+                prompt.Size = new Size(Dpi(680), Dpi(560));
+                prompt.MinimumSize = new Size(Dpi(520), Dpi(380));
+                prompt.FormBorderStyle = FormBorderStyle.Sizable;
+                prompt.StartPosition = FormStartPosition.CenterParent;
+                prompt.MaximizeBox = false;
+                prompt.MinimizeBox = false;
+                prompt.ShowInTaskbar = false;
+                prompt.KeyPreview = true;
+                prompt.BackColor = Color.White;
+                prompt.Font = Ui.F(9.5f);
+
+                // Header
+                Panel header = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Color.White, Padding = new Padding(20, 14, 20, 8) };
+                Label lblTitle = new Label
                 {
-                    var opt = options[i];
-                    string thaiPart = string.IsNullOrEmpty(opt[2]) ? "" : $" | Thai Words: {opt[2]}";
-                    listBox.Items.Add($"[{i + 1}] Offset: {opt[0]} | Words: {opt[1]}{thaiPart} | Gloss: {opt[3]}");
+                    Text = $"Which meaning of '{originalQuery}' do you mean?",
+                    Dock = DockStyle.Top,
+                    AutoSize = false,
+                    UseMnemonic = false,
+                    Font = Ui.Th(13f, FontStyle.Bold),
+                    ForeColor = Ui.Text
+                };
+                Label lblSub = new Label
+                {
+                    Text = $"'{originalQuery}' belongs to {meanings.Count} synsets. Pick the one to draw as the root of the graph. Double-click a card to choose it.",
+                    Dock = DockStyle.Top,
+                    UseMnemonic = false,
+                    Font = Ui.Th(9.5f),
+                    ForeColor = Ui.Muted
+                };
+                lblTitle.Height = lblTitle.Font.Height + 8;
+                header.Controls.Add(lblSub);
+                header.Controls.Add(lblTitle);
+
+                // Footer
+                Panel footer = new Panel { Dock = DockStyle.Bottom, Height = ControlHeight() + 28, BackColor = Color.White, Padding = new Padding(20, 13, 20, 13) };
+                Panel footerBorder = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Ui.Border };
+                Button btnOk = MakeButton("Use this meaning", primary: true);
+                btnOk.Enabled = false;
+                btnOk.BackColor = Ui.AccentDisabled;
+                btnOk.DialogResult = DialogResult.OK;
+                Button btnCancel = MakeButton("Cancel", primary: false);
+                btnCancel.Margin = new Padding(0, 0, 8, 0);
+                btnCancel.DialogResult = DialogResult.Cancel;
+
+                FlowLayoutPanel footerButtons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Right,
+                    AutoSize = true,
+                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    BackColor = Color.White
+                };
+                footerButtons.Controls.Add(btnCancel);
+                footerButtons.Controls.Add(btnOk);
+                footer.Controls.Add(footerButtons);
+                footer.Controls.Add(footerBorder);
+
+                // Scrollable list of meaning cards
+                FlowLayoutPanel list = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    AutoScroll = true,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    BackColor = Ui.Canvas,
+                    Padding = new Padding(18, 12, 18, 6)
+                };
+
+                List<Panel> cards = new List<Panel>();
+                int selected = -1;
+
+                void SelectCard(int index)
+                {
+                    selected = index;
+                    for (int k = 0; k < cards.Count; k++)
+                    {
+                        cards[k].BackColor = k == index ? Ui.AccentWash : Color.White;
+                        foreach (Control c in cards[k].Controls)
+                            if (!(c.Tag is string tag && tag == "badge")) c.BackColor = cards[k].BackColor;
+                        cards[k].Invalidate();
+                    }
+                    btnOk.Enabled = index >= 0;
+                    btnOk.BackColor = index >= 0 ? Ui.Accent : Ui.AccentDisabled;
+                    if (index >= 0) list.ScrollControlIntoView(cards[index]);
                 }
 
-                Button confirmation = new Button() { Text = "Select", Left = 375, Width = 100, Top = 310, DialogResult = DialogResult.OK };
-                prompt.Controls.Add(listBox);
-                prompt.Controls.Add(confirmation);
-                prompt.AcceptButton = confirmation;
-
-                if (listBox.Items.Count > 0) listBox.SelectedIndex = 0;
-
-                if (prompt.ShowDialog() == DialogResult.OK && listBox.SelectedIndex >= 0)
+                for (int i = 0; i < meanings.Count; i++)
                 {
-                    return options[listBox.SelectedIndex][0];
+                    string[] p = meanings[i].Parts;
+                    int index = i;
+
+                    Panel card = new Panel { BackColor = Color.White, Margin = new Padding(0, 0, 0, 10), Padding = new Padding(16, 12, 16, 14), Cursor = Cursors.Hand };
+
+                    Label lblOffset = new Label
+                    {
+                        Text = p[0].Trim(),
+                        AutoSize = true,
+                        Tag = "badge",
+                        Font = new Font("Consolas", 9f),
+                        BackColor = Ui.AccentSoft,
+                        ForeColor = Ui.Accent,
+                        Padding = new Padding(5, 2, 5, 2)
+                    };
+                    Label lblWords = new Label { Text = p[1].Trim(), UseMnemonic = false, Font = Ui.Th(10.5f, FontStyle.Bold), ForeColor = Ui.Text };
+                    Label lblThai = new Label
+                    {
+                        Text = string.IsNullOrWhiteSpace(p[2]) ? "Thai: –" : "Thai: " + p[2].Trim(),
+                        UseMnemonic = false,
+                        Font = Ui.Th(10f),
+                        ForeColor = Ui.Text
+                    };
+                    Label lblGloss = new Label
+                    {
+                        Text = string.Join("|", p.Skip(3)).Trim(),
+                        UseMnemonic = false,
+                        Font = Ui.Th(9.5f),
+                        ForeColor = Ui.Muted
+                    };
+
+                    card.Controls.Add(lblOffset);
+                    card.Controls.Add(lblWords);
+                    card.Controls.Add(lblThai);
+                    card.Controls.Add(lblGloss);
+
+                    card.Paint += (s, e) =>
+                    {
+                        bool isSelected = index == selected;
+                        Rectangle r = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
+                        using (Pen pen = new Pen(isSelected ? Ui.Accent : Ui.Border, isSelected ? 2f : 1f))
+                        {
+                            if (isSelected) r.Inflate(-1, -1);
+                            e.Graphics.DrawRectangle(pen, r);
+                        }
+                    };
+
+                    foreach (Control c in new Control[] { card, lblOffset, lblWords, lblThai, lblGloss })
+                    {
+                        c.Cursor = Cursors.Hand;
+                        c.Click += (s, e) => SelectCard(index);
+                        c.DoubleClick += (s, e) =>
+                        {
+                            SelectCard(index);
+                            prompt.DialogResult = DialogResult.OK;
+                        };
+                    }
+
+                    cards.Add(card);
+                    list.Controls.Add(card);
                 }
+
+                void FitLabel(Label l, int maxWidth)
+                {
+                    l.AutoSize = false;
+                    Size s = TextRenderer.MeasureText(l.Text, l.Font, new Size(maxWidth, int.MaxValue),
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl);
+                    l.Size = new Size(maxWidth, s.Height + 4);
+                }
+
+                void LayoutCards()
+                {
+                    int cardWidth = Math.Max(300, list.ClientSize.Width - list.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+                    list.SuspendLayout();
+                    foreach (Panel card in cards)
+                    {
+                        Label lblOffset = (Label)card.Controls[0];
+                        Label lblWords = (Label)card.Controls[1];
+                        Label lblThai = (Label)card.Controls[2];
+                        Label lblGloss = (Label)card.Controls[3];
+                        int left = card.Padding.Left;
+                        int inner = cardWidth - card.Padding.Horizontal;
+
+                        lblOffset.Location = new Point(left, card.Padding.Top + 1);
+                        FitLabel(lblWords, Math.Max(80, inner - lblOffset.PreferredWidth - 10));
+                        lblWords.Location = new Point(left + lblOffset.PreferredWidth + 10, card.Padding.Top - 1);
+
+                        FitLabel(lblThai, inner);
+                        lblThai.Location = new Point(left, Math.Max(lblWords.Bottom, lblOffset.Top + lblOffset.PreferredHeight) + 6);
+
+                        FitLabel(lblGloss, inner);
+                        lblGloss.Location = new Point(left, lblThai.Bottom + 2);
+
+                        card.Size = new Size(cardWidth, lblGloss.Bottom + card.Padding.Bottom);
+                    }
+                    list.ResumeLayout(true);
+                }
+
+                void LayoutHeader()
+                {
+                    int width = Math.Max(200, header.ClientSize.Width - header.Padding.Horizontal);
+                    FitLabel(lblSub, width);
+                    header.Height = header.Padding.Top + lblTitle.Height + lblSub.Height + header.Padding.Bottom;
+                }
+
+                list.Resize += (s, e) => LayoutCards();
+                header.Resize += (s, e) => { if (header.Width > 0) LayoutHeader(); };
+                prompt.Shown += (s, e) => LayoutHeader();
+                prompt.Shown += (s, e) => LayoutCards();
+
+                // Keyboard: Up/Down move between cards, Enter confirms, Esc cancels
+                prompt.KeyDown += (s, e) =>
+                {
+                    if (e.KeyCode == Keys.Down) { SelectCard(Math.Min(cards.Count - 1, selected + 1)); e.Handled = true; }
+                    else if (e.KeyCode == Keys.Up) { SelectCard(Math.Max(0, selected - 1)); e.Handled = true; }
+                };
+
+                prompt.Controls.Add(list);
+                prompt.Controls.Add(footer);
+                prompt.Controls.Add(header);
+                prompt.AcceptButton = btnOk;
+                prompt.CancelButton = btnCancel;
+
+                if (prompt.ShowDialog(this) == DialogResult.OK && selected >= 0)
+                    return meanings[selected].Option.Split('|')[0];
             }
-
             return null;
         }
 
         private void ApplyZoom()
         {
-            if (svgViewer != null && svgViewer.Document != null && svgViewer.Document.Body != null)
-            {
+            if (svgViewer?.Document?.Body != null)
                 svgViewer.Document.Body.Style = $"zoom: {Math.Round(zoomFactor * 100)}%;";
-            }
+            UpdateZoomLabel();
+        }
+
+        private void UpdateZoomLabel()
+        {
+            if (btZoomReset != null) btZoomReset.Text = $"{Math.Round(zoomFactor * 100)}%";
         }
 
         private void BtZoomIn_Click(object sender, EventArgs e)
@@ -3570,25 +4822,24 @@ namespace WordNetProgram
 
             using (Form fullScreenForm = new Form())
             {
+                // Open on the same monitor as this window
+                Rectangle screenBounds = Screen.FromControl(this).Bounds;
                 fullScreenForm.FormBorderStyle = FormBorderStyle.None;
+                fullScreenForm.StartPosition = FormStartPosition.Manual;
+                fullScreenForm.Bounds = screenBounds;
                 fullScreenForm.WindowState = FormWindowState.Maximized;
                 fullScreenForm.BackColor = Color.White;
                 fullScreenForm.KeyPreview = true;
-                fullScreenForm.StartPosition = FormStartPosition.CenterScreen;
+                fullScreenForm.ShowInTaskbar = false;
 
-                Button btExitFullScreen = new Button
-                {
-                    Text = "✖ Exit Full Screen (Esc / F)",
-                    Size = new Size(190, 36),
-                    Location = new Point(Screen.PrimaryScreen.Bounds.Width - 210, 20),
-                    Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                    BackColor = Color.FromArgb(45, 45, 45),
-                    ForeColor = Color.White,
-                    FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Tahoma", 9.5f, FontStyle.Bold),
-                    Cursor = Cursors.Hand
-                };
+                Button btExitFullScreen = MakeButton("✖  Exit full screen (Esc / F)", primary: false);
+                btExitFullScreen.BackColor = Ui.Text;
+                btExitFullScreen.ForeColor = Color.White;
+                btExitFullScreen.Font = Ui.F(9.5f, FontStyle.Bold);
                 btExitFullScreen.FlatAppearance.BorderSize = 0;
+                btExitFullScreen.FlatAppearance.MouseOverBackColor = Color.FromArgb(55, 65, 81);
+                btExitFullScreen.FlatAppearance.MouseDownBackColor = Color.Black;
+                btExitFullScreen.Anchor = AnchorStyles.Top | AnchorStyles.Right;
                 btExitFullScreen.Click += (s, args) => fullScreenForm.Close();
 
                 WebBrowser fullScreenBrowser = new WebBrowser
@@ -3597,6 +4848,13 @@ namespace WordNetProgram
                     ScrollBarsEnabled = true,
                     ScriptErrorsSuppressed = true,
                     IsWebBrowserContextMenuEnabled = false
+                };
+
+                // Same zoom as the main view
+                fullScreenBrowser.DocumentCompleted += (s, args) =>
+                {
+                    if (fullScreenBrowser.Document?.Body != null)
+                        fullScreenBrowser.Document.Body.Style = $"zoom: {Math.Round(zoomFactor * 100)}%;";
                 };
 
                 fullScreenBrowser.PreviewKeyDown += (s, args) =>
@@ -3613,6 +4871,13 @@ namespace WordNetProgram
                     {
                         fullScreenForm.Close();
                     }
+                };
+
+                // Place the exit button once the form has its real (maximized) size
+                fullScreenForm.Shown += (s, args) =>
+                {
+                    btExitFullScreen.Location = new Point(
+                        fullScreenForm.ClientSize.Width - btExitFullScreen.Width - 24 - SystemInformation.VerticalScrollBarWidth, 20);
                 };
 
                 fullScreenForm.Controls.Add(btExitFullScreen);
