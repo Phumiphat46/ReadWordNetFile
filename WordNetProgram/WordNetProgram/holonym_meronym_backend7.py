@@ -841,11 +841,22 @@ def main():
     focused_wholes = [w for w in raw_wholes if w in all_nodes] + [w for w in raw_wholes if w not in all_nodes]
     focused_parts = [p for p in raw_parts if p in all_nodes] + [p for p in raw_parts if p not in all_nodes]
 
+    # Co-parts (Left / Right) come from EVERY whole of the focused node, not only the first one.
+    # Example: Eurasia is a part of both eastern_hemisphere and northern_hemisphere, so Left / Right
+    # must also reach Laurasia and North_America (the other parts of northern_hemisphere).
+    # Wholes already on screen are used first; if none is shown yet (layer limit), use all of them.
+    shown_wholes = [w for w in focused_wholes if w in all_nodes]
+    sibling_wholes = shown_wholes if shown_wholes else focused_wholes
+
     focused_co_parts = []
-    if focused_wholes:
-        nav_whole = focused_wholes[0]
+    seen_co_parts = set()
+    for nav_whole in sibling_wholes:
         whole_entry = data_dict.get(nav_whole, {})
-        focused_co_parts = [m["Target"] for m in whole_entry.get("MeronymsPart", [])]
+        for m in whole_entry.get("MeronymsPart", []):
+            co_part = m["Target"]
+            if co_part not in seen_co_parts:
+                seen_co_parts.add(co_part)
+                focused_co_parts.append(co_part)
 
     output_filename = f"part_whole_tree_{target_offset}"
     try:

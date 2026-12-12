@@ -31,6 +31,21 @@
     "MeronymsSubstance": [],
     "MeronymsPart": [
       {
+        "Target": "08562454",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09189411",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09211266",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
         "Target": "09275016",
         "POS": "n",
         "SourceTarget": "0000"
@@ -77,6 +92,16 @@
     "MeronymsPart": [
       {
         "Target": "09275016",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09336853",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09372504",
         "POS": "n",
         "SourceTarget": "0000"
       }
@@ -150,6 +175,371 @@
         "SourceTarget": "0102"
       }
     ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "09336853",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "Laurasia"
+    ],
+    "Gloss": "a hypothetical continent that (according to plate tectonic theory) broke up later into North America and Europe and Asia",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ทวีปลอเรเซีย"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08611662",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "09372504",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "North_America"
+    ],
+    "Gloss": "a continent (the third largest) in the western hemisphere connected to South America by the Isthmus of Panama",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ทวีปอเมริกาเหนือ"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08682389",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08682575",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08611662",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09195615",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [
+      {
+        "Target": "09725229",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "08702805",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08735564",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08735705",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08820121",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09044862",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09248477",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09293011",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09416570",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [
+      {
+        "Target": "08374773",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08679562",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09022831",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09233446",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10437698",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "08562454",
+    "LexFileNum": "15",
+    "SynsetType": "n",
+    "Words": [
+      "Old_World"
+    ],
+    "Gloss": "the regions of the world that were known to Europeans before the discovery of the Americas",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "โลกเก่า"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "08630985",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08562243",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "09189411",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "Africa"
+    ],
+    "Gloss": "the second largest continent; located to the south of Europe and bordered to the west by the South Atlantic and to the east by the Indian Ocean",
+    "ThaiWordsCount": "5",
+    "ThaiWords": [
+      "ทวีปแอฟริกา",
+      "กาฬทวีป",
+      "แอฟริกา",
+      "อัฟริกา",
+      "ทวีปอัฟริกา"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08562243",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "02941790",
+        "POS": "a",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [
+      {
+        "Target": "00309906",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01303252",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08699654",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08999154",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "09636339",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "10052497",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "09211266",
+    "LexFileNum": "17",
+    "SynsetType": "n",
+    "Words": [
+      "Australia"
+    ],
+    "Gloss": "the smallest continent; between the South Pacific and the Indian Ocean",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ทวีปออสเตรเลีย"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [],
+    "Hyponyms": [],
+    "InstanceHypernyms": [
+      {
+        "Target": "09254614",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHyponyms": [
+      {
+        "Target": "09297920",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [
+      {
+        "Target": "08562243",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "08652551",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
     "DomainTopic": [],
     "DomainRegion": [],
     "DomainUsage": [],
