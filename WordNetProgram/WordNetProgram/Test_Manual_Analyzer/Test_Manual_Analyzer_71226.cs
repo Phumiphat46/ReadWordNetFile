@@ -2490,6 +2490,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
             int descLayers = 0;
             var ancSelected = new Dictionary<int, HashSet<string>>();
             var ancDepths = new Dictionary<int, int>();
+            // Path nodes to tick in each "Depth N" picker: (level, depth) -> offsets.
+            // Needed because an unticked depth is now drawn as "Others" only.
+            var ancDepthSelected = new Dictionary<(int Level, int Depth), HashSet<string>>();
             var descSelected = new Dictionary<int, HashSet<string>>();
 
             string[] lines = pythonOutput.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
@@ -2512,6 +2515,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         {
                             if (!ancSelected.ContainsKey(aLvl)) ancSelected[aLvl] = new HashSet<string>();
                             ancSelected[aLvl].Add(fields[2].Trim());
+                        }
+                        else if (kind == "ANC_DEPTH_SEL" && fields.Length >= 4 &&
+                                 int.TryParse(fields[1].Trim(), out int dsLvl) &&
+                                 int.TryParse(fields[2].Trim(), out int dsDepth))
+                        {
+                            var key = (dsLvl, dsDepth);
+                            if (!ancDepthSelected.ContainsKey(key)) ancDepthSelected[key] = new HashSet<string>();
+                            ancDepthSelected[key].Add(fields[3].Trim());
                         }
                         else if (kind == "ANC_DEPTH" && fields.Length >= 3 &&
                                  int.TryParse(fields[1].Trim(), out int dLvl) &&
@@ -2566,6 +2577,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             var depthItems = lastDepthDropdownOptionsCache.TryGetValue((section.Level, dIdx), out var dList)
                                 ? dList.Select(x => new SynsetDropdownItem { Offset = x.Offset, DisplayText = x.DisplayText }).ToList()
                                 : new List<SynsetDropdownItem>();
+                            section.CheckedDepthNodeOffsets[dIdx] = ancDepthSelected.TryGetValue((section.Level, dIdx), out var pathAtDepth)
+                                ? new HashSet<string>(pathAtDepth)
+                                : new HashSet<string>();
                             section.PopulateDepthNodeOptions(dIdx, depthItems);
                         }
 
@@ -3953,7 +3967,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         var picker = new DepthPickerControl();
                         picker.BtnPick = new Button
                         {
-                            Text = "Choose Nodes (All) ▼",
+                            Text = "Choose Nodes ▼",
                             Location = new Point(pickerLeft, 4),
                             Size = new Size(pickerWidth, 26),
                             TextAlign = ContentAlignment.MiddleLeft,
@@ -3977,7 +3991,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
                         picker.ChkSelectAll = new CheckBox
                         {
-                            Text = "Select / Unselect Visible (None = Show All)",
+                            Text = "Select / Unselect Visible (None = shown as Others)",
                             Location = new Point(8, 34),
                             AutoSize = true,
                             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
@@ -4150,9 +4164,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 int count = CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var set) ? set.Count : 0;
 
                 if (total == 0)
-                    picker.BtnPick.Text = "Choose Nodes (All) ▼";
+                    picker.BtnPick.Text = "Choose Nodes ▼";
                 else if (count == 0)
-                    picker.BtnPick.Text = $"All ({total} avail) ▼";
+                    picker.BtnPick.Text = $"None Picked (0/{total}) ▼";   // nothing ticked = drawn as "Others (+N more)"
                 else if (count == total)
                     picker.BtnPick.Text = $"All ({total}) Picked ▼";
                 else

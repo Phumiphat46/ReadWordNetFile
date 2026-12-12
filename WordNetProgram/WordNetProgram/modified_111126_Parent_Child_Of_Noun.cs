@@ -191,10 +191,10 @@ namespace WordNetProgram
         //private string pythonScript = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\can_enter_hierarchy_number_parent_child_backend5-1.py";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Inputs_of_Merge_Program\No_Gemini_Merged_Thai_Noun.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Add_Thai_To_WordNet_V5(2_Sep_2026)\5.Test_Gen_Graph_14-Sep-2026\11-Oct-2026_WinForm2\Test_Case_Mammal_to_Offspring_of_Working_dog.noun.json";
-        private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
+        //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Whole_to_Watch_dog.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_dairy_product_and_beverage_to_milk.json";
         //private string jsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Case_Entity_to_Substance.json";
-        //private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
+        private string jsonFile = System.IO.Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON", "Merged_Thai_Noun.json");
 
         public modified_111126_Parent_Child_Of_Noun()
         {
@@ -3120,7 +3120,7 @@ namespace WordNetProgram
                         var picker = new DepthPickerControl();
                         picker.BtnPick = new Button
                         {
-                            Text = "Choose Nodes (All) ▼",
+                            Text = "Choose Nodes ▼",
                             Location = new Point(pickerLeft, 4),
                             Size = new Size(pickerWidth, 26),
                             TextAlign = ContentAlignment.MiddleLeft,
@@ -3147,7 +3147,7 @@ namespace WordNetProgram
 
                         picker.ChkSelectAll = new CheckBox
                         {
-                            Text = "Select / Unselect Visible (None = Show All)",
+                            Text = "Select / Unselect Visible (None = shown as Others)",
                             Location = new Point(8, 34),
                             AutoSize = true,
                             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold)
@@ -3321,9 +3321,9 @@ namespace WordNetProgram
                 int count = CheckedDepthNodeOffsets.TryGetValue(depthIndex, out var set) ? set.Count : 0;
 
                 if (total == 0)
-                    picker.BtnPick.Text = "Choose Nodes (All) ▼";
+                    picker.BtnPick.Text = "Choose Nodes ▼";
                 else if (count == 0)
-                    picker.BtnPick.Text = $"All ({total} avail) ▼";
+                    picker.BtnPick.Text = $"None Picked (0/{total}) ▼";   // nothing ticked = drawn as "Others (+N more)"
                 else if (count == total)
                     picker.BtnPick.Text = $"All ({total}) Picked ▼";
                 else

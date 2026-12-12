@@ -355,14 +355,13 @@ def traverse_lateral_downward(
     for mero in meronyms:
         depth_bucket.setdefault(mero["Target"], set()).add(current_offset)
 
+    # Only the nodes ticked in the "Depth N" picker are drawn. Nothing ticked = nothing drawn:
+    # the hidden nodes are summarised as "Others (+N more)" (this used to mean "show all").
     selected_at_depth = set(depth_selected.get(str(current_depth), [])) if depth_selected else set()
-    if selected_at_depth:
-        shown_meros = [m for m in meronyms if m["Target"] in selected_at_depth]
-        remaining = len(meronyms) - len(shown_meros)
-        if remaining > 0:
-            edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
-    else:
-        shown_meros = meronyms
+    shown_meros = [m for m in meronyms if m["Target"] in selected_at_depth]
+    remaining = len(meronyms) - len(shown_meros)
+    if remaining > 0:
+        edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
 
     for part_mero in shown_meros:
         part_offset = part_mero["Target"]

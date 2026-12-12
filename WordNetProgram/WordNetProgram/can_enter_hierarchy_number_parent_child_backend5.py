@@ -301,14 +301,13 @@ def traverse_lateral_downward(
         depth_bucket.setdefault(hyp["Target"], set()).add(current_offset)
 
     # If user picked specific nodes for this depth, show only those; otherwise show all
+    # Only the nodes ticked in the "Depth N" picker are drawn. Nothing ticked = nothing drawn:
+    # the hidden nodes are summarised as "Others (+N more)" (this used to mean "show all").
     selected_at_depth = set(depth_selected.get(str(current_depth), [])) if depth_selected else set()
-    if selected_at_depth:
-        shown_hyps = [h for h in hyponyms if h["Target"] in selected_at_depth]
-        remaining = len(hyponyms) - len(shown_hyps)
-        if remaining > 0:
-            edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
-    else:
-        shown_hyps = hyponyms
+    shown_hyps = [h for h in hyponyms if h["Target"] in selected_at_depth]
+    remaining = len(hyponyms) - len(shown_hyps)
+    if remaining > 0:
+        edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
 
     for child_hyp in shown_hyps:
         child_offset = child_hyp["Target"]

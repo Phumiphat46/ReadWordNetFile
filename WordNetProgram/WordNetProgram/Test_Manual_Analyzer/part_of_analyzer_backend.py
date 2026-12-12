@@ -559,14 +559,13 @@ def traverse_lateral_downward(
     for hyp in hyponyms:
         depth_bucket.setdefault(hyp["Target"], set()).add(current_offset)
 
+    # Only the nodes ticked in the "Depth N" picker are drawn. Nothing ticked = nothing drawn:
+    # the hidden nodes are summarised as "Others (+N more)" (this used to mean "show all").
     selected_at_depth = set(depth_selected.get(str(current_depth), [])) if depth_selected else set()
-    if selected_at_depth:
-        shown_hyps = [h for h in hyponyms if h["Target"] in selected_at_depth]
-        remaining = len(hyponyms) - len(shown_hyps)
-        if remaining > 0:
-            edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
-    else:
-        shown_hyps = hyponyms
+    shown_hyps = [h for h in hyponyms if h["Target"] in selected_at_depth]
+    remaining = len(hyponyms) - len(shown_hyps)
+    if remaining > 0:
+        edges.add((current_offset, f"OTHERS_DES_OF_{current_offset}_{remaining}"))
 
     for child_hyp in shown_hyps:
         child_offset = child_hyp["Target"]
@@ -802,6 +801,7 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
     desc_layers = expand_level
     anc_selected = {}
     anc_depths = {}
+    anc_depth_selected = {}   # {level: {depth: {offset}}} path nodes below the "other child", so Depth shows them
     desc_selected = {}
 
     for lvl, offs in expand_snapshot.get("ancestors", {}).items():
@@ -832,6 +832,11 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
                 anc_selected.setdefault(u_steps, set()).add(auto_path[u_steps + 1])
             if d_steps > 1:
                 anc_depths[u_steps] = d_steps - 1
+                # Tick the path nodes at each depth: a Depth level with nothing ticked now shows "Others" only
+                for depth_idx in range(1, d_steps):
+                    path_idx = u_steps + 1 + depth_idx
+                    if path_idx < len(auto_path):
+                        anc_depth_selected.setdefault(u_steps, {}).setdefault(depth_idx, set()).add(auto_path[path_idx])
 
     # Populate dropdown_options for the snapped Advance Filter layers so pickers are ready immediately
     sim_anc_cfg = {}
@@ -840,7 +845,7 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
             "show_other_children": True,
             "selected_other_children": list(anc_selected.get(lvl, set())),
             "depth": anc_depths.get(lvl, 0),
-            "depth_selected": {}
+            "depth_selected": {str(d): list(offs) for d, offs in anc_depth_selected.get(lvl, {}).items()}
         }
 
     sim_desc_cfg = {}
@@ -863,6 +868,7 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
         "desc_layers": desc_layers,
         "anc_selected": anc_selected,
         "anc_depths": anc_depths,
+        "anc_depth_selected": anc_depth_selected,
         "desc_selected": desc_selected
     }
 
@@ -1647,6 +1653,10 @@ def main():
                     print(f"ANC_SEL|{level}|{off}")
             for level, d_val in sorted(auto_advance_snapshot["anc_depths"].items()):
                 print(f"ANC_DEPTH|{level}|{d_val}")
+            for level, depth_map in sorted(auto_advance_snapshot.get("anc_depth_selected", {}).items()):
+                for depth_idx, offsets in sorted(depth_map.items()):
+                    for off in sorted(offsets):
+                        print(f"ANC_DEPTH_SEL|{level}|{depth_idx}|{off}")
             for level, offsets in sorted(auto_advance_snapshot["desc_selected"].items()):
                 for off in sorted(list(offsets), reverse=True):
                     print(f"DESC_SEL|{level}|{off}")
