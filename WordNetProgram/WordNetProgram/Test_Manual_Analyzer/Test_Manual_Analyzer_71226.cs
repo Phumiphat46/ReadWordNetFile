@@ -38,6 +38,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private WebBrowser svgViewer = null;
         private double zoomFactor = 1.0;
 
+        // Background Python process that keeps the WordNet graph loaded in memory
+        private PythonBackendServer backendServer;
+
         // JSON Query Pattern State
         private QueryPatternConfig patternConfig = new QueryPatternConfig();
         private string loadedPatternFilePath = string.Empty;
@@ -248,6 +251,11 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             this.KeyPreview = true;
             this.KeyDown += Test_Manual_Analyzer_71226_KeyDown;
+
+            // Load the WordNet graph into memory as soon as the window opens
+            backendServer = new PythonBackendServer(pythonScript, jsonFile);
+            this.Shown += async (s, e) => await PreloadGraphAsync();
+            this.FormClosed += (s, e) => backendServer?.Dispose();
             this.FormClosed += (s, e) =>
             {
                 DisposeNewFilterDropdowns();
@@ -2720,35 +2728,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 configBase64 = BuildNewFilterConfigBase64(ancestorLayers, descendantLayers);
             }
 
-            string args = $"\"{jsonFile}\" \"{query}\" --new-filter {configBase64}";
-
             try
             {
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = $"\"{pythonScript}\" {args}",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                string error = "";
-
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        var outputTask = process.StandardOutput.ReadToEndAsync();
-                        var errorTask = process.StandardError.ReadToEndAsync();
-                        process.WaitForExit();
-                        output = outputTask.Result;
-                        error = errorTask.Result;
-                    }
-                });
+                // Uses the graph already loaded in memory by the background Python server
+                BackendResult result = await RunBackendAsync(jsonFile, query, "--new-filter", configBase64);
+                string output = result.Output;
+                string error = result.Error;
 
                 ParseEvidenceSteps(output);
 
@@ -3692,32 +3677,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
                           $"\"depth_selected\":{{{string.Join(",", depthSelectedEntries)}}}}}";
 
             string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string args = $"\"{jsonFile}\" --depth-options {configBase64}";
 
             try
             {
                 this.Cursor = Cursors.WaitCursor;
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = $"\"{pythonScript}\" {args}",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        output = process.StandardOutput.ReadToEnd();
-                        process.WaitForExit();
-                    }
-                });
+                string output = (await RunBackendAsync(jsonFile, "--depth-options", configBase64)).Output;
 
                 var depthOptions = new Dictionary<int, List<SynsetDropdownItem>>();
                 if (output.Contains("DROPDOWN_OPTIONS_START"))
@@ -3796,32 +3761,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             string json = $"{{\"query\":\"{EscapeJson(query)}\",\"descendant_layers\":{descendantLayers},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
             string configBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
-            string args = $"\"{jsonFile}\" --descendant-options {configBase64}";
 
             try
             {
                 this.Cursor = Cursors.WaitCursor;
 
-                ProcessStartInfo startInfo = new ProcessStartInfo
-                {
-                    FileName = "python",
-                    Arguments = $"\"{pythonScript}\" {args}",
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
-                    RedirectStandardError = true,
-                    CreateNoWindow = true,
-                    StandardOutputEncoding = Encoding.UTF8
-                };
-
-                string output = "";
-                await Task.Run(() =>
-                {
-                    using (Process process = Process.Start(startInfo))
-                    {
-                        output = process.StandardOutput.ReadToEnd();
-                        process.WaitForExit();
-                    }
-                });
+                string output = (await RunBackendAsync(jsonFile, "--descendant-options", configBase64)).Output;
 
                 var descOptionsByLevel = new Dictionary<int, List<SynsetDropdownItem>>();
                 if (output.Contains("DROPDOWN_OPTIONS_START"))
@@ -4520,6 +4465,81 @@ namespace WordNetProgram.Test_Manual_Analyzer
         }
 
         // ==========================================
+        // PYTHON BACKEND ACCESS (graph kept in memory)
+        // ==========================================
+        private const string LoadingBannerPrefix = "⏳";
+
+        private async Task PreloadGraphAsync()
+        {
+            if (backendServer == null) return;
+
+            string greeting = lblProofStatus.Text;
+            SetProofBanner(
+                Color.FromArgb(232, 240, 254),
+                Color.FromArgb(25, 103, 210),
+                $"{LoadingBannerPrefix} กำลังโหลดกราฟ WordNet... (Loading the WordNet graph)",
+                "You can type a question now; it will run as soon as loading finishes");
+
+            Stopwatch watch = Stopwatch.StartNew();
+            bool loaded = await backendServer.StartAsync();
+            watch.Stop();
+
+            // Leave the banner alone if a query has already replaced the loading message
+            if (lblProofStatus.IsDisposed || !lblProofStatus.Text.StartsWith(LoadingBannerPrefix, StringComparison.Ordinal)) return;
+
+            if (loaded)
+            {
+                SetProofBanner(
+                    Color.FromArgb(245, 245, 245),
+                    Color.FromArgb(70, 70, 70),
+                    greeting,
+                    $"WordNet loaded: {backendServer.SynsetCount:N0} synsets in {watch.Elapsed.TotalSeconds:0.0} s");
+            }
+            else
+            {
+                SetProofBanner(
+                    Color.FromArgb(255, 248, 225),
+                    Color.FromArgb(130, 85, 0),
+                    "⚠ Could not preload the WordNet graph, so each query will load it separately (slower).",
+                    string.IsNullOrWhiteSpace(backendServer.LastError) ? "Check the Python and JSON paths" : backendServer.LastError);
+            }
+        }
+
+        // Runs the Python backend with the same arguments as a normal command-line call.
+        // Uses the in-memory server; falls back to one Python run per query if the server is unavailable.
+        private async Task<BackendResult> RunBackendAsync(params string[] args)
+        {
+            if (backendServer != null)
+            {
+                BackendResult fromServer = await backendServer.RunAsync(args);
+                if (fromServer != null) return fromServer;
+            }
+            return await Task.Run(() => RunPythonOnce(args));
+        }
+
+        private BackendResult RunPythonOnce(string[] args)
+        {
+            ProcessStartInfo startInfo = new ProcessStartInfo
+            {
+                FileName = "python",
+                Arguments = $"\"{pythonScript}\" " + string.Join(" ", args.Select(a => "\"" + (a ?? string.Empty).Replace("\"", "\\\"") + "\"")),
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                StandardOutputEncoding = Encoding.UTF8
+            };
+
+            using (Process process = Process.Start(startInfo))
+            {
+                var outputTask = process.StandardOutput.ReadToEndAsync();
+                var errorTask = process.StandardError.ReadToEndAsync();
+                process.WaitForExit();
+                return new BackendResult { Output = outputTask.Result, Error = errorTask.Result, ExitCode = process.ExitCode };
+            }
+        }
+
+        // ==========================================
         // SVG VIEWER, ZOOM, POLYSEMY & FULL SCREEN
         // ==========================================
         private void InitializeSvgViewer()
@@ -4878,6 +4898,225 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 fullBrowser.Navigate(new Uri(currentHtmlFilePath));
                 fullScreenForm.ShowDialog(this);
             }
+        }
+    }
+
+    // ==========================================
+    // PERSISTENT PYTHON BACKEND
+    // Starts "python <script> --server <json>" once, so the WordNet graph is loaded into
+    // memory a single time. Each query is sent over stdin and answered over stdout.
+    // If the server cannot start or dies, callers fall back to one Python run per query.
+    // ==========================================
+    internal sealed class BackendResult
+    {
+        public string Output = string.Empty;
+        public string Error = string.Empty;
+        public int ExitCode;
+    }
+
+    internal sealed class PythonBackendServer : IDisposable
+    {
+        private readonly string scriptPath;
+        private readonly string jsonPath;
+        private readonly System.Threading.SemaphoreSlim gate = new System.Threading.SemaphoreSlim(1, 1);
+        private readonly object startLock = new object();
+        private readonly StringBuilder stderrLog = new StringBuilder();
+
+        private Process process;
+        private StreamWriter stdin;
+        private StreamReader stdout;
+        private Task<bool> startTask;
+        private bool disposed;
+
+        public int SynsetCount { get; private set; }
+        public double LoadSeconds { get; private set; }
+        public string LastError { get; private set; } = string.Empty;
+        public bool IsReady => process != null && !process.HasExited && startTask != null
+                               && startTask.IsCompleted && startTask.Result;
+
+        // Longest a single query may take before the server is restarted
+        public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(3);
+
+        public PythonBackendServer(string scriptPath, string jsonPath)
+        {
+            this.scriptPath = scriptPath;
+            this.jsonPath = jsonPath;
+        }
+
+        // Starts the server (or returns the start already in progress). True once the graph is loaded.
+        public Task<bool> StartAsync()
+        {
+            lock (startLock)
+            {
+                bool needsStart = startTask == null
+                                  || (startTask.IsCompleted && (!startTask.Result || process == null || process.HasExited));
+                if (needsStart && !disposed)
+                    startTask = Task.Run(() => StartCore());
+                return startTask ?? Task.FromResult(false);
+            }
+        }
+
+        private bool StartCore()
+        {
+            KillProcess();
+            lock (stderrLog) stderrLog.Clear();
+
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = "python",
+                    Arguments = $"\"{scriptPath}\" --server \"{jsonPath}\"",
+                    UseShellExecute = false,
+                    RedirectStandardInput = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true,
+                    StandardOutputEncoding = Encoding.UTF8
+                };
+                psi.EnvironmentVariables["PYTHONIOENCODING"] = "utf-8";
+                psi.EnvironmentVariables["PYTHONUNBUFFERED"] = "1";
+
+                process = Process.Start(psi);
+                stdin = process.StandardInput;
+                stdin.AutoFlush = true;
+                stdout = process.StandardOutput;
+                process.ErrorDataReceived += (s, e) =>
+                {
+                    if (e.Data == null) return;
+                    lock (stderrLog)
+                    {
+                        if (stderrLog.Length < 20000) stderrLog.AppendLine(e.Data);
+                    }
+                };
+                process.BeginErrorReadLine();
+
+                string line;
+                while ((line = stdout.ReadLine()) != null)
+                {
+                    if (line.StartsWith("READY|", StringComparison.Ordinal))
+                    {
+                        string[] parts = line.Split('|');
+                        if (parts.Length > 1 && int.TryParse(parts[1], out int count)) SynsetCount = count;
+                        if (parts.Length > 2 && double.TryParse(parts[2], System.Globalization.NumberStyles.Float,
+                                System.Globalization.CultureInfo.InvariantCulture, out double secs)) LoadSeconds = secs;
+                        LastError = string.Empty;
+                        return true;
+                    }
+                    if (line.StartsWith("LOAD_ERROR|", StringComparison.Ordinal))
+                    {
+                        LastError = line.Substring("LOAD_ERROR|".Length);
+                        KillProcess();
+                        return false;
+                    }
+                }
+
+                process.WaitForExit(2000);
+                lock (stderrLog) LastError = "Python stopped while loading. " + stderrLog.ToString().Trim();
+                KillProcess();
+                return false;
+            }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                KillProcess();
+                return false;
+            }
+        }
+
+        // Runs one request with the same arguments a normal "python script.py ..." call would get.
+        // Returns null when the server is unavailable, so the caller can fall back.
+        public async Task<BackendResult> RunAsync(params string[] args)
+        {
+            if (disposed) return null;
+
+            bool ready = await StartAsync().ConfigureAwait(false);
+            if (!ready) return null;
+
+            await gate.WaitAsync().ConfigureAwait(false);
+            try
+            {
+                for (int attempt = 0; attempt < 2; attempt++)
+                {
+                    if (!IsReady)
+                    {
+                        if (!await StartAsync().ConfigureAwait(false)) return null;
+                    }
+
+                    try
+                    {
+                        string request = "REQ|" + string.Join("|", args.Select(a =>
+                            Convert.ToBase64String(Encoding.UTF8.GetBytes(a ?? string.Empty))));
+                        await stdin.WriteLineAsync(request).ConfigureAwait(false);
+
+                        while (true)
+                        {
+                            Task<string> readTask = stdout.ReadLineAsync();
+                            Task finished = await Task.WhenAny(readTask, Task.Delay(RequestTimeout)).ConfigureAwait(false);
+                            if (finished != readTask)
+                            {
+                                LastError = "A query took too long, so the Python backend was restarted.";
+                                KillProcess();
+                                return null;
+                            }
+
+                            string line = await readTask.ConfigureAwait(false);
+                            if (line == null) break;                                   // process died: retry once
+                            if (!line.StartsWith("RESP|", StringComparison.Ordinal)) continue;  // ignore stray prints
+
+                            string[] parts = line.Split('|');
+                            return new BackendResult
+                            {
+                                Output = parts.Length > 1 ? Encoding.UTF8.GetString(Convert.FromBase64String(parts[1])) : string.Empty,
+                                Error = parts.Length > 2 ? Encoding.UTF8.GetString(Convert.FromBase64String(parts[2])) : string.Empty,
+                                ExitCode = parts.Length > 3 && int.TryParse(parts[3], out int code) ? code : 0
+                            };
+                        }
+                    }
+                    catch (IOException)
+                    {
+                        // Pipe broke because the process exited: fall through and restart once
+                    }
+
+                    KillProcess();
+                }
+                return null;
+            }
+            finally
+            {
+                gate.Release();
+            }
+        }
+
+        private void KillProcess()
+        {
+            try
+            {
+                if (process != null && !process.HasExited)
+                {
+                    try { stdin?.WriteLine("QUIT"); } catch { }
+                    if (!process.WaitForExit(500)) process.Kill();
+                }
+            }
+            catch
+            {
+                // Already gone
+            }
+            finally
+            {
+                process?.Dispose();
+                process = null;
+                stdin = null;
+                stdout = null;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (disposed) return;
+            disposed = true;
+            KillProcess();
+            gate.Dispose();
         }
     }
 }

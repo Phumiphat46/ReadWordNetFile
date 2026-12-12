@@ -1,11 +1,37 @@
 import base64
 from collections import deque
 import difflib
+import io
 import json
 import graphviz
 import os
+import time
+import traceback
 import re
 import sys
+
+
+# ==========================================
+# IN-MEMORY GRAPH CACHE (used by --server mode)
+# The JSON is parsed once and reused until the file changes on disk.
+# ==========================================
+_DATA_CACHE = {"key": None, "data": None}
+_VOCAB_CACHE = {"id": None, "vocab": None}
+
+
+def get_data_dict(filename):
+    try:
+        st = os.stat(filename)
+    except OSError:
+        return None
+    key = (os.path.abspath(filename), st.st_mtime, st.st_size)
+    if _DATA_CACHE["key"] != key:
+        raw = load_json_data(filename)
+        if not raw:
+            return None
+        _DATA_CACHE["data"] = {item["Offset"]: item for item in raw}
+        _DATA_CACHE["key"] = key
+    return _DATA_CACHE["data"]
 
 
 def load_json_data(filename):
@@ -1032,11 +1058,19 @@ def split_terms(text, vocab):
     return terms, op
 
 
+def get_vocab(data_dict):
+    # Built once per loaded graph instead of on every query
+    if _VOCAB_CACHE["id"] != id(data_dict):
+        vocab = set(data_dict)
+        for e in data_dict.values():
+            vocab.update(norm(w) for w in e.get("Words", []) + e.get("ThaiWords", []))
+        _VOCAB_CACHE["vocab"] = vocab
+        _VOCAB_CACHE["id"] = id(data_dict)
+    return _VOCAB_CACHE["vocab"]
+
+
 def split_query(data_dict, text):
-    vocab = set(data_dict)
-    for e in data_dict.values():
-        vocab.update(norm(w) for w in e.get("Words", []) + e.get("ThaiWords", []))
-    return split_terms(text, vocab) if text else ([], "and")
+    return split_terms(text, get_vocab(data_dict)) if text else ([], "and")
 
 
 def prepare_list(data_dict, query, goal_query):
@@ -1143,12 +1177,10 @@ def main():
     json_filename = sys.argv[1]
     query = sys.argv[2]
 
-    raw_data = load_json_data(json_filename)
-    if not raw_data:
+    data_dict = get_data_dict(json_filename)
+    if not data_dict:
         print("ERROR: Could not load JSON data.")
         sys.exit(1)
-
-    data_dict = {item["Offset"]: item for item in raw_data}
 
     # === LIGHTWEIGHT ON-DEMAND DEPTH PICKER LOOKUP ===
     if query == "--depth-options" and len(sys.argv) >= 4:
@@ -1558,5 +1590,71 @@ def main():
         sys.exit(1)
 
 
+# ==========================================
+# SERVER MODE: load the graph once, then answer many requests
+# ==========================================
+# Started by the C# app as:  python backend.py --server <json_file>
+# Startup prints one line:   READY|<synset count>|<seconds>   or   LOAD_ERROR|<message>
+# Each request is one line:  REQ|<base64 arg1>|<base64 arg2>|...   (the same args as a normal run)
+# Each reply is one line:    RESP|<base64 stdout>|<base64 stderr>|<exit code>
+def _b64(text):
+    return base64.b64encode(text.encode("utf-8")).decode("ascii")
+
+
+def run_server(json_filename):
+    real_stdout = sys.stdout
+    real_stdin = sys.stdin
+
+    started = time.time()
+    try:
+        data_dict = get_data_dict(json_filename)
+        if not data_dict:
+            raise ValueError(f"Could not load {json_filename}")
+        get_vocab(data_dict)
+    except Exception as e:
+        real_stdout.write(f"LOAD_ERROR|{str(e).replace(chr(10), ' ')}\n")
+        real_stdout.flush()
+        return
+    real_stdout.write(f"READY|{len(data_dict)}|{time.time() - started:.2f}\n")
+    real_stdout.flush()
+
+    while True:
+        line = real_stdin.readline()
+        if not line:
+            break  # the C# app closed the pipe: exit quietly
+        line = line.strip()
+        if line == "QUIT":
+            break
+        if not line.startswith("REQ|"):
+            continue
+
+        out_buf = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n")
+        err_buf = io.TextIOWrapper(io.BytesIO(), encoding="utf-8", newline="\n")
+        code = 0
+        try:
+            args = [base64.b64decode(a).decode("utf-8") for a in line[4:].split("|") if a]
+            sys.argv = [sys.argv[0]] + args
+            sys.stdout, sys.stderr = out_buf, err_buf
+            main()
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        except Exception:
+            code = 1
+            err_buf.write(traceback.format_exc())
+        finally:
+            sys.stdout, sys.stderr = real_stdout, sys.__stderr__
+
+        out_buf.flush()
+        err_buf.flush()
+        out_text = out_buf.buffer.getvalue().decode("utf-8")
+        err_text = err_buf.buffer.getvalue().decode("utf-8")
+        real_stdout.write(f"RESP|{_b64(out_text)}|{_b64(err_text)}|{code}\n")
+        real_stdout.flush()
+
+
 if __name__ == "__main__":
-    main()
+    if len(sys.argv) >= 3 and sys.argv[1] == "--server":
+        sys.stdin.reconfigure(encoding="utf-8")
+        run_server(sys.argv[2])
+    else:
+        main()
