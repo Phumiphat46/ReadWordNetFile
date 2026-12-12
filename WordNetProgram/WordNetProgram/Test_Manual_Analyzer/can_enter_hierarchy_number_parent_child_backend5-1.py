@@ -4,6 +4,7 @@ import difflib
 import json
 import graphviz
 import os
+import re
 import sys
 
 
@@ -977,6 +978,153 @@ def find_lca_branch_path(data_dict, start_offset, goal_offsets):
     down_part = list(reversed(anc_paths_from_y[best_lca]))[1:]   # [child_of_LCA, ..., Y]
     return up_part + down_part
 
+# ==========================================
+# LIST MODE (X and Y can be lists)
+# ==========================================
+SEPARATORS = {"หรือ", "และ", "กับ", ",", "/", "&", "and", "or"}
+OR_WORDS = {"หรือ", "or"}
+SPLIT_RE = r"(หรือ|และ|กับ|,|/|&|\band\b|\bor\b)"
+
+
+def norm(s):
+    return " ".join(s.replace("_", " ").lower().split())
+
+
+def split_terms(text, vocab):
+    """Return (list_of_terms, 'and' | 'or')."""
+    s = norm(text)
+    if s in vocab:
+        return [s], "and"
+
+    def letter(c):
+        return c.isascii() and c.isalpha()
+
+    # Dictionary segmentation: cover the whole text with the fewest known words
+    n = len(s)
+    best = [None] * (n + 1)
+    best[n] = (0, [])
+    for i in range(n - 1, -1, -1):
+        options = []
+        if s[i] == " " and best[i + 1]:
+            options.append(best[i + 1])
+        for j in range(i + 1, n + 1):
+            if best[j] is None:
+                continue
+            # never cut an English word in the middle
+            if (i and letter(s[i - 1]) and letter(s[i])) or (j < n and letter(s[j - 1]) and letter(s[j])):
+                continue
+            piece = s[i:j]
+            if piece in SEPARATORS:
+                options.append((best[j][0], [piece] + best[j][1]))
+            elif piece in vocab:
+                options.append((best[j][0] + 1, [piece] + best[j][1]))
+        if options:
+            best[i] = min(options, key=lambda o: o[0])
+
+    if best[0] and best[0][0] > 0:
+        parts = best[0][1]
+    else:
+        # Typos / unknown words: split on separators only, fuzzy match runs later
+        parts = [p.strip() for p in re.split(SPLIT_RE, s) if p.strip()]
+
+    terms = list(dict.fromkeys(p for p in parts if p not in SEPARATORS))
+    op = "or" if any(p in OR_WORDS for p in parts) else "and"
+    return terms, op
+
+
+def split_query(data_dict, text):
+    vocab = set(data_dict)
+    for e in data_dict.values():
+        vocab.update(norm(w) for w in e.get("Words", []) + e.get("ThaiWords", []))
+    return split_terms(text, vocab) if text else ([], "and")
+
+
+def prepare_list(data_dict, query, goal_query):
+    """None for a single X and Y. Otherwise all paths and results for the X/Y lists."""
+    xs, x_op = split_query(data_dict, query)
+    ys, y_op = split_query(data_dict, goal_query)
+    if len(xs) <= 1 and len(ys) <= 1:
+        return None
+
+    def senses(term):
+        return [m["Offset"] for m in find_target_synsets_with_fuzzy(data_dict, term)[0]]
+
+    x_senses = {x: senses(x) for x in xs}
+    y_senses = {y: senses(y) for y in ys}
+
+    # Ask which meaning is wanted, one ambiguous X word at a time.
+    # Only the ambiguous word itself is shown/asked about; the rest of the
+    # list (e.g. "lancelet" in "สุนัขและlancelet") is left untouched.
+    for x in xs:
+        if len(x_senses[x]) > 1:
+            print("POLYSEMY_START")
+            print(f"POLYSEMY_TERM|{x}")
+            for off in x_senses[x]:
+                e = data_dict[off]
+                gloss = e.get("Gloss", "").replace("\n", " ").replace("|", "/")
+                print(f"{off}|{', '.join(e.get('Words', []))}|{', '.join(e.get('ThaiWords', []))}|{gloss}")
+            print("POLYSEMY_END")
+            sys.exit(0)
+
+    roots = [x_senses[x][0] for x in xs if x_senses[x]]
+    if not roots:
+        print(f"NOT_FOUND_X|{query}")
+        sys.exit(0)
+
+    info = {"roots": roots, "goals": list(dict.fromkeys(o for y in ys for o in y_senses[y])),
+            "path_edges": set(), "false_edges": set(), "path_nodes": [], "proven": [],
+            "evidence": [], "first_path": [roots[0]], "first_status": "GOAL_NOT_FOUND"}
+
+    def add_path(path):
+        info["path_nodes"].extend(n for n in path if n not in info["path_nodes"])
+        added = set()
+        for u, v in zip(path, path[1:]):
+            parents = {h["Target"] for h in data_dict[u].get("Hypernyms", [])}
+            added.add((v, u) if v in parents else (u, v))
+        info["path_edges"].update(added)
+        return added
+
+    rows = []
+    for i, x in enumerate(xs):
+        row = []
+        for j, y in enumerate(ys):
+            root = x_senses[x][0] if x_senses[x] else None
+            goals = y_senses[y]
+            status, path = "NOT_CONNECTED", [root] if root else []
+            if root and goals:
+                up = find_shortest_path_bfs(data_dict, root, goals, "up")
+                down = None if up else find_shortest_path_bfs(data_dict, root, goals, "down")
+                branch = None if up or down else find_lca_branch_path(data_dict, root, goals)
+                if up:
+                    status, path = "PROVED", up
+                    info["proven"].append((root, up[-1]))
+                elif down:
+                    status, path = "FALSE_SUBSET", down
+                elif branch:
+                    status, path = "FALSE_BRANCH", branch
+                added = add_path(path)
+                if status != "PROVED":
+                    info["false_edges"].update(added)
+                if i == 0 and j == 0:
+                    info["first_path"], info["first_status"] = path, status
+            if root and status in ("NOT_CONNECTED",):
+                add_path(get_primary_ancestor_chain(data_dict, root))
+            row.append(status == "PROVED")
+            info["evidence"].append(f"=== {x} → {y}: {'TRUE' if row[-1] else 'FALSE'} ===")
+            info["evidence"] += build_evidence_steps(data_dict, x, root, y, goals, status, path)
+        rows.append(any(row) if y_op == "or" else all(row))
+
+    result = any(rows) if x_op == "or" else all(rows)
+
+    def label(terms, op):
+        names = [data_dict[t].get("ThaiWords", [t])[0] if t in data_dict else t for t in terms]
+        return (" หรือ " if op == "or" else " และ ").join(names)
+
+    passed = len({(i, y) for i, y in info["proven"]})
+    info["summary"] = f"LIST_RESULT|{int(result)}|{passed}|{len(xs) * len(ys)}|{label(xs, x_op)}|{label(ys, y_op)}"
+    return info
+
+
 def parse_limit(arg):
     try:
         val = int(arg)
@@ -1047,7 +1195,8 @@ def main():
         descendant_layers = req.get("descendant_layers", req.get("hierarchy", 0)) or 0
         desc_cfg = req.get("descendants", {})
 
-        matches = find_target_synsets(data_dict, target_query)
+        terms = split_query(data_dict, target_query)[0]
+        matches = [s for t in (terms if len(terms) > 1 else [target_query]) for s in find_target_synsets(data_dict, t)]
         if not matches:
             print("DROPDOWN_OPTIONS_START")
             print("DROPDOWN_OPTIONS_END")
@@ -1058,7 +1207,8 @@ def main():
 
         dummy_edges = set()
         dropdown_options = {"ancestors": {}, "descendants": {}, "anc_depth": {}}
-        traverse_downward_new(data_dict, target_offset, dummy_edges, 1, descendant_layers, desc_cfg, set(), dropdown_options)
+        for root in ([s["Offset"] for s in matches] if len(terms) > 1 else [target_offset]):
+            traverse_downward_new(data_dict, root, dummy_edges, 1, descendant_layers, desc_cfg, set(), dropdown_options)
 
         print("DROPDOWN_OPTIONS_START")
         for level, child_map in sorted(dropdown_options["descendants"].items()):
@@ -1080,7 +1230,11 @@ def main():
             print(f"ERROR: Invalid new-filter config. {e}")
             sys.exit(1)
 
-    target_synsets, resolved_start_word = find_target_synsets_with_fuzzy(data_dict, query)
+    lst = prepare_list(data_dict, query, goal_query)
+    if lst:
+        target_synsets, resolved_start_word = [data_dict[lst["roots"][0]]], ""
+    else:
+        target_synsets, resolved_start_word = find_target_synsets_with_fuzzy(data_dict, query)
     if not target_synsets:
         goal_offsets_missing_x = []
         if goal_query:
@@ -1136,9 +1290,16 @@ def main():
             goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
 
+        if lst:
+            goal_offsets, resolved_goal_word = lst["goals"], ""
+
         if new_filter_config.get("mode") == "auto":
             is_auto_mode = True
-            if not goal_offsets:
+            if lst:
+                auto_status, auto_path = lst["first_status"], lst["first_path"]
+                focused_offset = auto_path[-1]
+                edges.update(lst["path_edges"])
+            elif not goal_offsets:
                 auto_status = "GOAL_NOT_FOUND"
                 auto_path = [target_offset]
             else:
@@ -1180,7 +1341,7 @@ def main():
 
             visited_down = set()
             visited_up = set()
-            for path_node in auto_path:
+            for path_node in (lst["path_nodes"] if lst else auto_path):
                 traverse_downward_expand(
                     data_dict, path_node, edges, 1, expand_level,
                     visited_down, dropdown_options, expand_snapshot
@@ -1196,6 +1357,10 @@ def main():
             )
         else:
             build_family_tree_edges_new_filter(data_dict, target_offset, edges, new_filter_config, dropdown_options, expand_snapshot)
+            if lst:
+                for root in lst["roots"][1:]:
+                    build_family_tree_edges_new_filter(data_dict, root, edges, new_filter_config, dropdown_options, expand_snapshot)
+                edges.update(lst["path_edges"])  # keep every X-Y connection visible
     else:
         max_children = parse_limit(sys.argv[3]) if len(sys.argv) > 3 else None
         max_grandchildren = parse_limit(sys.argv[4]) if len(sys.argv) > 4 else None
@@ -1244,11 +1409,18 @@ def main():
                     proof_path_edges.update(p_edges)
                     is_proved = True
 
+    proven_x = set()
+    if lst:
+        all_nodes.update(lst["roots"])
+        for x_off, y_off in lst["proven"]:
+            proven_x.add(x_off)
+            proof_path_edges.update(get_proof_path_edges(edges, y_off, x_off))
+
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         if node_id == focused_offset and node_id in goal_offsets:
             dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C8E6C9" color="#00C853" penwidth=3]')
-        elif is_proved and node_id == target_offset:
+        elif (node_id in proven_x) if lst else (is_proved and node_id == target_offset):
             dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFCDD2" color="#E53935" penwidth=3]')
         elif node_id == focused_offset:
             dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFE0B2" penwidth=2]')
@@ -1265,6 +1437,9 @@ def main():
                 false_path_edges.add((u, v))
             elif (v, u) in edges:
                 false_path_edges.add((v, u))
+
+    if lst:
+        false_path_edges = lst["false_edges"] & edges
 
     sorted_edges = sorted(list(edges), key=lambda x: (str(x[0]), str(x[1])), reverse=True)
 
@@ -1326,7 +1501,9 @@ def main():
         print(f"SIBLINGS|{','.join(focused_siblings)}")
         print("NAV_END")
 
-        print_evidence_block(evidence_steps)
+        print_evidence_block(lst["evidence"] if lst else evidence_steps)
+        if lst:
+            print(lst["summary"])
 
         if auto_advance_snapshot is not None:
             print("AUTO_SNAPSHOT_START")

@@ -2534,6 +2534,197 @@
     "MemberDomainTopic": [],
     "MemberDomainRegion": [],
     "MemberDomainUsage": []
+  },
+  {
+    "Offset": "02121620",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "cat",
+      "true_cat"
+    ],
+    "Gloss": "feline mammal usually having thick soft fur and no ability to roar: domestic cats; wildcats",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "แมว"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "02120997",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "02121808",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02124623",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "02121808",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "domestic_cat",
+      "house_cat",
+      "Felis_domesticus",
+      "Felis_catus"
+    ],
+    "Gloss": "any domesticated member of the genus Felis",
+    "ThaiWordsCount": "2",
+    "ThaiWords": [
+      "แมว",
+      "แมวบ้าน"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "02121620",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "01317541",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "02122298",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02122430",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02122510",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02122725",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02122878",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123045",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123159",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123242",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123394",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123478",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123597",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02123917",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02124075",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02124157",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02124313",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "02124484",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [
+      {
+        "Target": "02121234",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+      {
+        "Target": "07995365",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
   }
 ]
 

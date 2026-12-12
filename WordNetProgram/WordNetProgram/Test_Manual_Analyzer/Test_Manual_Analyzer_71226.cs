@@ -590,52 +590,227 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         // BUILD MAIN FORM LAYOUT
         // ==========================================
+        // ==========================================
+        // UI THEME (colors, fonts, reusable control styles)
+        // ==========================================
+        private static class Ui
+        {
+            public static readonly Color Accent = Color.FromArgb(37, 99, 235);
+            public static readonly Color AccentHover = Color.FromArgb(29, 78, 216);
+            public static readonly Color AccentPressed = Color.FromArgb(30, 64, 175);
+            public static readonly Color AccentSoft = Color.FromArgb(219, 234, 254);
+            public static readonly Color AccentWash = Color.FromArgb(239, 246, 255);
+            public static readonly Color AccentDisabled = Color.FromArgb(147, 197, 253);
+            public static readonly Color Canvas = Color.FromArgb(243, 245, 248);
+            public static readonly Color Border = Color.FromArgb(221, 225, 231);
+            public static readonly Color RowLine = Color.FromArgb(240, 241, 243);
+            public static readonly Color Hover = Color.FromArgb(243, 244, 246);
+            public static readonly Color Pressed = Color.FromArgb(229, 231, 235);
+            public static readonly Color Text = Color.FromArgb(31, 41, 55);
+            public static readonly Color Muted = Color.FromArgb(107, 114, 128);
+            public static readonly Color Success = Color.FromArgb(22, 128, 61);
+            public static readonly Color Danger = Color.FromArgb(185, 28, 28);
+
+            // Segoe UI for interface text; Leelawadee UI renders Thai cleanly. Falls back to Tahoma.
+            public static readonly string UiFamily = PickFont("Segoe UI", "Tahoma");
+            public static readonly string ThaiFamily = PickFont("Leelawadee UI", "Leelawadee", "Tahoma");
+
+            private static string PickFont(params string[] names)
+            {
+                foreach (string name in names)
+                {
+                    using (Font probe = new Font(name, 9f))
+                    {
+                        if (string.Equals(probe.Name, name, StringComparison.OrdinalIgnoreCase))
+                            return name;
+                    }
+                }
+                return names[names.Length - 1];
+            }
+
+            public static Font F(float size, FontStyle style = FontStyle.Regular) => new Font(UiFamily, size, style);
+            public static Font Th(float size, FontStyle style = FontStyle.Regular) => new Font(ThaiFamily, size, style);
+        }
+
+        // Extra layout controls added by the UI redesign
+        private SplitContainer splitMain;
+        private Panel pnlProofAccent;
+        private Label lblResultCaption;
+        private Button btZoomReset;
+        private Label lblGraphEmpty;
+        private Font trailHeaderFont;
+        private int lastTrailWidth = -1;
+        private const int TrailTextLeft = 24;
+
+        // Height for buttons and input boxes, measured from the real fonts so it
+        // grows with Windows display scaling (125%, 150%, 175% ...)
+        private static int ControlHeight()
+        {
+            using (Font ui = Ui.F(9.5f, FontStyle.Bold))
+            using (Font th = Ui.Th(10.5f))
+                return Math.Max(ui.Height, th.Height) + 16;
+        }
+
+        // Converts a size designed at 100% scaling to the current screen's scaling
+        private int Dpi(int px) => (int)Math.Round(px * this.DeviceDpi / 96.0);
+
+        private static Button MakeButton(string text, bool primary)
+        {
+            Button b = new Button
+            {
+                Text = text,
+                AutoSize = true,                       // widen to fit the text instead of hiding it
+                AutoSizeMode = AutoSizeMode.GrowOnly,
+                MinimumSize = new Size(0, ControlHeight()),
+                Padding = new Padding(8, 0, 8, 0),
+                TextAlign = ContentAlignment.MiddleCenter,
+                FlatStyle = FlatStyle.Flat,
+                Cursor = Cursors.Hand,
+                UseVisualStyleBackColor = false,
+                Font = Ui.F(9.5f, primary ? FontStyle.Bold : FontStyle.Regular),
+                BackColor = primary ? Ui.Accent : Color.White,
+                ForeColor = primary ? Color.White : Ui.Text,
+                Margin = new Padding(0)
+            };
+            b.FlatAppearance.BorderSize = primary ? 0 : 1;
+            b.FlatAppearance.BorderColor = Ui.Border;
+            b.FlatAppearance.MouseOverBackColor = primary ? Ui.AccentHover : Ui.Hover;
+            b.FlatAppearance.MouseDownBackColor = primary ? Ui.AccentPressed : Ui.Pressed;
+            return b;
+        }
+
+        // Borderless TextBox inside a 1px frame that turns blue while focused
+        private static Panel WrapInput(TextBox tb, string placeholder)
+        {
+            tb.BorderStyle = BorderStyle.None;
+            tb.Dock = DockStyle.Fill;
+            tb.Font = Ui.Th(10.5f);
+            tb.ForeColor = Ui.Text;
+            tb.BackColor = Color.White;
+            tb.PlaceholderText = placeholder;
+
+            int height = ControlHeight();
+            int topPad = Math.Max(2, (height - 2 - tb.PreferredHeight) / 2);
+
+            Panel inner = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(9, topPad, 9, 0), Cursor = Cursors.IBeam };
+            Panel outer = new Panel { Height = height, Dock = DockStyle.Fill, BackColor = Ui.Border, Padding = new Padding(1), Margin = new Padding(0) };
+            inner.Controls.Add(tb);
+            outer.Controls.Add(inner);
+
+            tb.Enter += (s, e) => outer.BackColor = Ui.Accent;
+            tb.Leave += (s, e) => outer.BackColor = Ui.Border;
+            inner.Click += (s, e) => tb.Focus();
+            return outer;
+        }
+
+        // Radio button drawn as one half of a segmented toggle
+        private static void StyleSegment(RadioButton rb)
+        {
+            rb.Appearance = Appearance.Button;
+            rb.FlatStyle = FlatStyle.Flat;
+            rb.AutoSize = false;
+            rb.Height = ControlHeight();
+            rb.Dock = DockStyle.Fill;
+            rb.Margin = new Padding(0);
+            rb.TextAlign = ContentAlignment.MiddleCenter;
+            rb.Font = Ui.F(9f);
+            rb.Cursor = Cursors.Hand;
+            rb.UseVisualStyleBackColor = false;
+            rb.FlatAppearance.BorderColor = Ui.Border;
+            rb.FlatAppearance.CheckedBackColor = Ui.Accent;
+
+            void Sync()
+            {
+                rb.BackColor = rb.Checked ? Ui.Accent : Color.White;
+                rb.ForeColor = rb.Checked ? Color.White : Ui.Text;
+                rb.FlatAppearance.MouseOverBackColor = rb.Checked ? Ui.AccentHover : Ui.Hover;
+            }
+            rb.CheckedChanged += (s, e) => Sync();
+            Sync();
+        }
+
+        private static Label MakeFieldLabel(string text)
+        {
+            return new Label
+            {
+                Text = text,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,            // vertically centred in its row
+                Font = Ui.F(9f, FontStyle.Bold),
+                ForeColor = Ui.Text,
+                Margin = new Padding(0, 0, 10, 0)
+            };
+        }
+
+        // A TableLayoutPanel whose rows and columns size themselves to their contents
+        private static TableLayoutPanel MakeGrid(int columns)
+        {
+            return new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = columns,
+                RowCount = 1,
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+        }
+
         private void InitializeManualLayout()
         {
             this.SuspendLayout();
 
             this.Text = "Sentence Analyzer (X is Y / ก เป็น ข) - WordNet";
-            this.Size = new Size(1280, 820);
-            this.MinimumSize = new Size(1050, 700);
+            this.Size = new Size(Dpi(1320), Dpi(840));
+            this.MinimumSize = new Size(Dpi(1050), Dpi(700));
             this.StartPosition = FormStartPosition.CenterScreen;
             this.BackColor = Color.White;
-            this.Font = new Font("Tahoma", 9f);
+            this.Font = new Font("Tahoma", 9f);   // kept: the Entities and Filter tabs are laid out for this font
+
+            trailHeaderFont = Ui.F(8f, FontStyle.Bold);
 
             // ------------------------------------------
-            // LEFT SIDEBAR (390px)
+            // LEFT SIDEBAR (resizable through splitMain)
             // ------------------------------------------
             pnlLeft = new Panel
             {
-                Dock = DockStyle.Left,
-                Width = 390,
-                BackColor = Color.FromArgb(248, 249, 251),
-                BorderStyle = BorderStyle.FixedSingle
+                Dock = DockStyle.Fill,
+                BackColor = Ui.Canvas
             };
 
-            // 1. Sentence Input Panel
+            // 1. Input card (every row sizes itself to its text)
             pnlSentenceInput = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 185,
-                Padding = new Padding(10),
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                Padding = new Padding(14, 10, 14, 12),
                 BackColor = Color.White
             };
 
+            TableLayoutPanel tlpInput = new TableLayoutPanel
+            {
+                Dock = DockStyle.Top,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                ColumnCount = 2,
+                BackColor = Color.White,
+                Margin = new Padding(0)
+            };
+            tlpInput.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));          // field labels
+            tlpInput.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));    // inputs
+
             Label lblSentence = new Label
             {
-                Text = "Sentence (e.g., สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?):",
-                Location = new Point(10, 8),
-                Size = new Size(365, 18),
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(45, 45, 45)
+                Text = "Ask a question",
+                AutoSize = true,
+                Font = Ui.F(11f, FontStyle.Bold),
+                ForeColor = Ui.Text,
+                Margin = new Padding(0, 0, 0, 6)
             };
 
-            tbSentence = new TextBox
-            {
-                Location = new Point(10, 29),
-                Size = new Size(215, 24),
-                Font = new Font("Tahoma", 9.5f)
-            };
+            tbSentence = new TextBox();
             tbSentence.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
@@ -645,159 +820,199 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 }
             };
 
-            btAnalyze = new Button
-            {
-                Text = "Analyze",
-                Location = new Point(231, 28),
-                Size = new Size(76, 26),
-                BackColor = Color.FromArgb(30, 110, 200),
-                ForeColor = Color.White,
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
-                Cursor = Cursors.Hand
-            };
-            btAnalyze.FlatAppearance.BorderSize = 0;
+            btAnalyze = MakeButton("Analyze", primary: true);
+            btAnalyze.Dock = DockStyle.Fill;
+            btAnalyze.Margin = new Padding(6, 0, 0, 0);
             btAnalyze.Click += BtAnalyze_Click;
-
-            btReset = new Button
+            // Shows progress without touching the analysis code, which already toggles Enabled
+            btAnalyze.EnabledChanged += (s, e) =>
             {
-                Text = "Reset",
-                Location = new Point(312, 28),
-                Size = new Size(64, 26),
-                BackColor = Color.FromArgb(240, 240, 240),
-                ForeColor = Color.FromArgb(45, 45, 45),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Tahoma", 8.5f),
-                Cursor = Cursors.Hand
+                btAnalyze.Text = btAnalyze.Enabled ? "Analyze" : "Analyzing…";
+                btAnalyze.BackColor = btAnalyze.Enabled ? Ui.Accent : Ui.AccentDisabled;
             };
-            btReset.FlatAppearance.BorderColor = Color.Silver;
+
+            btReset = MakeButton("Reset", primary: false);
+            btReset.Dock = DockStyle.Fill;
+            btReset.Margin = new Padding(6, 0, 0, 0);
             btReset.Click += BtReset_Click;
 
-            Label lblX = new Label
-            {
-                Text = "Start (X):",
-                Location = new Point(10, 66),
-                Size = new Size(65, 20),
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold)
-            };
-            tbNodeX = new TextBox
-            {
-                Location = new Point(78, 63),
-                Size = new Size(298, 23),
-                Font = new Font("Tahoma", 9f)
-            };
+            TableLayoutPanel rowSentence = MakeGrid(3);
+            rowSentence.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            rowSentence.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            rowSentence.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            rowSentence.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            rowSentence.Controls.Add(WrapInput(tbSentence, "เช่น สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?"), 0, 0);
+            rowSentence.Controls.Add(btAnalyze, 1, 0);
+            rowSentence.Controls.Add(btReset, 2, 0);
 
-            Label lblY = new Label
+            Label lblDivider = new Label
             {
-                Text = "Goal (Y):",
-                Location = new Point(10, 96),
-                Size = new Size(65, 20),
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold)
-            };
-            tbNodeY = new TextBox
-            {
-                Location = new Point(78, 93),
-                Size = new Size(298, 23),
-                Font = new Font("Tahoma", 9f)
-            };
-
-            Label lblMode = new Label
-            {
-                Text = "Mode:",
-                Location = new Point(10, 130),
-                Size = new Size(50, 20),
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold)
-            };
-            rbManual = new RadioButton
-            {
-                Text = "Manual (Arrow Keys)",
-                Location = new Point(78, 128),
+                Text = "OR ENTER X AND Y DIRECTLY",
                 AutoSize = true,
-                Checked = true,
-                Font = new Font("Tahoma", 8.5f)
-            };
-            rbAuto = new RadioButton
-            {
-                Text = "Auto (Shortest Path)",
-                Location = new Point(78, 152),
-                AutoSize = true,
-                Enabled = true,
-                Font = new Font("Tahoma", 8.5f)
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.Muted,
+                Margin = new Padding(0, 12, 0, 6)
             };
 
-            Panel sep1 = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.Gainsboro };
+            tbNodeX = new TextBox();
+            tbNodeY = new TextBox();
+            Panel inputX = WrapInput(tbNodeX, "word(s), e.g. สุนัขและมาร์ซูเปียล");
+            Panel inputY = WrapInput(tbNodeY, "category, e.g. สัตว์");
+            inputX.Margin = new Padding(0, 0, 0, 8);
+            inputY.Margin = new Padding(0, 0, 0, 8);
 
-            pnlSentenceInput.Controls.AddRange(new Control[]
-            {
-                lblSentence, tbSentence, btAnalyze, btReset,
-                lblX, tbNodeX, lblY, tbNodeY,
-                lblMode, rbManual, rbAuto, sep1
-            });
+            // Short labels so both halves of the toggle fit at any display scaling
+            rbManual = new RadioButton { Text = "Manual", Checked = true };
+            rbAuto = new RadioButton { Text = "Auto", Enabled = true };
+            StyleSegment(rbManual);
+            StyleSegment(rbAuto);
+            ToolTip modeTips = new ToolTip();
+            modeTips.SetToolTip(rbManual, "Step through the graph with the arrow keys");
+            modeTips.SetToolTip(rbAuto, "Find the shortest Is-A path automatically");
 
-            // 2. Proof Status Banner
+            TableLayoutPanel rowMode = MakeGrid(2);
+            rowMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            rowMode.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            rowMode.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            rowMode.Controls.Add(rbManual, 0, 0);
+            rowMode.Controls.Add(rbAuto, 1, 0);
+
+            tlpInput.RowCount = 6;
+            for (int r = 0; r < 6; r++) tlpInput.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+
+            tlpInput.Controls.Add(lblSentence, 0, 0);
+            tlpInput.SetColumnSpan(lblSentence, 2);
+            tlpInput.Controls.Add(rowSentence, 0, 1);
+            tlpInput.SetColumnSpan(rowSentence, 2);
+            tlpInput.Controls.Add(lblDivider, 0, 2);
+            tlpInput.SetColumnSpan(lblDivider, 2);
+            tlpInput.Controls.Add(MakeFieldLabel("Start (X)"), 0, 3);
+            tlpInput.Controls.Add(inputX, 1, 3);
+            tlpInput.Controls.Add(MakeFieldLabel("Goal (Y)"), 0, 4);
+            tlpInput.Controls.Add(inputY, 1, 4);
+            tlpInput.Controls.Add(MakeFieldLabel("Mode"), 0, 5);
+            tlpInput.Controls.Add(rowMode, 1, 5);
+
+            Panel sep1 = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border };
+            pnlSentenceInput.Controls.Add(tlpInput);
+            pnlSentenceInput.Controls.Add(sep1);
+
+            // 2. Result card (colored accent strip + answer + detail line)
             pnlProofStatus = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 96,
-                Padding = new Padding(10, 8, 10, 8),
+                Height = 90,
                 BackColor = Color.FromArgb(245, 245, 245)
+            };
+
+            pnlProofAccent = new Panel { Dock = DockStyle.Left, Width = 5, BackColor = Ui.Muted };
+
+            lblResultCaption = new Label
+            {
+                Text = "RESULT",
+                Location = new Point(18, 10),
+                AutoSize = true,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.Muted
             };
 
             lblProofStatus = new Label
             {
                 Text = "สวัสดีครับ! พิมพ์คำถามได้เลย เช่น \"สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรือเปล่า?\"",
-                Location = new Point(10, 8),
+                Location = new Point(18, 28),
                 AutoSize = true,
-                MaximumSize = new Size(366, 0),
-                Font = new Font("Tahoma", 9f, FontStyle.Bold),
+                MaximumSize = new Size(360, 0),
+                UseMnemonic = false,
+                Font = Ui.Th(10.5f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(70, 70, 70)
             };
 
             lblStepCount = new Label
             {
                 Text = "Steps: 0",
-                Location = new Point(10, 56),
+                Location = new Point(18, 60),
                 AutoSize = true,
-                MaximumSize = new Size(366, 0),
-                Font = new Font("Tahoma", 8.5f),
-                ForeColor = Color.DimGray
+                MaximumSize = new Size(360, 0),
+                UseMnemonic = false,
+                Font = Ui.Th(9f),
+                ForeColor = Ui.Muted
             };
 
-            Panel sep2 = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.Gainsboro };
-            pnlProofStatus.Controls.AddRange(new Control[] { lblProofStatus, lblStepCount, sep2 });
+            Panel sep2 = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border };
+            pnlProofStatus.Controls.AddRange(new Control[] { lblResultCaption, lblProofStatus, lblStepCount, pnlProofAccent, sep2 });
+            pnlProofStatus.Resize += (s, e) => AdjustProofBannerLayout();
             AdjustProofBannerLayout();
 
-            // 3. Proof Trail Panel (Evidence-Based Analysis + Traversal Trail)
+            // 3. Evidence & proof trail (owner-drawn, wrapped, color-coded)
             pnlProofTrail = new Panel
             {
                 Dock = DockStyle.Top,
-                Height = 140,
-                Padding = new Padding(10, 6, 10, 6),
+                Height = Dpi(210),
+                Padding = new Padding(14, 8, 14, 10),
                 BackColor = Color.White
             };
 
+            Panel trailHeader = new Panel { Dock = DockStyle.Top, Height = 26, BackColor = Color.White };
             Label lblTrailHeader = new Label
             {
-                Text = "Evidence-Based Analysis & Proof Trail:",
-                Dock = DockStyle.Top,
-                Height = 20,
-                Font = new Font("Tahoma", 8.5f, FontStyle.Bold),
-                ForeColor = Color.FromArgb(55, 55, 55)
+                Text = "Evidence & proof trail",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = Ui.F(9.5f, FontStyle.Bold),
+                ForeColor = Ui.Text
             };
+            LinkLabel lnkCopyTrail = new LinkLabel
+            {
+                Text = "Copy",
+                Dock = DockStyle.Right,
+                Width = 48,
+                TextAlign = ContentAlignment.MiddleRight,
+                Font = Ui.F(9f),
+                LinkColor = Ui.Accent,
+                ActiveLinkColor = Ui.AccentPressed,
+                LinkBehavior = LinkBehavior.HoverUnderline
+            };
+            lnkCopyTrail.LinkClicked += (s, e) =>
+            {
+                if (lstProofPath.Items.Count == 0) return;
+                string text = string.Join(Environment.NewLine, lstProofPath.Items.Cast<object>().Select(i => i.ToString()));
+                Clipboard.SetText(text);
+            };
+            trailHeader.Controls.Add(lblTrailHeader);
+            trailHeader.Controls.Add(lnkCopyTrail);
 
             lstProofPath = new ListBox
             {
                 Dock = DockStyle.Fill,
-                BorderStyle = BorderStyle.FixedSingle,
-                Font = new Font("Tahoma", 8.5f),
-                HorizontalScrollbar = true,
+                BorderStyle = BorderStyle.None,
+                Font = Ui.Th(9f),
+                ForeColor = Ui.Text,
+                DrawMode = DrawMode.OwnerDrawVariable,
+                HorizontalScrollbar = false,
                 IntegralHeight = false
             };
+            lstProofPath.MeasureItem += LstProofPath_MeasureItem;
+            lstProofPath.DrawItem += LstProofPath_DrawItem;
+            lstProofPath.SizeChanged += (s, e) => RefreshTrailItemHeights();
 
-            pnlProofTrail.Controls.Add(lstProofPath);
-            pnlProofTrail.Controls.Add(lblTrailHeader);
+            Panel trailFrame = new Panel { Dock = DockStyle.Fill, BackColor = Ui.Border, Padding = new Padding(1) };
+            trailFrame.Controls.Add(lstProofPath);
 
-            // 4. Existing Tabs (Entities + Filter)
+            pnlProofTrail.Controls.Add(trailFrame);
+            pnlProofTrail.Controls.Add(trailHeader);
+
+            // Drag this bar to give the proof trail more or less room
+            Splitter trailSplitter = new Splitter
+            {
+                Dock = DockStyle.Top,
+                Height = 6,
+                BackColor = Ui.Canvas,
+                MinSize = 110,
+                MinExtra = 160,
+                Cursor = Cursors.HSplit
+            };
+
+            // 4. Existing tabs (Entities + Filter)
             tabControl1 = new TabControl
             {
                 Dock = DockStyle.Fill,
@@ -810,12 +1025,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             // Add in Dock order (Fill first, then Top panels from bottom to top)
             pnlLeft.Controls.Add(tabControl1);
+            pnlLeft.Controls.Add(trailSplitter);
             pnlLeft.Controls.Add(pnlProofTrail);
             pnlLeft.Controls.Add(pnlProofStatus);
             pnlLeft.Controls.Add(pnlSentenceInput);
 
             // ------------------------------------------
-            // RIGHT PANEL (Graph + Bottom Toolbar)
+            // RIGHT PANEL (toolbar + graph + legend)
             // ------------------------------------------
             pnlRight = new Panel
             {
@@ -825,30 +1041,72 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             pnlGraphToolbar = new Panel
             {
-                Dock = DockStyle.Bottom,
-                Height = 44,
-                BackColor = Color.FromArgb(245, 245, 245),
-                Padding = new Padding(10, 7, 10, 7)
+                Dock = DockStyle.Top,
+                Height = ControlHeight() + 18,
+                BackColor = Color.White,
+                Padding = new Padding(16, 8, 12, 8)
             };
-            Panel toolbarBorder = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Color.Gainsboro };
 
-            btZoomIn = CreateToolbarButton("Zoom In (+)", 10);
-            btZoomIn.Click += btZoomIn_Click;
+            Label lblGraphTitle = new Label
+            {
+                Text = "Hypernym graph",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = Ui.F(11f, FontStyle.Bold),
+                ForeColor = Ui.Text
+            };
 
-            btZoomOut = CreateToolbarButton("Zoom Out (-)", 112);
+            btZoomOut = MakeButton("−", primary: false);
+            btZoomOut.Size = new Size(34, 32);
+            btZoomOut.Font = Ui.F(11f, FontStyle.Bold);
             btZoomOut.Click += btZoomOut_Click;
 
-            btRevealPicInFolder = CreateToolbarButton("Reveal SVG", 218);
+            btZoomReset = MakeButton("100%", primary: false);
+            btZoomReset.Size = new Size(58, 32);
+            btZoomReset.Margin = new Padding(4, 0, 4, 0);
+            btZoomReset.Click += (s, e) =>
+            {
+                if (svgViewer != null && svgViewer.Visible) { zoomFactor = 1.0; ApplyZoom(); }
+            };
+
+            btZoomIn = MakeButton("+", primary: false);
+            btZoomIn.Size = new Size(34, 32);
+            btZoomIn.Font = Ui.F(11f, FontStyle.Bold);
+            btZoomIn.Click += btZoomIn_Click;
+
+            btRevealPicInFolder = MakeButton("Reveal SVG", primary: false);
+            btRevealPicInFolder.Size = new Size(96, 32);
+            btRevealPicInFolder.Margin = new Padding(14, 0, 0, 0);
             btRevealPicInFolder.Click += btRevealPicInFolder_Click;
 
-            btFullScreen = CreateToolbarButton("Full Screen (F)", 320);
-            btFullScreen.Width = 115;
+            btFullScreen = MakeButton("Full screen (F)", primary: false);
+            btFullScreen.Size = new Size(116, 32);
+            btFullScreen.Margin = new Padding(6, 0, 0, 0);
             btFullScreen.Click += (s, e) => OpenGraphFullScreen();
 
-            pnlGraphToolbar.Controls.AddRange(new Control[]
+            ToolTip tips = new ToolTip();
+            tips.SetToolTip(btZoomOut, "Zoom out");
+            tips.SetToolTip(btZoomReset, "Reset zoom to 100%");
+            tips.SetToolTip(btZoomIn, "Zoom in");
+            tips.SetToolTip(btRevealPicInFolder, "Show the SVG file in Explorer");
+            tips.SetToolTip(btFullScreen, "Open the graph full screen (press F)");
+
+            FlowLayoutPanel toolbarButtons = new FlowLayoutPanel
             {
-                btZoomIn, btZoomOut, btRevealPicInFolder, btFullScreen, toolbarBorder
-            });
+                Dock = DockStyle.Right,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                BackColor = Color.White,
+                Padding = new Padding(0, 1, 0, 0)
+            };
+            toolbarButtons.Controls.AddRange(new Control[] { btZoomOut, btZoomReset, btZoomIn, btRevealPicInFolder, btFullScreen });
+
+            Panel toolbarBorder = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Ui.Border };
+            pnlGraphToolbar.Controls.Add(lblGraphTitle);
+            pnlGraphToolbar.Controls.Add(toolbarButtons);
+            pnlGraphToolbar.Controls.Add(toolbarBorder);
 
             pbGraph = new Panel
             {
@@ -857,30 +1115,243 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 AutoScroll = true
             };
 
+            lblGraphEmpty = new Label
+            {
+                Text = "The graph appears here after you analyze a sentence.\nกราฟจะแสดงที่นี่หลังจากกด Analyze",
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = Ui.Th(11f),
+                ForeColor = Ui.Muted,
+                BackColor = Color.White
+            };
+            pbGraph.Controls.Add(lblGraphEmpty);
+
             pnlRight.Controls.Add(pbGraph);
+            pnlRight.Controls.Add(BuildGraphLegend());
             pnlRight.Controls.Add(pnlGraphToolbar);
 
-            this.Controls.Add(pnlRight);
-            this.Controls.Add(pnlLeft);
+            // ------------------------------------------
+            // RESIZABLE SPLIT: sidebar | graph
+            // ------------------------------------------
+            splitMain = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                Orientation = Orientation.Vertical,
+                FixedPanel = FixedPanel.Panel1,
+                SplitterWidth = 6,
+                BackColor = Ui.Border,
+                TabStop = false
+            };
+            splitMain.Panel1.BackColor = Ui.Canvas;
+            splitMain.Panel2.BackColor = Color.White;
+            splitMain.Panel1.Controls.Add(pnlLeft);
+            splitMain.Panel2.Controls.Add(pnlRight);
+
+            this.Controls.Add(splitMain);
+
+            // SplitContainer sizes can only be set once the form has its real width
+            this.Load += (s, e) =>
+            {
+                try
+                {
+                    // Distance first: setting a minimum larger than the current distance throws
+                    splitMain.SplitterDistance = Dpi(430);
+                    splitMain.Panel1MinSize = Dpi(340);
+                    splitMain.Panel2MinSize = Dpi(420);
+                }
+                catch (Exception)
+                {
+                    // Window too narrow for the preferred split: keep the default position
+                }
+            };
 
             this.ResumeLayout(true);
         }
 
-        private Button CreateToolbarButton(string text, int left)
+        private Panel BuildGraphLegend()
         {
-            Button btn = new Button
+            Panel legend = new Panel
+            {
+                Dock = DockStyle.Bottom,
+                Height = Ui.F(8.5f).Height + 18,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(14, 0, 14, 0)
+            };
+            Panel topBorder = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Ui.Border };
+
+            FlowLayoutPanel items = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                BackColor = Ui.Canvas,
+                Padding = new Padding(0, 8, 0, 0)
+            };
+
+            items.Controls.Add(MakeLegendItem("Start (X)", Color.FromArgb(255, 205, 210), Color.FromArgb(229, 57, 53), false));
+            items.Controls.Add(MakeLegendItem("Goal (Y)", Color.FromArgb(200, 230, 201), Color.FromArgb(0, 200, 83), false));
+            items.Controls.Add(MakeLegendItem("Proof path", Color.Empty, Color.FromArgb(0, 200, 83), true));
+            items.Controls.Add(MakeLegendItem("Others (+n) = hidden nodes", Color.FromArgb(249, 249, 249), Color.FromArgb(150, 150, 150), false));
+
+            legend.Controls.Add(items);
+            legend.Controls.Add(topBorder);
+            return legend;
+        }
+
+        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine)
+        {
+            FlowLayoutPanel item = new FlowLayoutPanel
+            {
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                FlowDirection = FlowDirection.LeftToRight,
+                WrapContents = false,
+                Margin = new Padding(0, 0, 18, 0),
+                BackColor = Ui.Canvas
+            };
+
+            Panel swatch = new Panel { Size = new Size(isLine ? 22 : 14, 14), Margin = new Padding(0, 2, 6, 0), BackColor = Ui.Canvas };
+            swatch.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                if (isLine)
+                {
+                    using (Pen pen = new Pen(stroke, 3f))
+                        e.Graphics.DrawLine(pen, 1, swatch.Height / 2, swatch.Width - 2, swatch.Height / 2);
+                }
+                else
+                {
+                    Rectangle r = new Rectangle(1, 1, swatch.Width - 3, swatch.Height - 3);
+                    using (SolidBrush brush = new SolidBrush(fill)) e.Graphics.FillRectangle(brush, r);
+                    using (Pen pen = new Pen(stroke, 1.5f)) e.Graphics.DrawRectangle(pen, r);
+                }
+            };
+
+            Label lbl = new Label
             {
                 Text = text,
-                Location = new Point(left, 8),
-                Size = new Size(96, 28),
-                BackColor = Color.White,
-                ForeColor = Color.FromArgb(40, 40, 40),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Tahoma", 8.5f),
-                Cursor = Cursors.Hand
+                AutoSize = true,
+                Font = Ui.F(8.5f),
+                ForeColor = Ui.Muted,
+                Margin = new Padding(0, 1, 0, 0)
             };
-            btn.FlatAppearance.BorderColor = Color.Silver;
+
+            item.Controls.Add(swatch);
+            item.Controls.Add(lbl);
+            return item;
+        }
+
+        // Kept for compatibility with any other code that still builds toolbar buttons this way
+        private Button CreateToolbarButton(string text, int left)
+        {
+            Button btn = MakeButton(text, primary: false);
+            btn.Location = new Point(left, 8);
+            btn.Size = new Size(96, 28);
             return btn;
+        }
+
+        // ==========================================
+        // PROOF TRAIL RENDERING (owner-drawn ListBox)
+        // ==========================================
+        private static bool IsTrailHeader(string text) => text.StartsWith("===", StringComparison.Ordinal);
+
+        private static string TrailDisplayText(string text) => IsTrailHeader(text) ? text.Trim('=', ' ') : text;
+
+        private static Color TrailMarkerColor(string text)
+        {
+            string t = text.ToUpperInvariant();
+            if (t.StartsWith("✖") || t.Contains("NOT FOUND") || t.Contains("INVALID") || t.Contains("NOT PROVIDED")
+                || t.Contains("CANNOT ") || t.Contains(": FALSE") || t.Contains("NOT CONNECTED"))
+                return Ui.Danger;
+            if (t.StartsWith("✔") || t.Contains("VERIFIED") || t.Contains("FOUND") || t.Contains(": TRUE"))
+                return Ui.Success;
+            return Ui.Accent;
+        }
+
+        private int TrailTextWidth(bool header)
+        {
+            int width = lstProofPath.Width - SystemInformation.VerticalScrollBarWidth - (header ? 16 : TrailTextLeft + 8);
+            return Math.Max(60, width);
+        }
+
+        private void LstProofPath_MeasureItem(object sender, MeasureItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstProofPath.Items.Count) return;
+
+            string raw = lstProofPath.Items[e.Index]?.ToString() ?? string.Empty;
+            bool header = IsTrailHeader(raw);
+            Font font = header ? trailHeaderFont : lstProofPath.Font;
+
+            Size size = TextRenderer.MeasureText(
+                e.Graphics,
+                TrailDisplayText(raw),
+                font,
+                new Size(TrailTextWidth(header), int.MaxValue),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl);
+
+            // A ListBox row can be at most 255px tall
+            e.ItemHeight = Math.Min(255, size.Height + (header ? 14 : 10));
+        }
+
+        private void LstProofPath_DrawItem(object sender, DrawItemEventArgs e)
+        {
+            if (e.Index < 0 || e.Index >= lstProofPath.Items.Count) return;
+
+            string raw = lstProofPath.Items[e.Index]?.ToString() ?? string.Empty;
+            bool header = IsTrailHeader(raw);
+            bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            Color marker = TrailMarkerColor(raw);
+
+            Color back = selected ? Ui.AccentSoft : header ? Ui.Canvas : Color.White;
+            using (SolidBrush brush = new SolidBrush(back))
+                e.Graphics.FillRectangle(brush, e.Bounds);
+
+            Rectangle textRect;
+            Color fore;
+            Font font;
+            if (header)
+            {
+                font = trailHeaderFont;
+                bool hasVerdict = raw.Contains(": TRUE") || raw.Contains(": FALSE");
+                fore = hasVerdict ? marker : Ui.Muted;
+                textRect = new Rectangle(e.Bounds.Left + 8, e.Bounds.Top + 7, TrailTextWidth(true), e.Bounds.Height - 9);
+            }
+            else
+            {
+                font = lstProofPath.Font;
+                fore = Ui.Text;
+                e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+                using (SolidBrush dot = new SolidBrush(marker))
+                    e.Graphics.FillEllipse(dot, e.Bounds.Left + 9, e.Bounds.Top + 9, 7, 7);
+                textRect = new Rectangle(e.Bounds.Left + TrailTextLeft, e.Bounds.Top + 5, TrailTextWidth(false), e.Bounds.Height - 7);
+            }
+
+            TextRenderer.DrawText(
+                e.Graphics,
+                TrailDisplayText(raw),
+                font,
+                textRect,
+                fore,
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl);
+
+            using (Pen line = new Pen(Ui.RowLine))
+                e.Graphics.DrawLine(line, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+        }
+
+        // Row heights are cached by the ListBox, so re-measure when the sidebar width changes
+        private void RefreshTrailItemHeights()
+        {
+            if (lstProofPath == null || lstProofPath.Width == lastTrailWidth) return;
+            lastTrailWidth = lstProofPath.Width;
+            if (lstProofPath.Items.Count == 0) return;
+
+            int top = lstProofPath.TopIndex;
+            object[] items = lstProofPath.Items.Cast<object>().ToArray();
+            lstProofPath.BeginUpdate();
+            lstProofPath.Items.Clear();
+            lstProofPath.Items.AddRange(items);
+            lstProofPath.TopIndex = Math.Min(Math.Max(0, top), items.Length - 1);
+            lstProofPath.EndUpdate();
         }
 
         // ==========================================
@@ -1236,25 +1707,49 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
 
+        private bool adjustingBanner = false;
+
         private void AdjustProofBannerLayout()
         {
-            if (pnlProofStatus == null || lblProofStatus == null || lblStepCount == null) return;
+            if (pnlProofStatus == null || lblProofStatus == null || lblStepCount == null || adjustingBanner) return;
 
-            lblStepCount.Top = lblProofStatus.Bottom + 6;
-            pnlProofStatus.Height = lblStepCount.Bottom + 9;
+            adjustingBanner = true;
+            try
+            {
+                int textLeft = 18;
+                int textWidth = Math.Max(120, pnlProofStatus.ClientSize.Width - textLeft - 14);
+
+                if (lblResultCaption != null) lblResultCaption.Location = new Point(textLeft, 10);
+
+                int statusTop = lblResultCaption != null ? lblResultCaption.Bottom + 3 : 10;
+                lblProofStatus.MaximumSize = new Size(textWidth, 0);
+                lblProofStatus.Location = new Point(textLeft, statusTop);
+
+                lblStepCount.MaximumSize = new Size(textWidth, 0);
+                lblStepCount.Location = new Point(textLeft, lblProofStatus.Bottom + 5);
+
+                int height = lblStepCount.Bottom + 12;
+                if (pnlProofStatus.Height != height) pnlProofStatus.Height = height;
+            }
+            finally
+            {
+                adjustingBanner = false;
+            }
         }
 
         private void SetProofBanner(Color backColor, Color foreColor, string statusText, string stepText)
         {
             pnlProofStatus.SuspendLayout();
             pnlProofStatus.BackColor = backColor;
+            if (pnlProofAccent != null) pnlProofAccent.BackColor = foreColor;
+            if (lblResultCaption != null) lblResultCaption.ForeColor = foreColor;
             lblProofStatus.ForeColor = foreColor;
             lblProofStatus.Text = statusText;
             lblStepCount.Text = string.IsNullOrEmpty(autoCorrectedHint)
                 ? stepText
                 : $"{autoCorrectedHint} | {stepText}";
-            AdjustProofBannerLayout();
             pnlProofStatus.ResumeLayout(true);
+            AdjustProofBannerLayout();
         }
 
         // ==========================================
@@ -1288,12 +1783,27 @@ namespace WordNetProgram.Test_Manual_Analyzer
             lstProofPath.TopIndex = 0;
         }
 
+        private string[] listResult = null;   // set when X or Y is a list
+
         private void UpdateProofStateAfterRender(bool recordStep)
         {
             if (string.IsNullOrEmpty(currentGoalY) || string.IsNullOrEmpty(currentFocusedOffset))
                 return;
 
             bool isThaiMode = IsCurrentQueryThai();
+
+            if (listResult != null)
+            {
+                bool ok = listResult[1] == "1";
+                isProved = ok;
+                DisplayEvidenceInTrail();
+                SetProofBanner(
+                    ok ? Color.FromArgb(232, 245, 233) : Color.FromArgb(255, 235, 238),
+                    ok ? Color.FromArgb(27, 94, 32) : Color.FromArgb(183, 28, 28),
+                    FormatAnswerResponse(ok, listResult[4], listResult[5]),
+                    $"Proved {listResult[2]}/{listResult[3]} pair(s)");
+                return;
+            }
 
             // AUTO MODE (Shortest-Path BFS)
             if (rbAuto != null && rbAuto.Checked && !string.IsNullOrEmpty(lastAutoStatus))
@@ -1491,7 +2001,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlArrowButtons = new Panel
             {
                 Size = new Size(panelWidth, panelHeight),
-                Location = new Point(pnlRight.ClientSize.Width - panelWidth - 16, 12),
+                Location = new Point(pnlRight.ClientSize.Width - panelWidth - 16, (pnlGraphToolbar?.Height ?? 0) + 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = Color.FromArgb(245, 245, 245),
                 BorderStyle = BorderStyle.FixedSingle
@@ -1849,6 +2359,10 @@ namespace WordNetProgram.Test_Manual_Analyzer
             focusedSiblings.Clear();
             lastAutoStatus = string.Empty;
             lastAutoPath.Clear();
+
+            listResult = pythonOutput
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault(l => l.StartsWith("LIST_RESULT|"))?.Split('|');
 
             if (!pythonOutput.Contains("NAV_START")) return;
 
@@ -2254,6 +2768,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 else if (output.Contains("POLYSEMY_START"))
                 {
                     List<string> options = new List<string>();
+                    string polysemyTerm = null;
                     string[] lines = output.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                     bool capture = false;
 
@@ -2267,6 +2782,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
                                 string resolved = line.Substring("RESOLVED_X|".Length).Trim();
                                 ApplyResolvedWordCorrections(resolved, string.Empty);
                             }
+                            else if (line.StartsWith("POLYSEMY_TERM|"))
+                            {
+                                // Set only when X is a list (e.g. "สุนัขและlancelet"): names
+                                // just the ambiguous word, so the rest of the list is left alone.
+                                polysemyTerm = line.Substring("POLYSEMY_TERM|".Length).Trim();
+                            }
                             else
                             {
                                 options.Add(line);
@@ -2275,11 +2796,44 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         if (line == "POLYSEMY_START") capture = true;
                     }
 
-                    string chosenOffset = ShowPolysemyDialog(options, currentStartX);
+                    string dialogTitle = polysemyTerm ?? currentStartX;
+                    string chosenOffset = ShowPolysemyDialog(options, dialogTitle);
                     if (!string.IsNullOrEmpty(chosenOffset))
                     {
-                        tbNodeX.Text = chosenOffset;
-                        await RunPythonBackendAsync(chosenOffset, isInitialStart: isInitialStart, recordStep: recordStep);
+                        string nextQuery;
+                        if (polysemyTerm != null)
+                        {
+                            // Substitute only the ambiguous word in place, keeping the
+                            // rest of the X list (and its connectors) exactly as typed.
+                            // Build from the query just sent (not the original text), so
+                            // meanings already chosen for earlier words are kept.
+                            string baseQuery = string.IsNullOrEmpty(query) ? currentStartX : query;
+                            int idx = baseQuery.IndexOf(polysemyTerm, StringComparison.OrdinalIgnoreCase);
+                            nextQuery = idx >= 0
+                                ? baseQuery.Substring(0, idx) + chosenOffset + baseQuery.Substring(idx + polysemyTerm.Length)
+                                : baseQuery.Replace(polysemyTerm.Replace(" ", "_"), chosenOffset);
+
+                            // Never re-ask with an unchanged query: that would repeat the same prompt forever
+                            if (string.Equals(nextQuery, baseQuery, StringComparison.Ordinal))
+                            {
+                                SetProofBanner(
+                                    Color.FromArgb(255, 248, 225),
+                                    Color.FromArgb(130, 85, 0),
+                                    $"Could not apply the meaning chosen for '{polysemyTerm}'. Try typing its offset ({chosenOffset}) in Start (X) instead.",
+                                    "Stopped to avoid asking again");
+                                return;
+                            }
+
+                            // Remember the partly resolved list for the next meaning prompt
+                            currentStartX = nextQuery;
+                        }
+                        else
+                        {
+                            tbNodeX.Text = chosenOffset;
+                            nextQuery = chosenOffset;
+                        }
+
+                        await RunPythonBackendAsync(nextQuery, isInitialStart: isInitialStart, recordStep: recordStep);
                     }
                 }
                 else if (output.Contains("SUCCESS:"))
@@ -3974,7 +4528,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 svgViewer = new WebBrowser { Dock = DockStyle.Fill, ScrollBarsEnabled = true, ScriptErrorsSuppressed = true };
                 svgViewer.PreviewKeyDown += (s, args) => { if (args.KeyCode == Keys.F) OpenGraphFullScreen(); };
+                svgViewer.VisibleChanged += (s, args) => { if (lblGraphEmpty != null) lblGraphEmpty.Visible = !svgViewer.Visible; };
                 pbGraph.Controls.Add(svgViewer);
+                svgViewer.BringToFront();
             }
         }
 
@@ -3996,7 +4552,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         html, body {{ height: 100%; width: 100%; margin: 0; padding: 0; background-color: #FFFFFF; }}
         table {{ width: 100%; height: 100%; border-collapse: collapse; }}
         td {{ text-align: center; vertical-align: middle; }}
-        svg {{ display: inline-block; }}
+        svg {{ display: inline-block; margin: 16px; }}
     </style>
 </head>
 <body><table><tr><td>{svgContent}</td></tr></table></body>
@@ -4005,6 +4561,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 File.WriteAllText(htmlFilePath, htmlContent, new UTF8Encoding(false));
                 currentHtmlFilePath = htmlFilePath;
                 zoomFactor = 1.0;
+                UpdateZoomLabel();
 
                 svgViewer.Visible = true;
                 svgViewer.Navigate(new Uri(htmlFilePath));
@@ -4017,29 +4574,233 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         private string ShowPolysemyDialog(List<string> options, string originalQuery)
         {
+            // Keep each option's original text so the returned offset is always the chosen one
+            var meanings = options
+                .Select(o => new { Option = o, Parts = o.Split('|') })
+                .Where(m => m.Parts.Length >= 4)
+                .ToList();
+            if (meanings.Count == 0) return null;
+
             using (Form prompt = new Form())
             {
-                prompt.Width = 800;
-                prompt.Height = 400;
-                prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
-                prompt.Text = $"Multiple meanings found for '{originalQuery}'";
+                prompt.Text = $"Choose a meaning for '{originalQuery}'";
+                prompt.Size = new Size(Dpi(680), Dpi(560));
+                prompt.MinimumSize = new Size(Dpi(520), Dpi(380));
+                prompt.FormBorderStyle = FormBorderStyle.Sizable;
                 prompt.StartPosition = FormStartPosition.CenterParent;
                 prompt.MaximizeBox = false;
+                prompt.MinimizeBox = false;
+                prompt.ShowInTaskbar = false;
+                prompt.KeyPreview = true;
+                prompt.BackColor = Color.White;
+                prompt.Font = Ui.F(9.5f);
 
-                Label lbl = new Label { Left = 20, Top = 10, Width = 740, Text = "Please select the specific meaning for Start (X):" };
-                ListBox listBox = new ListBox { Left = 20, Top = 40, Width = 740, Height = 260, HorizontalScrollbar = true };
-                foreach (string opt in options)
+                // Header
+                Panel header = new Panel { Dock = DockStyle.Top, Height = 78, BackColor = Color.White, Padding = new Padding(20, 14, 20, 8) };
+                Label lblTitle = new Label
                 {
-                    string[] parts = opt.Split('|');
-                    if (parts.Length >= 4) listBox.Items.Add($"[{parts[0]}] {parts[1]} | Thai: {parts[2]} | {parts[3]}");
+                    Text = $"Which meaning of '{originalQuery}' do you mean?",
+                    Dock = DockStyle.Top,
+                    AutoSize = false,
+                    UseMnemonic = false,
+                    Font = Ui.Th(13f, FontStyle.Bold),
+                    ForeColor = Ui.Text
+                };
+                Label lblSub = new Label
+                {
+                    Text = $"'{originalQuery}' belongs to {meanings.Count} synsets. Pick one to use as Start (X). Double-click a card to choose it.",
+                    Dock = DockStyle.Top,
+                    UseMnemonic = false,
+                    Font = Ui.Th(9.5f),
+                    ForeColor = Ui.Muted
+                };
+                lblTitle.Height = lblTitle.Font.Height + 8;
+                header.Controls.Add(lblSub);
+                header.Controls.Add(lblTitle);
+
+                // Footer
+                Panel footer = new Panel { Dock = DockStyle.Bottom, Height = ControlHeight() + 28, BackColor = Color.White, Padding = new Padding(20, 13, 20, 13) };
+                Panel footerBorder = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = Ui.Border };
+                Button btnOk = MakeButton("Use this meaning", primary: true);
+                btnOk.Size = new Size(150, 36);
+                btnOk.Enabled = false;
+                btnOk.BackColor = Ui.AccentDisabled;
+                btnOk.DialogResult = DialogResult.OK;
+                Button btnCancel = MakeButton("Cancel", primary: false);
+                btnCancel.Size = new Size(96, 36);
+                btnCancel.Margin = new Padding(0, 0, 8, 0);
+                btnCancel.DialogResult = DialogResult.Cancel;
+
+                FlowLayoutPanel footerButtons = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Right,
+                    AutoSize = true,
+                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                    FlowDirection = FlowDirection.LeftToRight,
+                    WrapContents = false,
+                    BackColor = Color.White
+                };
+                footerButtons.Controls.Add(btnCancel);
+                footerButtons.Controls.Add(btnOk);
+                footer.Controls.Add(footerButtons);
+                footer.Controls.Add(footerBorder);
+
+                // Scrollable list of meaning cards
+                FlowLayoutPanel list = new FlowLayoutPanel
+                {
+                    Dock = DockStyle.Fill,
+                    AutoScroll = true,
+                    FlowDirection = FlowDirection.TopDown,
+                    WrapContents = false,
+                    BackColor = Ui.Canvas,
+                    Padding = new Padding(18, 12, 18, 6)
+                };
+
+                List<Panel> cards = new List<Panel>();
+                int selected = -1;
+
+                void SelectCard(int index)
+                {
+                    selected = index;
+                    for (int k = 0; k < cards.Count; k++)
+                    {
+                        cards[k].BackColor = k == index ? Ui.AccentWash : Color.White;
+                        foreach (Control c in cards[k].Controls)
+                            if (!(c.Tag is string tag && tag == "badge")) c.BackColor = cards[k].BackColor;
+                        cards[k].Invalidate();
+                    }
+                    btnOk.Enabled = index >= 0;
+                    btnOk.BackColor = index >= 0 ? Ui.Accent : Ui.AccentDisabled;
+                    if (index >= 0) list.ScrollControlIntoView(cards[index]);
                 }
 
-                Button confirmation = new Button { Text = "Select", Left = 660, Width = 100, Top = 315, DialogResult = DialogResult.OK };
-                prompt.Controls.AddRange(new Control[] { lbl, listBox, confirmation });
-                prompt.AcceptButton = confirmation;
+                for (int i = 0; i < meanings.Count; i++)
+                {
+                    string[] p = meanings[i].Parts;
+                    int index = i;
 
-                if (prompt.ShowDialog() == DialogResult.OK && listBox.SelectedIndex != -1)
-                    return options[listBox.SelectedIndex].Split('|')[0];
+                    Panel card = new Panel { BackColor = Color.White, Margin = new Padding(0, 0, 0, 10), Padding = new Padding(16, 12, 16, 14), Cursor = Cursors.Hand };
+
+                    Label lblOffset = new Label
+                    {
+                        Text = p[0].Trim(),
+                        AutoSize = true,
+                        Tag = "badge",
+                        Font = new Font("Consolas", 9f),
+                        BackColor = Ui.AccentSoft,
+                        ForeColor = Ui.Accent,
+                        Padding = new Padding(5, 2, 5, 2)
+                    };
+                    Label lblWords = new Label { Text = p[1].Trim(), UseMnemonic = false, Font = Ui.Th(10.5f, FontStyle.Bold), ForeColor = Ui.Text };
+                    Label lblThai = new Label
+                    {
+                        Text = string.IsNullOrWhiteSpace(p[2]) ? "Thai: –" : "Thai: " + p[2].Trim(),
+                        UseMnemonic = false,
+                        Font = Ui.Th(10f),
+                        ForeColor = Ui.Text
+                    };
+                    Label lblGloss = new Label
+                    {
+                        Text = string.Join("|", p.Skip(3)).Trim(),
+                        UseMnemonic = false,
+                        Font = Ui.Th(9.5f),
+                        ForeColor = Ui.Muted
+                    };
+
+                    card.Controls.Add(lblOffset);
+                    card.Controls.Add(lblWords);
+                    card.Controls.Add(lblThai);
+                    card.Controls.Add(lblGloss);
+
+                    card.Paint += (s, e) =>
+                    {
+                        bool isSelected = index == selected;
+                        Rectangle r = new Rectangle(0, 0, card.Width - 1, card.Height - 1);
+                        using (Pen pen = new Pen(isSelected ? Ui.Accent : Ui.Border, isSelected ? 2f : 1f))
+                        {
+                            if (isSelected) r.Inflate(-1, -1);
+                            e.Graphics.DrawRectangle(pen, r);
+                        }
+                    };
+
+                    foreach (Control c in new Control[] { card, lblOffset, lblWords, lblThai, lblGloss })
+                    {
+                        c.Cursor = Cursors.Hand;
+                        c.Click += (s, e) => SelectCard(index);
+                        c.DoubleClick += (s, e) =>
+                        {
+                            SelectCard(index);
+                            prompt.DialogResult = DialogResult.OK;
+                        };
+                    }
+
+                    cards.Add(card);
+                    list.Controls.Add(card);
+                }
+
+                void FitLabel(Label l, int maxWidth)
+                {
+                    l.AutoSize = false;
+                    Size s = TextRenderer.MeasureText(l.Text, l.Font, new Size(maxWidth, int.MaxValue),
+                        TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.TextBoxControl);
+                    l.Size = new Size(maxWidth, s.Height + 4);
+                }
+
+                void LayoutCards()
+                {
+                    int cardWidth = Math.Max(300, list.ClientSize.Width - list.Padding.Horizontal - SystemInformation.VerticalScrollBarWidth);
+                    list.SuspendLayout();
+                    foreach (Panel card in cards)
+                    {
+                        Label lblOffset = (Label)card.Controls[0];
+                        Label lblWords = (Label)card.Controls[1];
+                        Label lblThai = (Label)card.Controls[2];
+                        Label lblGloss = (Label)card.Controls[3];
+                        int left = card.Padding.Left;
+                        int inner = cardWidth - card.Padding.Horizontal;
+
+                        lblOffset.Location = new Point(left, card.Padding.Top + 1);
+                        FitLabel(lblWords, Math.Max(80, inner - lblOffset.PreferredWidth - 10));
+                        lblWords.Location = new Point(left + lblOffset.PreferredWidth + 10, card.Padding.Top - 1);
+
+                        FitLabel(lblThai, inner);
+                        lblThai.Location = new Point(left, Math.Max(lblWords.Bottom, lblOffset.Top + lblOffset.PreferredHeight) + 6);
+
+                        FitLabel(lblGloss, inner);
+                        lblGloss.Location = new Point(left, lblThai.Bottom + 2);
+
+                        card.Size = new Size(cardWidth, lblGloss.Bottom + card.Padding.Bottom);
+                    }
+                    list.ResumeLayout(true);
+                }
+
+                void LayoutHeader()
+                {
+                    int width = Math.Max(200, header.ClientSize.Width - header.Padding.Horizontal);
+                    FitLabel(lblSub, width);
+                    header.Height = header.Padding.Top + lblTitle.Height + lblSub.Height + header.Padding.Bottom;
+                }
+
+                list.Resize += (s, e) => LayoutCards();
+                header.Resize += (s, e) => { if (header.Width > 0) LayoutHeader(); };
+                prompt.Shown += (s, e) => LayoutHeader();
+                prompt.Shown += (s, e) => LayoutCards();
+
+                // Keyboard: Up/Down move between cards, Enter confirms, Esc cancels
+                prompt.KeyDown += (s, e) =>
+                {
+                    if (e.KeyCode == Keys.Down) { SelectCard(Math.Min(cards.Count - 1, selected + 1)); e.Handled = true; }
+                    else if (e.KeyCode == Keys.Up) { SelectCard(Math.Max(0, selected - 1)); e.Handled = true; }
+                };
+
+                prompt.Controls.Add(list);
+                prompt.Controls.Add(footer);
+                prompt.Controls.Add(header);
+                prompt.AcceptButton = btnOk;
+                prompt.CancelButton = btnCancel;
+
+                if (prompt.ShowDialog(this) == DialogResult.OK && selected >= 0)
+                    return meanings[selected].Option.Split('|')[0];
             }
             return null;
         }
@@ -4048,6 +4809,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
         {
             if (svgViewer?.Document?.Body != null)
                 svgViewer.Document.Body.Style = $"zoom: {Math.Round(zoomFactor * 100)}%;";
+            UpdateZoomLabel();
+        }
+
+        private void UpdateZoomLabel()
+        {
+            if (btZoomReset != null) btZoomReset.Text = $"{Math.Round(zoomFactor * 100)}%";
         }
 
         private void btZoomIn_Click(object sender, EventArgs e)
@@ -4093,10 +4860,11 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     Size = new Size(190, 36),
                     Location = new Point(Screen.PrimaryScreen.Bounds.Width - 210, 20),
                     Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                    BackColor = Color.FromArgb(45, 45, 45),
+                    BackColor = Ui.Text,
                     ForeColor = Color.White,
                     FlatStyle = FlatStyle.Flat,
-                    Font = new Font("Tahoma", 9.5f, FontStyle.Bold)
+                    Cursor = Cursors.Hand,
+                    Font = Ui.F(9.5f, FontStyle.Bold)
                 };
                 btExit.Click += (s, args) => fullScreenForm.Close();
 
