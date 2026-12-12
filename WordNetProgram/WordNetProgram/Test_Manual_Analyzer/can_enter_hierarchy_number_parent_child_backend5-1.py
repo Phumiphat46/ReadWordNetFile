@@ -19,6 +19,7 @@ def load_json_data(filename):
 def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     matches = []
 
+    # Clean extra spaces and create underscore versions (e.g., "hot dog" -> "hot_dog")
     query_clean = " ".join(query.strip().split())
     query_underscore = query_clean.replace(" ", "_")
 
@@ -26,15 +27,18 @@ def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     query_underscore_lower = query_underscore.lower()
 
     for entry in data_dict.values():
+        # 1. Match by exact offset
         if entry["Offset"] == query_clean:
             matches.append(entry)
             continue
 
+        # 2. Match English words (checks both "hot dog" and "hot_dog" case-insensitively)
         eng_words_lower = [w.lower() for w in entry.get("Words", [])]
         if query_lower in eng_words_lower or query_underscore_lower in eng_words_lower:
             matches.append(entry)
             continue
 
+        # 3. Match Thai words (checks both with space and with underscore)
         thai_words = entry.get("ThaiWords", [])
         if query_clean in thai_words or query_underscore in thai_words:
             matches.append(entry)
@@ -43,6 +47,7 @@ def find_target_synsets_with_fuzzy(data_dict, query, min_similarity=0.78):
     if matches:
         return matches, query_clean
 
+    # 4. Fuzzy fallback when user makes a minor spelling mistake in X or Y
     if len(query_clean) < 2:
         return [], query_clean
 
@@ -90,6 +95,9 @@ def find_target_synsets(data_dict, query):
     return matches
 
 
+# ==========================================
+# EVIDENCE-BASED ANALYSIS HELPERS
+# ==========================================
 def format_synset_brief(data_dict, offset):
     entry = data_dict.get(offset)
     if not entry:
@@ -746,6 +754,7 @@ def build_auto_advance_snapshot(data_dict, target_offset, auto_status, auto_path
             if d_steps > 1:
                 anc_depths[u_steps] = d_steps - 1
 
+    # Populate dropdown_options for the snapped Advance Filter layers so pickers are ready immediately
     sim_anc_cfg = {}
     for lvl in range(1, anc_layers + 1):
         sim_anc_cfg[str(lvl)] = {
@@ -1068,6 +1077,7 @@ def main():
         if req_focused and req_focused in data_dict:
             focused_offset = req_focused
 
+        # Resolve Goal (Y) query into matching synset offsets (with fuzzy typo recovery)
         if goal_query:
             goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
