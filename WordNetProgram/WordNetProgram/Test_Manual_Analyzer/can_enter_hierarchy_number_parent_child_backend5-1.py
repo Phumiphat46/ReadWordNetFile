@@ -922,6 +922,60 @@ def find_shortest_path_bfs(data_dict, start_offset, goal_offsets, direction="up"
 
     return None
 
+def find_lca_branch_path(data_dict, start_offset, goal_offsets):
+    # 1. Collect shortest strictly-upward paths from X to all of its ancestors
+    anc_paths_from_x = {start_offset: [start_offset]}
+    queue = deque([start_offset])
+
+    while queue:
+        curr = queue.popleft()
+        curr_path = anc_paths_from_x[curr]
+        entry = data_dict.get(curr)
+        if not entry:
+            continue
+        for h in entry.get("Hypernyms", []):
+            parent = h["Target"]
+            if parent in data_dict and parent not in anc_paths_from_x:
+                anc_paths_from_x[parent] = curr_path + [parent]
+                queue.append(parent)
+
+    # 2. Collect shortest strictly-upward paths from Y (goal_offsets) to all of its ancestors
+    anc_paths_from_y = {}
+    queue = deque()
+    for g in goal_offsets:
+        if g in data_dict and g not in anc_paths_from_y:
+            anc_paths_from_y[g] = [g]
+            queue.append(g)
+
+    while queue:
+        curr = queue.popleft()
+        curr_path = anc_paths_from_y[curr]
+        entry = data_dict.get(curr)
+        if not entry:
+            continue
+        for h in entry.get("Hypernyms", []):
+            parent = h["Target"]
+            if parent in data_dict and parent not in anc_paths_from_y:
+                anc_paths_from_y[parent] = curr_path + [parent]
+                queue.append(parent)
+
+    # 3. Find common ancestors and pick the one with the shortest total taxonomic path
+    common_ancestors = set(anc_paths_from_x.keys()) & set(anc_paths_from_y.keys())
+    if not common_ancestors:
+        return None
+
+    best_lca = min(
+        common_ancestors,
+        key=lambda anc: (
+            len(anc_paths_from_x[anc]) + len(anc_paths_from_y[anc]),
+            len(anc_paths_from_x[anc]),
+            anc
+        )
+    )
+
+    up_part = anc_paths_from_x[best_lca]                         # [X, ..., LCA]
+    down_part = list(reversed(anc_paths_from_y[best_lca]))[1:]   # [child_of_LCA, ..., Y]
+    return up_part + down_part
 
 def parse_limit(arg):
     try:
@@ -1104,13 +1158,13 @@ def main():
                         for i in range(len(down_path) - 1):
                             edges.add((down_path[i], down_path[i + 1]))
                     else:
-                        both_path = find_shortest_path_bfs(data_dict, target_offset, goal_offsets, direction="both")
-                        if both_path:
+                        branch_path = find_lca_branch_path(data_dict, target_offset, goal_offsets)
+                        if branch_path:
                             auto_status = "FALSE_BRANCH"
-                            auto_path = both_path
-                            focused_offset = both_path[-1]
-                            for i in range(len(both_path) - 1):
-                                u, v = both_path[i], both_path[i + 1]
+                            auto_path = branch_path
+                            focused_offset = branch_path[-1]
+                            for i in range(len(branch_path) - 1):
+                                u, v = branch_path[i], branch_path[i + 1]
                                 u_parents = {h["Target"] for h in data_dict.get(u, {}).get("Hypernyms", [])}
                                 if v in u_parents:
                                     edges.add((v, u))

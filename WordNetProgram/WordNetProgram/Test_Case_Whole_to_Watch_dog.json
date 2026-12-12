@@ -408,6 +408,11 @@
         "Target": "00004258",
         "POS": "n",
         "SourceTarget": "0000"
+      },
+	  {
+        "Target": "00021939",
+        "POS": "n",
+        "SourceTarget": "0000"
       }
     ],
     "InstanceHypernyms": [],
@@ -455,6 +460,71 @@
         "Target": "00784215",
         "POS": "a",
         "SourceTarget": "0103"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+    {
+    "Offset": "00021939",
+    "LexFileNum": "03",
+    "SynsetType": "n",
+    "Words": [
+      "artifact",
+      "artefact"
+    ],
+    "Gloss": "a man-made object taken as a whole",
+    "ThaiWordsCount": "3",
+    "ThaiWords": [
+      "สิ่งของ",
+      "สิ่งประดิษฐ์",
+      "สิ่งที่มนุษย์ประดิษฐ์ขึ้น"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [
+      {
+        "Target": "00019128",
+        "POS": "n",
+        "SourceTarget": "0101"
+      }
+    ],
+    "Hypernyms": [
+      {
+        "Target": "00003553",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "03575240",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "02986740",
+        "POS": "a",
+        "SourceTarget": "0202"
+      },
+      {
+        "Target": "02986740",
+        "POS": "a",
+        "SourceTarget": "0101"
       }
     ],
     "DomainTopic": [],
@@ -694,6 +764,11 @@
       },
       {
         "Target": "01314663",
+        "POS": "n",
+        "SourceTarget": "0000"
+      },
+	  {
+        "Target": "01317541",
         "POS": "n",
         "SourceTarget": "0000"
       }
@@ -2052,6 +2127,52 @@
     "MemberDomainUsage": []
   },
   {
+    "Offset": "01317541",
+    "LexFileNum": "05",
+    "SynsetType": "n",
+    "Words": [
+      "domestic_animal",
+      "domesticated_animal"
+    ],
+    "Gloss": "any of various animals that have been tamed and made fit for a human environment",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สัตว์เลี้ยง"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00015388",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "02084071",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
     "Offset": "02084071",
     "LexFileNum": "05",
     "SynsetType": "n",
@@ -2196,6 +2317,217 @@
     "MeronymsPart": [],
     "Attributes": [],
     "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "03575240",
+    "LexFileNum": "06",
+    "SynsetType": "n",
+    "Words": [
+      "instrumentality",
+      "instrumentation"
+    ],
+    "Gloss": "an artifact (or system of artifacts) that is instrumental in accomplishing some end",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "สิ่งที่ประดิษฐ์ขึ้นเพื่อใช้งาน"
+    ],
+    "ThaiWordsSource": "Dhanon",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "00021939",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "03563967",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "02340543",
+        "POS": "v",
+        "SourceTarget": "0201"
+      },
+      {
+        "Target": "01196775",
+        "POS": "a",
+        "SourceTarget": "0102"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "03563967",
+    "LexFileNum": "06",
+    "SynsetType": "n",
+    "Words": [
+      "implement"
+    ],
+    "Gloss": "instrumentation (a piece of equipment or tool) used to effect an end",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "อุปกรณ์"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "03575240",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "04608567",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "01196775",
+        "POS": "a",
+        "SourceTarget": "0101"
+      },
+      {
+        "Target": "02408965",
+        "POS": "v",
+        "SourceTarget": "0101"
+      }
+    ],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "04608567",
+    "LexFileNum": "06",
+    "SynsetType": "n",
+    "Words": [
+      "writing_implement"
+    ],
+    "Gloss": "an implement that is used to write",
+    "ThaiWordsCount": "3",
+    "ThaiWords": [
+      "อุปกรณ์ที่ใช้เขียน",
+      "อุปกรณ์การเขียน",
+      "เครื่องเขียน"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "03563967",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [
+      {
+        "Target": "03906997",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [],
+    "Attributes": [],
+    "DerivationallyRelated": [],
+    "DomainTopic": [],
+    "DomainRegion": [],
+    "DomainUsage": [],
+    "MemberDomainTopic": [],
+    "MemberDomainRegion": [],
+    "MemberDomainUsage": []
+  },
+  {
+    "Offset": "03906997",
+    "LexFileNum": "06",
+    "SynsetType": "n",
+    "Words": [
+      "pen"
+    ],
+    "Gloss": "a writing implement with a point from which ink flows",
+    "ThaiWordsCount": "1",
+    "ThaiWords": [
+      "ปากกา"
+    ],
+    "ThaiWordsSource": "OMW",
+    "Antonyms": [],
+    "Hypernyms": [
+      {
+        "Target": "04608567",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Hyponyms": [],
+    "InstanceHypernyms": [],
+    "InstanceHyponyms": [],
+    "HolonymsMember": [],
+    "HolonymsSubstance": [],
+    "HolonymsPart": [],
+    "MeronymsMember": [],
+    "MeronymsSubstance": [],
+    "MeronymsPart": [
+      {
+        "Target": "03823111",
+        "POS": "n",
+        "SourceTarget": "0000"
+      }
+    ],
+    "Attributes": [],
+    "DerivationallyRelated": [
+      {
+        "Target": "01698271",
+        "POS": "v",
+        "SourceTarget": "0103"
+      }
+    ],
     "DomainTopic": [],
     "DomainRegion": [],
     "DomainUsage": [],
