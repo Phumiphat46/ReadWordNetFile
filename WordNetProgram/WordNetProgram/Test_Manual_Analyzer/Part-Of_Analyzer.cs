@@ -129,6 +129,21 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private List<string> focusedChildren = new List<string>();
         private List<string> focusedSiblings = new List<string>();
 
+        // Left / Right ring. A node can belong to several parents (Europe is a part of Eurasia AND West),
+        // but the backend lists the siblings of the node focused NOW: Asia only sees Eurasia's parts,
+        // North America only West's. So after a sideways step we keep the ring of the node we started
+        // from, and Left / Right walk the same full ring in both directions. Up / Down starts a new one.
+        private List<string> sidewaysRing = new List<string>();
+        private string sidewaysRingRoot = string.Empty;
+        private bool lastMoveSideways = false;
+
+        private List<string> SiblingRing()
+        {
+            if (lastMoveSideways && sidewaysRingRoot == currentRootOffset && sidewaysRing.Contains(currentFocusedOffset))
+                return sidewaysRing;
+            return focusedSiblings;
+        }
+
         // Expand / Advance Filter State
         private int lastExpandSnapshotLevel = 0;
         private readonly Dictionary<int, HashSet<string>> lastExpandAncSelected = new Dictionary<int, HashSet<string>>();
@@ -2286,7 +2301,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     break;
                 case ArrowDirectionKP.Right:
                 case ArrowDirectionKP.Left:
-                    if (focusedSiblings.Count <= 1 || focusedSiblings.IndexOf(currentFocusedOffset) < 0) return;
+                    if (SiblingRing().Count <= 1 || SiblingRing().IndexOf(currentFocusedOffset) < 0) return;
                     break;
             }
 
@@ -2307,6 +2322,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             switch (direction)
             {
                 case ArrowDirectionKP.Down:
+                    lastMoveSideways = false;
                     nextFocused = focusedChildren[0];
                     nextDepth = currentFocusDepth + 1;
 
@@ -2352,6 +2368,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     break;
 
                 case ArrowDirectionKP.Up:
+                    lastMoveSideways = false;
                     nextFocused = !string.IsNullOrEmpty(selectedParentOffset) ? selectedParentOffset : focusedParents[0];
                     nextDepth = currentFocusDepth - 1;
 
@@ -2373,12 +2390,16 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
                 case ArrowDirectionKP.Right:
                 case ArrowDirectionKP.Left:
-                    int idx = focusedSiblings.IndexOf(currentFocusedOffset);
+                    List<string> ring = SiblingRing();
+                    int idx = ring.IndexOf(currentFocusedOffset);
                     int nextIdx = (direction == ArrowDirectionKP.Right)
-                        ? (idx + 1) % focusedSiblings.Count
-                        : (idx - 1 + focusedSiblings.Count) % focusedSiblings.Count;
+                        ? (idx + 1) % ring.Count
+                        : (idx - 1 + ring.Count) % ring.Count;
 
-                    nextFocused = focusedSiblings[nextIdx];
+                    nextFocused = ring[nextIdx];
+                    sidewaysRing = new List<string>(ring);   // keep walking this ring (see SiblingRing)
+                    sidewaysRingRoot = currentRootOffset;
+                    lastMoveSideways = true;
 
                     if (currentLateralAncestorLevel > 0 && currentLateralDepth > 0)
                     {
@@ -2435,6 +2456,51 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     }
                     break;
             }
+
+            if (string.IsNullOrEmpty(nextFocused)) return;
+
+            currentFocusedOffset = nextFocused;
+            currentFocusDepth = nextDepth;
+            currentLateralAncestorLevel = nextLateralAncLevel;
+            currentLateralDepth = nextLateralDepth;
+            proofSteps++;
+
+            isRunningBackend = true;
+            btAnalyze.Enabled = false;
+            this.Cursor = Cursors.WaitCursor;
+
+            try
+            {
+                await RunPythonBackendAsync(lastRenderedQuery, recordStep: true);
+            }
+            finally
+            {
+                isRunningBackend = false;
+                btAnalyze.Enabled = true;
+                this.Cursor = Cursors.Default;
+            }
+        }
+
+        private async Task FocusNodeFromGraphClickAsync(string offset)
+        {
+            if (isRunningBackend || string.IsNullOrEmpty(currentRootOffset)) return;
+            if (string.IsNullOrEmpty(offset) || offset == currentFocusedOffset) return;
+            if (!TryLocateNodeInGraph(offset, out int clickDepth, out int clickLateralLevel, out int clickLateralDepth)) return;
+
+            if (rbAuto != null && rbAuto.Checked)
+            {
+                TransitionFromAutoToAdvanceFilter();
+            }
+            else if (isBasicExpandMode)
+            {
+                SnapshotExpandModeToAdvanceFilter();
+            }
+
+            string nextFocused = offset;
+            int nextDepth = clickDepth;
+            int nextLateralAncLevel = clickLateralLevel;
+            int nextLateralDepth = clickLateralDepth;
+            lastMoveSideways = false;
 
             if (string.IsNullOrEmpty(nextFocused)) return;
 
@@ -4690,12 +4756,144 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         // SVG VIEWER, ZOOM, POLYSEMY & FULL SCREEN
         // ==========================================
+        // ==========================================
+        // CLICK A SYNSET IN THE GRAPH = MOVE THE FOCUS THERE
+        // The graph page (GraphClickScript) asks for https://focus.wordnet.local/<offset> when a synset box
+        // is clicked. That navigation is cancelled here and the focus moves to the clicked synset, the same
+        // way the arrow keys move it (filter state, Manual-mode steps and the result box included).
+        // ==========================================
+        private const string GraphClickHost = "focus.wordnet.local";
+
+        // Pointer cursor and a thicker outline on synset boxes (the "Others (+n)" boxes are not clickable)
+        private const string GraphClickStyle = @"
+        g.wn-click { cursor: pointer; }
+        g.wn-click:hover path, g.wn-click:hover polygon { stroke-width: 3px; }
+";
+
+        private const string GraphClickScript = @"<script>
+(function () {
+    function synsetId(node) {
+        var t = node.getElementsByTagName('title')[0];
+        var id = t ? (t.textContent || '') : '';
+        return /^\d{8}$/.test(id) ? id : null;
+    }
+    function nodeOf(el) {
+        while (el && el.nodeType === 1) {
+            var c = el.getAttribute('class');
+            if (c && (' ' + c + ' ').indexOf(' node ') >= 0) return el;
+            el = el.parentNode;
+        }
+        return null;
+    }
+    var groups = document.getElementsByTagName('g');
+    for (var i = 0; i < groups.length; i++) {
+        if (groups[i].getAttribute('class') === 'node' && synsetId(groups[i]))
+            groups[i].setAttribute('class', 'node wn-click');
+    }
+    document.onclick = function (e) {
+        e = e || window.event;
+        var n = nodeOf(e.target || e.srcElement);
+        var id = n ? synsetId(n) : null;
+        if (id) window.location.href = 'https://focus.wordnet.local/' + id;
+    };
+})();
+</script>";
+
+        private static string GraphClickOffset(Uri url)
+        {
+            if (url == null || !string.Equals(url.Host, GraphClickHost, StringComparison.OrdinalIgnoreCase)) return null;
+            string offset = url.AbsolutePath.Trim('/');
+            return Regex.IsMatch(offset, @"^\d{8}$") ? offset : null;
+        }
+
+        private async void SvgViewer_Navigating(object sender, WebBrowserNavigatingEventArgs e)
+        {
+            string offset = GraphClickOffset(e.Url);
+            if (offset == null) return;          // a normal page load
+            e.Cancel = true;
+            await FocusNodeFromGraphClickAsync(offset);
+        }
+
+        // Where a clicked synset sits, in the same terms the arrow keys use:
+        //   on the main path above X   -> depth -k (k levels up)
+        //   below X                    -> depth +k
+        //   on a side branch           -> it hangs under the main-path node k levels up:
+        //                                 lateral level k, lateral depth = levels below that branch's top
+        // Worked out from the edges of the graph on screen (the Graphviz source saved next to the SVG).
+        private bool TryLocateNodeInGraph(string offset, out int depth, out int lateralLevel, out int lateralDepth)
+        {
+            depth = 0; lateralLevel = 0; lateralDepth = 0;
+            string root = currentRootOffset;
+            if (string.IsNullOrEmpty(root) || string.IsNullOrEmpty(currentSvgPath)) return false;
+            if (offset == root) return true;
+
+            string dotPath = Path.Combine(Path.GetDirectoryName(currentSvgPath) ?? string.Empty,
+                                          Path.GetFileNameWithoutExtension(currentSvgPath));
+            string source = File.Exists(dotPath) ? File.ReadAllText(dotPath, Encoding.UTF8) : string.Empty;
+            if (source.Length == 0) return false;
+
+            var parents = new Dictionary<string, List<string>>();
+            var children = new Dictionary<string, List<string>>();
+            foreach (Match m in Regex.Matches(source, "\"([^\"]+)\"\\s*->\\s*\"([^\"]+)\""))
+            {
+                string p = m.Groups[1].Value, c = m.Groups[2].Value;
+                if (p.StartsWith("OTHERS_") || c.StartsWith("OTHERS_")) continue;
+                if (!parents.ContainsKey(c)) parents[c] = new List<string>();
+                if (!children.ContainsKey(p)) children[p] = new List<string>();
+                parents[c].Add(p);
+                children[p].Add(c);
+            }
+
+            Dictionary<string, int> Walk(string start, Dictionary<string, List<string>> next)
+            {
+                var dist = new Dictionary<string, int> { [start] = 0 };
+                var queue = new Queue<string>();
+                queue.Enqueue(start);
+                while (queue.Count > 0)
+                {
+                    string cur = queue.Dequeue();
+                    if (!next.TryGetValue(cur, out var list)) continue;
+                    foreach (string n in list)
+                    {
+                        if (dist.ContainsKey(n)) continue;
+                        dist[n] = dist[cur] + 1;
+                        queue.Enqueue(n);
+                    }
+                }
+                return dist;
+            }
+
+            var above = Walk(root, parents);      // X and everything above it (the main path upward)
+            if (above.TryGetValue(offset, out int up)) { depth = -up; return true; }
+
+            var below = Walk(root, children);     // everything below X
+            if (below.TryGetValue(offset, out int down)) { depth = down; return true; }
+
+            // Side branch: climb from the clicked synset until reaching the main path
+            var climb = Walk(offset, parents);
+            string anchor = null;
+            foreach (var kv in climb)
+            {
+                if (!above.ContainsKey(kv.Key) || kv.Value == 0) continue;
+                if (anchor == null || kv.Value < climb[anchor] ||
+                    (kv.Value == climb[anchor] && above[kv.Key] < above[anchor]))
+                    anchor = kv.Key;
+            }
+            if (anchor == null || above[anchor] == 0) return false;
+
+            lateralLevel = above[anchor];
+            lateralDepth = climb[anchor] - 1;
+            depth = -(lateralLevel - 1) + lateralDepth;
+            return true;
+        }
+
         private void InitializeSvgViewer()
         {
             if (svgViewer == null)
             {
                 svgViewer = new WebBrowser { Dock = DockStyle.Fill, ScrollBarsEnabled = true, ScriptErrorsSuppressed = true };
                 svgViewer.PreviewKeyDown += (s, args) => { if (args.KeyCode == Keys.F) OpenGraphFullScreen(); };
+                svgViewer.Navigating += SvgViewer_Navigating;   // click a synset = focus it
                 svgViewer.VisibleChanged += (s, args) => { if (lblGraphEmpty != null) lblGraphEmpty.Visible = !svgViewer.Visible; };
                 pbGraph.Controls.Add(svgViewer);
                 svgViewer.BringToFront();
@@ -4721,9 +4919,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
         table {{ width: 100%; height: 100%; border-collapse: collapse; }}
         td {{ text-align: center; vertical-align: middle; }}
         svg {{ display: inline-block; margin: 16px; }}
-    </style>
+{GraphClickStyle}    </style>
 </head>
-<body><table><tr><td>{svgContent}</td></tr></table></body>
+<body><table><tr><td>{svgContent}</td></tr></table>{GraphClickScript}</body>
 </html>";
 
                 File.WriteAllText(htmlFilePath, htmlContent, new UTF8Encoding(false));
@@ -5041,6 +5239,15 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 fullScreenForm.KeyDown += (s, args) => { if (args.KeyCode == Keys.Escape || args.KeyCode == Keys.F) fullScreenForm.Close(); };
 
                 fullScreenForm.Controls.Add(btExit);
+                fullBrowser.Navigating += async (s, args) =>
+                {
+                    string clicked = GraphClickOffset(args.Url);
+                    if (clicked == null) return;
+                    args.Cancel = true;
+                    await FocusNodeFromGraphClickAsync(clicked);
+                    if (!fullBrowser.IsDisposed && File.Exists(currentHtmlFilePath))
+                        fullBrowser.Navigate(new Uri(currentHtmlFilePath));
+                };
                 fullScreenForm.Controls.Add(fullBrowser);
                 btExit.BringToFront();
                 fullBrowser.Navigate(new Uri(currentHtmlFilePath));
@@ -5269,4 +5476,4 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
     }
-}
+}
