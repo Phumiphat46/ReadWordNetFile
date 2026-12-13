@@ -1,0 +1,156 @@
+{
+  "relation": "cause",
+  "polite_tail_regex": "(?:\\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ|อะ|อ่ะ))?\\s*[?？]*$",
+  "typo_normalizations": [
+    {
+      "wrong_pattern": "ํา",
+      "canonical": "ำ"
+    },
+    {
+      "wrong_pattern": "ทำไห้|ทำใหั|ทำใฟ้",
+      "canonical": "ทำให้"
+    },
+    {
+      "wrong_pattern": "ทำให(?!้)",
+      "canonical": "ทำให้"
+    },
+    {
+      "wrong_pattern": "สาเหต(?!ุ)|สาเหถุ",
+      "canonical": "สาเหตุ"
+    },
+    {
+      "wrong_pattern": "มั๊ย|มั๊ย|ไม๊",
+      "canonical": "มั้ย"
+    },
+    {
+      "wrong_pattern": "เปน(?=สาเหตุ|เหตุ|ต้นเหตุ|ผล)",
+      "canonical": "เป็น"
+    },
+    {
+      "wrong_pattern": "เกิดจากก+(?!า)",
+      "canonical": "เกิดจาก"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "ThaiHearsayTruth",
+      "language": "th",
+      "template": "จริงหรือเปล่า/จริงไหมที่ {x} ทำให้ {y} ?",
+      "regex": "^จริง(?:หรือเปล่า|หรือป่าว|รึเปล่า|รึป่าว|อะป่าว|อ่ะป่าว|ไหม|มั้ย)ที่(?:เขาว่า|ว่า)?\\s*(?<x>.+?)\\s*(?:เป็นสาเหตุให้|เป็นสาเหตุของ|เป็นต้นเหตุให้|เป็นต้นเหตุของ|เป็นเหตุให้|ก่อให้เกิด|ทำให้เกิด|ทำให้|ส่งผลให้|นำไปสู่)\\s*(?<y>.+?)(?:\\s*ได้)?{POLITE_TAIL}",
+      "response_true": "เป็นความจริงครับ {x} ทำให้ {y}",
+      "response_false": "ไม่จริงครับ ตาม WordNet {x} ไม่ได้ทำให้ {y}",
+      "examples": [
+        "จริงไหมที่ฆ่าทำให้ตาย?",
+        "จริงหรือเปล่าที่เขาว่าการฆ่าทำให้เกิดความตาย?"
+      ]
+    },
+    {
+      "id": "ThaiReverseResultOf",
+      "language": "th",
+      "template": "{y} เกิดจาก/เป็นผลจาก/เพราะ {x} ไหม?",
+      "regex": "^(?<y>.+?)\\s*(?:เกิดจาก|เป็นผลมาจาก|เป็นผลจาก|มีสาเหตุมาจาก|มีสาเหตุจาก|เพราะว่า|เพราะ|เนื่องจาก)\\s*(?<x>.+?)(?:\\s*(?:ได้)?(?:ใช่ไหม|ไหม|มั้ย|หรือไม่|ใช่หรือเปล่า|ใช่รึเปล่า|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|หรอ|เหรอ))?{POLITE_TAIL}",
+      "response_true": "ใช่ครับ {y} เกิดจาก {x}",
+      "response_false": "ไม่ใช่ครับ ตาม WordNet {y} ไม่ได้เกิดจาก {x}",
+      "examples": [
+        "ความตายเกิดจากการฆ่าใช่ไหม?",
+        "ตายเพราะฆ่าหรือเปล่า?"
+      ]
+    },
+    {
+      "id": "ThaiIsOrNot",
+      "language": "th",
+      "template": "{x} ทำให้ {y} หรือเปล่า?/รึเปล่า?/อะป่าว?",
+      "regex": "^(?<x>.+?)\\s*(?:เป็นสาเหตุให้|เป็นสาเหตุของ|เป็นต้นเหตุให้|เป็นต้นเหตุของ|เป็นเหตุให้|ก่อให้เกิด|ทำให้เกิด|ทำให้|ส่งผลให้|นำไปสู่)\\s*(?<y>.+?)\\s*(?:ได้)?(?:ใช่หรือเปล่า|ใช่รึเปล่า|ใช่หรือป่าว|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} ทำให้ {y} :)",
+      "response_false": "ไม่ใช่ครับ ตาม WordNet {x} ไม่ได้ทำให้ {y}",
+      "examples": [
+        "ฆ่าทำให้ตายหรือเปล่า?",
+        "การบังคับทำให้เกิดการกระทำรึเปล่า?"
+      ]
+    },
+    {
+      "id": "ThaiStandardYesNo",
+      "language": "th",
+      "template": "{x} ทำให้ {y} ไหม?/ได้ไหม?/ใช่ไหม?/หรือไม่?",
+      "regex": "^(?<x>.+?)\\s*(?:เป็นสาเหตุให้|เป็นสาเหตุของ|เป็นต้นเหตุให้|เป็นต้นเหตุของ|เป็นเหตุให้|ก่อให้เกิด|ทำให้เกิด|ทำให้|ส่งผลให้|นำไปสู่)\\s*(?<y>.+?)\\s*(?:ได้)?(?:ใช่ไหม|ไหม|มั้ย|หรือไม่){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} ทำให้ {y}",
+      "response_false": "ไม่ใช่ครับ ตาม WordNet {x} ไม่ได้ทำให้ {y}",
+      "examples": [
+        "ฆ่าทำให้ตายไหม?",
+        "ให้อาหารทำให้กินได้ไหม?",
+        "ตายทำให้ฆ่าใช่ไหม?"
+      ]
+    },
+    {
+      "id": "ThaiCasualSurprise",
+      "language": "th",
+      "template": "{x} ทำให้ {y} หรอ?/เหรอ?",
+      "regex": "^(?<x>.+?)\\s*(?:เป็นสาเหตุให้|เป็นสาเหตุของ|เป็นต้นเหตุให้|เป็นต้นเหตุของ|เป็นเหตุให้|ก่อให้เกิด|ทำให้เกิด|ทำให้|ส่งผลให้|นำไปสู่)\\s*(?<y>.+?)\\s*(?:ได้)?(?:จริงหรอ|จริงเหรอ|หรอ|เหรอ|จริงอะ){POLITE_TAIL}",
+      "response_true": "ใช่แล้วครับ {x} ทำให้ {y} จริงๆ :)",
+      "response_false": "เปล่าครับ ตาม WordNet {x} ไม่ได้ทำให้ {y}",
+      "examples": [
+        "ตายทำให้ฆ่าหรอ?"
+      ]
+    },
+    {
+      "id": "ThaiStatement",
+      "language": "th",
+      "template": "{x} ทำให้ {y} / {x} เป็นสาเหตุของ {y}",
+      "regex": "^(?<x>.+?)\\s*(?:เป็นสาเหตุให้|เป็นสาเหตุของ|เป็นต้นเหตุให้|เป็นต้นเหตุของ|เป็นเหตุให้|ก่อให้เกิด|ทำให้เกิด|ทำให้|ส่งผลให้|นำไปสู่)\\s*(?<y>.+?){POLITE_TAIL}",
+      "response_true": "ถูกต้องครับ {x} ทำให้ {y}",
+      "response_false": "ไม่ถูกต้องครับ ตาม WordNet {x} ไม่ได้ทำให้ {y}",
+      "examples": [
+        "ฆ่าทำให้ตาย",
+        "การบังคับเป็นสาเหตุของการกระทำ"
+      ]
+    },
+    {
+      "id": "EnglishQuestion",
+      "language": "en",
+      "template": "Does/Can {x} cause {y}?",
+      "regex": "^(?:does|do|did|can|could|will|would|may|might)\\s+(?:the\\s+act\\s+of\\s+)?(?<x>.+?)\\s+(?:cause|causes|caused|lead\\s+to|leads\\s+to|led\\s+to|result\\s+in|results\\s+in|resulted\\s+in|bring\\s+about|brings\\s+about|give\\s+rise\\s+to|gives\\s+rise\\s+to)\\s+(?:the\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} causes {y}.",
+      "response_false": "No: {x} does not cause {y} (no direct WordNet cause link).",
+      "examples": [
+        "Does kill cause die?",
+        "Can coerce cause act?"
+      ]
+    },
+    {
+      "id": "EnglishCausedByQuestion",
+      "language": "en",
+      "template": "Is {y} caused by {x}?",
+      "regex": "^(?:is|are|was|were|can|could)\\s+(?:be\\s+)?(?<y>.+?)\\s+(?:be\\s+)?(?:caused|brought\\s+about)\\s+by\\s+(?<x>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {y} is caused by {x}.",
+      "response_false": "No: {y} is not caused by {x} (no direct WordNet cause link).",
+      "examples": [
+        "Is die caused by kill?"
+      ]
+    },
+    {
+      "id": "EnglishCausedBy",
+      "language": "en",
+      "template": "{y} is caused by / results from {x}",
+      "regex": "^(?<y>.+?)\\s+(?:(?:is|are|was|were|can\\s+be)\\s+(?:caused|brought\\s+about)\\s+by|results?\\s+from|resulted\\s+from|comes?\\s+from|is\\s+the\\s+result\\s+of|because\\s+of)\\s+(?<x>.+?)\\s*[?？]*$",
+      "response_true": "PROVED: '{y}' is caused by '{x}'!",
+      "response_false": "FALSE: '{y}' is not caused by '{x}'.",
+      "examples": [
+        "die is caused by kill",
+        "act results from coerce"
+      ]
+    },
+    {
+      "id": "EnglishDefault",
+      "language": "en",
+      "template": "{x} causes {y}",
+      "regex": "^(?<x>.+?)\\s+(?:cause|causes|caused|lead\\s+to|leads\\s+to|led\\s+to|result\\s+in|results\\s+in|resulted\\s+in|bring\\s+about|brings\\s+about|give\\s+rise\\s+to|gives\\s+rise\\s+to)\\s+(?:the\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "PROVED: '{x}' causes '{y}'!",
+      "response_false": "FALSE: '{x}' does not cause '{y}'.",
+      "examples": [
+        "kill causes die",
+        "feed leads to eat",
+        "killing causes dying"
+      ]
+    }
+  ]
+}

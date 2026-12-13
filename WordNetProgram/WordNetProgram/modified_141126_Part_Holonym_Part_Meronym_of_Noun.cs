@@ -234,12 +234,12 @@ namespace WordNetProgram
         // ==========================================
         private static class Ui
         {
-            public static readonly Color Accent = Color.FromArgb(37, 99, 235);
-            public static readonly Color AccentHover = Color.FromArgb(29, 78, 216);
-            public static readonly Color AccentPressed = Color.FromArgb(30, 64, 175);
-            public static readonly Color AccentSoft = Color.FromArgb(219, 234, 254);
-            public static readonly Color AccentWash = Color.FromArgb(239, 246, 255);
-            public static readonly Color AccentDisabled = Color.FromArgb(147, 197, 253);
+            public static readonly Color Accent = Color.FromArgb(15, 118, 110);
+            public static readonly Color AccentHover = Color.FromArgb(17, 94, 89);
+            public static readonly Color AccentPressed = Color.FromArgb(19, 78, 74);
+            public static readonly Color AccentSoft = Color.FromArgb(204, 251, 241);
+            public static readonly Color AccentWash = Color.FromArgb(240, 253, 250);
+            public static readonly Color AccentDisabled = Color.FromArgb(45, 212, 191);
             public static readonly Color Canvas = Color.FromArgb(243, 245, 248);
             public static readonly Color Border = Color.FromArgb(221, 225, 231);
             public static readonly Color Hover = Color.FromArgb(243, 244, 246);
@@ -248,11 +248,19 @@ namespace WordNetProgram
             public static readonly Color Muted = Color.FromArgb(107, 114, 128);
             public static readonly Color Success = Color.FromArgb(22, 128, 61);
             public static readonly Color Danger = Color.FromArgb(185, 28, 28);
-            public static readonly Color Focus = Color.FromArgb(134, 248, 166);       // same fill as the focused node in the graph (#86f8a6)
-            public static readonly Color FocusBorder = Color.FromArgb(46, 139, 87);
-            public static readonly Color Root = Color.FromArgb(221, 252, 230);        // root node fill in the graph (#DDFCE6)
-            public static readonly Color AncestorTag = Color.FromArgb(124, 58, 237);   // violet = wholes (upward)
-            public static readonly Color DescendantTag = Color.FromArgb(13, 148, 136); // teal = parts (downward)
+
+            // Program identity (same scheme in all eight programs):
+            // relation color = Accent* above (Is-A violet, Part-Of teal, Cause amber), part of speech = badge
+            public const string ThemeRelation = "Part-Of";
+            public const string ThemeKind = "Graph viewer";
+            public const string ThemePos = "NOUN";
+            public static readonly Color PosBadgeBack = Color.FromArgb(224, 242, 254);
+            public static readonly Color PosBadgeText = Color.FromArgb(7, 89, 133);
+            public static readonly Color Focus = Color.FromArgb(153, 246, 228);   // same fill as the focused node in the graph (#99F6E4)
+            public static readonly Color FocusBorder = Color.FromArgb(19, 78, 74);
+            public static readonly Color Root = Color.FromArgb(240, 253, 250);   // root node fill in the graph (#F0FDFA)
+            public static readonly Color AncestorTag = Color.FromArgb(71, 85, 105);   // gray: the ↑ / ↓ in the title shows the direction
+            public static readonly Color DescendantTag = Color.FromArgb(71, 85, 105);
 
             // Segoe UI for interface text; Leelawadee UI renders Thai cleanly. Falls back to Tahoma.
             public static readonly string UiFamily = PickFont("Segoe UI", "Tahoma");
@@ -367,6 +375,48 @@ namespace WordNetProgram
             return c;
         }
 
+
+        // Colored bar + "Relation · kind" + NOUN/VERB badge at the top of the sidebar,
+        // so users can tell the eight programs apart at a glance
+        private Panel BuildThemeStrip()
+        {
+            Panel strip = new Panel { Dock = DockStyle.Top, Height = Dpi(32), BackColor = Color.White };
+            Panel bar = new Panel { Dock = DockStyle.Top, Height = Dpi(4), BackColor = Ui.Accent };
+
+            Label lblRelation = new Label
+            {
+                AutoSize = true,
+                UseMnemonic = false,
+                Text = Ui.ThemeRelation + "  ·  " + Ui.ThemeKind,
+                Font = Ui.F(9f, FontStyle.Bold),
+                ForeColor = Ui.AccentPressed,
+                BackColor = Color.White
+            };
+            Label lblPos = new Label
+            {
+                AutoSize = true,
+                UseMnemonic = false,
+                Text = Ui.ThemePos,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.PosBadgeText,
+                BackColor = Ui.PosBadgeBack,
+                Padding = new Padding(Dpi(4), Dpi(1), Dpi(4), Dpi(1))
+            };
+
+            void Place()
+            {
+                int midY = bar.Height + (strip.Height - bar.Height) / 2;
+                lblRelation.Location = new Point(Dpi(14), midY - lblRelation.PreferredHeight / 2);
+                lblPos.Location = new Point(lblRelation.Left + lblRelation.PreferredWidth + Dpi(8), midY - lblPos.PreferredHeight / 2);
+            }
+            strip.Layout += (s, e) => Place();
+
+            strip.Controls.Add(lblRelation);
+            strip.Controls.Add(lblPos);
+            strip.Controls.Add(bar);
+            Place();
+            return strip;
+        }
         private void InitializeMainLayout()
         {
             this.SuspendLayout();
@@ -405,11 +455,15 @@ namespace WordNetProgram
             Label lblSubtitle = new Label
             {
                 Text = "Part holonyms (wholes) and part meronyms (parts) in Thai WordNet",
-                AutoSize = true,
+                AutoSize = false,
+                AutoEllipsis = true,      // always one line: a wrapped subtitle pushed the hint row out of the card
+                Dock = DockStyle.Fill,
                 Font = Ui.F(8.5f),
                 ForeColor = Ui.Muted,
                 Margin = new Padding(0, 0, 0, 10)
             };
+            lblSubtitle.Height = lblSubtitle.PreferredHeight;   // single-line height
+            new ToolTip().SetToolTip(lblSubtitle, lblSubtitle.Text);   // full text if it is cut with "…"
 
             tbSynsetWord = new TextBox();
             tbSynsetWord.KeyDown += (s, e) =>
@@ -535,6 +589,7 @@ namespace WordNetProgram
             pnlLeft.Controls.Add(tabsHost);
             pnlLeft.Controls.Add(pnlStatusCard);
             pnlLeft.Controls.Add(pnlSearchCard);
+            pnlLeft.Controls.Add(BuildThemeStrip());   // added last = docked on top
 
             // ------------------------------------------
             // RIGHT PANEL (toolbar + graph + legend)

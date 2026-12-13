@@ -36,5 +36,10 @@ namespace WordNetProgram
         public List<WordNetPointer> MemberDomainTopic { get; set; } = new List<WordNetPointer>();
         public List<WordNetPointer> MemberDomainRegion { get; set; } = new List<WordNetPointer>();
         public List<WordNetPointer> MemberDomainUsage { get; set; } = new List<WordNetPointer>();
+
+        // Verb Cause relation: WordNet ">" pointer (this verb causes the Target), e.g. kill > die
+        public List<WordNetPointer> Causes { get; set; } = new List<WordNetPointer>();
+        // Reverse of Causes. WordNet has no pointer for it, so ConvertAndIndexFile builds it.
+        public List<WordNetPointer> CausedBy { get; set; } = new List<WordNetPointer>();
     }
 }

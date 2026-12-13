@@ -71,7 +71,7 @@ namespace WordNetProgram
                     cbbMergedAdv.Items.Add(shortFileName);
                 }
             }
-            
+
             MessageBox.Show("Files successfully loaded from the merged_data folder.", "Files Loaded", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -812,6 +812,27 @@ namespace WordNetProgram
                 }
             }
 
+            // Cause (">") has no reverse pointer in WordNet: fill CausedBy on each effect
+            var entryByOffset = new Dictionary<string, WordNetJsonEntry>();
+            foreach (var e in jsonEntries)
+                if (!string.IsNullOrEmpty(e.Offset) && !entryByOffset.ContainsKey(e.Offset))
+                    entryByOffset[e.Offset] = e;
+
+            foreach (var causer in jsonEntries)
+            {
+                foreach (var cause in causer.Causes)
+                {
+                    if (cause.Target == null || !entryByOffset.TryGetValue(cause.Target, out var effect)) continue;
+                    string st = cause.SourceTarget ?? "0000";
+                    effect.CausedBy.Add(new WordNetPointer
+                    {
+                        Target = causer.Offset,
+                        POS = causer.SynsetType,
+                        SourceTarget = st.Length == 4 ? st.Substring(2, 2) + st.Substring(0, 2) : st
+                    });
+                }
+            }
+
             // Write JSON and exact TSV Byte Offsets simultaneously
             List<string> tsvLines = new List<string>
             {
@@ -895,6 +916,7 @@ namespace WordNetProgram
                 case "-c": entry.MemberDomainTopic.Add(ptr); break;
                 case "-r": entry.MemberDomainRegion.Add(ptr); break;
                 case "-u": entry.MemberDomainUsage.Add(ptr); break;
+                case ">": entry.Causes.Add(ptr); break;
             }
         }
 

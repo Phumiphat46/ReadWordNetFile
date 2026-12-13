@@ -1,0 +1,378 @@
+{
+  "relation": "is-a",
+  "polite_tail_regex": "(?:\\s*(?:นะครับ|นะคะ|ครับผม|ครับ|ค่ะ|คะ|นะ|จ้ะ|จ้า))?\\s*[?？.]*$",
+  "typo_normalizations": [
+    {
+      "wrong_pattern": "จริงรึเปล่าที่เขาว่า|จิงหรือเปล่าที่เขาว่า|จริงป่าวที่เขาว่า|จิงป่าวที่เขาว่า",
+      "canonical": "จริงหรือเปล่าที่เขาว่า"
+    },
+    {
+      "wrong_pattern": "^(?:จริงรึเปล่าที่|จิงหรือเปล่าที่|จริงป่าวที่|จิงป่าวที่)",
+      "canonical": "จริงหรือเปล่าที่"
+    },
+    {
+      "wrong_pattern": "^(?:จิงไหมที่|จริงมั้ยที่|จิงมั้ยที่|จริงมัยที่)",
+      "canonical": "จริงไหมที่"
+    },
+    {
+      "wrong_pattern": "เป็ย|เปน|เป้น|เป๊น|เป็ฯ",
+      "canonical": "เป็น"
+    },
+    {
+      "wrong_pattern": "ใข่|ช่าย|ใช่ย|ใช(?![่้])",
+      "canonical": "ใช่"
+    },
+    {
+      "wrong_pattern": "(?:หรือป่าว|รึเปล่า|รึป่าว|หรอเปล่า|หรือเป่า|หรือปล่าว|อะเปล่า|อะป่าว|อ่ะเปล่า|อ่ะป่าว)(?=\\s*(?:นะครับ|นะคะ|ครับผม|ครับ|ค่ะ|คะ|นะ|จ้ะ|จ้า)?\\s*[?？]*$)",
+      "canonical": "หรือเปล่า"
+    },
+    {
+      "wrong_pattern": "(?:หรา|เหรา|เหยอ|หรออ+|เหรออ+)(?=\\s*(?:นะครับ|นะคะ|ครับผม|ครับ|ค่ะ|คะ|นะ|จ้ะ|จ้า)?\\s*[?？]*$)",
+      "canonical": "หรอ"
+    },
+    {
+      "wrong_pattern": "(?:มัย|ม้าย|มั๊ย|ไม๊|ไหมม+|ไม)(?=\\s*(?:นะครับ|นะคะ|ครับผม|ครับ|ค่ะ|คะ|นะ|จ้ะ|จ้า)?\\s*[?？]*$)",
+      "canonical": "ไหม"
+    },
+    {
+      "wrong_pattern": "จัดอยู๋ใน|จัดอยุ่ใน|จัดอยูใน",
+      "canonical": "จัดอยู่ใน"
+    },
+    {
+      "wrong_pattern": "ชนิดหนึง|ชนิดนึง",
+      "canonical": "ชนิดหนึ่ง"
+    },
+    {
+      "wrong_pattern": "ประเภทหนึง|ประเภทนึง",
+      "canonical": "ประเภทหนึ่ง"
+    },
+    {
+      "wrong_pattern": "แบบนึง|แบบหนึง",
+      "canonical": "แบบหนึ่ง"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "ThaiHearsayTruth",
+      "language": "th",
+      "template": "จริงหรือเปล่าที่เขาว่า/จริงไหมที่ {x} เป็น {y} ?",
+      "regex": "^จริง(?:หรือเปล่า|หรือป่าว|รึเปล่า|รึป่าว|อะป่าว|อ่ะป่าว|ไหม|มั้ย)ที่(?:เขาว่า|ว่า)?\\s*(?<x>.+?)\\s*(?:จัดอยู่ใน|อยู่ใน|ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น|เป็น|คือ)\\s*(?:(?:ชนิด|ประเภท|จำพวก|กลุ่ม|ตระกูล|สายพันธุ์|พันธุ์|หมวด|แบบ)(?:หนึ่ง)?(?:ของ|ใน)?)?\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "เป็นความจริงครับ {x} เป็น {y}",
+      "response_false": "ไม่จริงครับ ความจริงแล้ว {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "จริงหรือเปล่าที่เขาว่าสุนัขเป็นสัตว์เลี้ยงลูกด้วยนม?",
+        "จริงไหมที่สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม?",
+        "จริงไหมที่สุนัขจัดอยู่ในจำพวกสัตว์เลี้ยงลูกด้วยนม"
+      ]
+    },
+    {
+      "id": "ThaiNegative",
+      "language": "th",
+      "template": "{x} ไม่ใช่ / ไม่ได้เป็น {y} (หรอ/ใช่ไหม)",
+      "regex": "^(?<x>.+?)\\s*(?:ไม่ได้ถูกจัดเป็น|ไม่ได้จัดเป็น|ไม่ได้เป็น|ไม่ถือเป็น|ไม่นับเป็น|ไม่ใช่)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?(?:\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่|ใช่หรือเปล่า|ใช่รึเปล่า|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|ป่ะ|ใช่หรอ|ใช่เหรอ|จริงหรอ|จริงเหรอ|หรอ|เหรอ))?{POLITE_TAIL}",
+      "response_true": "ไม่ใช่ครับ ที่จริงแล้ว {x} เป็น {y}",
+      "response_false": "ถูกต้องครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "ช้างไม่ใช่สัตว์หรอ?",
+        "วาฬไม่ได้เป็นปลาใช่ไหม",
+        "ค้างคาวไม่ใช่นก"
+      ]
+    },
+    {
+      "id": "ThaiTaxonomicClassifier",
+      "language": "th",
+      "template": "{x} เป็นชนิดหนึ่งของ/ประเภทของ/จำพวก/กลุ่ม/ตระกูล {y} / {x} จัดอยู่ในจำพวก {y}",
+      "regex": "^(?<x>.+?)\\s*(?:จัดอยู่ใน|อยู่ใน|ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น|เป็น|คือ)\\s*(?:ชนิด|ประเภท|จำพวก|กลุ่ม|ตระกูล|สายพันธุ์|พันธุ์|หมวด|แบบ)(?:หนึ่ง)?(?:ของ|ใน)?\\s*(?<y>.+?)(?:\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่|ใช่หรือเปล่า|ใช่รึเปล่า|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|ป่ะ|ใช่หรอ|ใช่เหรอ|หรอ|เหรอ))?{POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} จัดอยู่ในประเภท {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้จัดอยู่ในประเภท {y}",
+      "examples": [
+        "สุนัขเป็นชนิดหนึ่งของสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขเป็นประเภทของสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขเป็นจำพวกสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขจัดอยู่ในกลุ่มสัตว์เลี้ยงลูกด้วยนมไหม?"
+      ]
+    },
+    {
+      "id": "ThaiOneOf",
+      "language": "th",
+      "template": "{x} เป็นหนึ่งใน {y} ไหม?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*หนึ่งใน(?:กลุ่ม|จำพวก|ประเภท|พวก)?(?:ของ)?\\s*(?<y>.+?)(?:\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่|ใช่หรือเปล่า|ใช่รึเปล่า|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|ป่ะ|ใช่หรอ|ใช่เหรอ|หรอ|เหรอ))?{POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็นหนึ่งใน {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็นหนึ่งใน {y}",
+      "examples": [
+        "สุนัขเป็นหนึ่งในสัตว์เลี้ยงลูกด้วยนมไหม?",
+        "วาฬเป็นหนึ่งในกลุ่มสัตว์เลี้ยงลูกด้วยนม"
+      ]
+    },
+    {
+      "id": "ThaiIsOrNot",
+      "language": "th",
+      "template": "{x} เป็น {y} หรือเปล่า?/รึเปล่า?/อะป่าว?/ป่ะ?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:ใช่หรือเปล่า|ใช่รึเปล่า|ใช่หรือป่าว|หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|ป่ะ){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็น {y} :)",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "สุนัขเป็นสัตว์หรือเปล่า?",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมรึเปล่า?",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมอะป่าว?",
+        "วาฬเป็นปลาป่ะ"
+      ]
+    },
+    {
+      "id": "ThaiStandardYesNo",
+      "language": "th",
+      "template": "{x} เป็น {y} (ชนิดหนึ่ง) ไหม?/ใช่ไหม?/มั้ย?/หรือไม่?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็น {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมไหม?",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมใช่ไหม?",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมมั้ย?",
+        "สุนัขเป็นสัตว์ชนิดหนึ่งหรือไม่"
+      ]
+    },
+    {
+      "id": "ThaiCasualSurprise",
+      "language": "th",
+      "template": "{x} เป็น {y} หรอ?/เหรอ?/ใช่หรอ?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:จริงหรอ|จริงเหรอ|ใช่หรอ|ใช่เหรอ|หรอ|เหรอ|จริงอะ){POLITE_TAIL}",
+      "response_true": "ใช่แล้วครับ {x} เป็น {y} จริงๆ :)",
+      "response_false": "เปล่าครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมหรอ?",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนมเหรอ?",
+        "วาฬเป็นปลาใช่หรอ"
+      ]
+    },
+    {
+      "id": "ThaiChaiSurprise",
+      "language": "th",
+      "template": "{x} ใช่ {y} หรอ?/เหรอ?",
+      "regex": "^(?<x>.+?)\\s*(?<!ไม่)ใช่\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:จริงหรอ|จริงเหรอ|หรอ|เหรอ){POLITE_TAIL}",
+      "response_true": "ใช่แล้วครับ {x} คือ {y} จริงๆ",
+      "response_false": "เปล่าครับ {x} ไม่ใช่ {y}",
+      "examples": [
+        "สุนัขใช่สัตว์เลี้ยงลูกด้วยนมหรอ?",
+        "สุนัขใช่สัตว์เลี้ยงลูกด้วยนมเหรอ?"
+      ]
+    },
+    {
+      "id": "ThaiClassifyOrNot",
+      "language": "th",
+      "template": "{x} ใช่ {y} หรือเปล่า?",
+      "regex": "^(?<x>.+?)\\s*(?<!ไม่)ใช่\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:หรือเปล่า|รึเปล่า|หรือป่าว|อะป่าว|อ่ะป่าว|ป่ะ){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} จัดเป็น {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้จัดเป็น {y}",
+      "examples": [
+        "สุนัขใช่สัตว์เลี้ยงลูกด้วยนมหรือเปล่า?"
+      ]
+    },
+    {
+      "id": "ThaiConfirmMai",
+      "language": "th",
+      "template": "{x} ใช่ {y} ไหม?",
+      "regex": "^(?<x>.+?)\\s*(?<!ไม่)ใช่\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?\\s*(?:ใช่ไหม|ไหม|มั้ย|หรือไม่){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} คือ {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ใช่ {y}",
+      "examples": [
+        "สุนัขใช่สัตว์เลี้ยงลูกด้วยนมไหม?"
+      ]
+    },
+    {
+      "id": "ThaiClassifyStatement",
+      "language": "th",
+      "template": "{x} จัดเป็น/ถือเป็น/ถือว่าเป็น/นับเป็น {y}",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|นับว่าเป็น|จัดเป็น|ถือเป็น|นับเป็น)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "ถูกต้องครับ {x} จัดเป็น {y}",
+      "response_false": "ไม่ถูกต้องครับ {x} ไม่ได้จัดเป็น {y}",
+      "examples": [
+        "สุนัขจัดเป็นสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขถือเป็นสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขนับเป็นสัตว์เลี้ยงลูกด้วยนม",
+        "วาฬถือว่าเป็นสัตว์เลี้ยงลูกด้วยนม"
+      ]
+    },
+    {
+      "id": "ThaiDefinitionKue",
+      "language": "th",
+      "template": "{x} คือ {y}",
+      "regex": "^(?<x>.+?)\\s*คือ\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "ถูกต้องครับ {x} คือ {y}",
+      "response_false": "ไม่ถูกต้องครับ {x} ไม่ใช่ {y}",
+      "examples": [
+        "สุนัขคือสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขคือสัตว์ชนิดหนึ่ง"
+      ]
+    },
+    {
+      "id": "ThaiBasicPen",
+      "language": "th",
+      "template": "{x} เป็น {y}",
+      "regex": "^(?<x>.+?)\\s*เป็น\\s*(?<y>.+?)(?:\\s*(?:ชนิด|ประเภท|จำพวก|พันธุ์|สายพันธุ์|แบบ|อย่าง|กลุ่ม|ตัว)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "ถูกต้องครับ {x} เป็น {y}",
+      "response_false": "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "สุนัขเป็นสัตว์",
+        "สุนัขเป็นสัตว์เลี้ยงลูกด้วยนม",
+        "สุนัขเป็นสัตว์ชนิดหนึ่ง"
+      ]
+    },
+    {
+      "id": "EnglishNegativeQuestion",
+      "language": "en",
+      "template": "Isn't {x} a {y}?",
+      "regex": "^(?:isn['’]t|aren['’]t|is\\s+not|are\\s+not)\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:an?\\s+|the\\s+)?(?:(?:kind|type|sort|form|species|variety|breed|member|subtype)s?\\s+of\\s+(?:the\\s+|an?\\s+)?)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes, it is: {x} is a {y}.",
+      "response_false": "No: {x} is not a {y}.",
+      "examples": [
+        "Isn't a whale a fish?",
+        "Aren't bats birds?"
+      ]
+    },
+    {
+      "id": "EnglishTrueThat",
+      "language": "en",
+      "template": "Is it true that {x} is (a kind of) {y}?",
+      "regex": "^is\\s+it\\s+true\\s+that\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:an?\\s+|the\\s+)?(?:(?:kind|type|sort|form|species|variety|breed|member|subtype)s?\\s+of\\s+(?:the\\s+|an?\\s+)?)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "True: {x} is a {y}.",
+      "response_false": "Not true: {x} is not a {y}.",
+      "examples": [
+        "Is it true that a dog is a mammal?",
+        "Is it true that whales are fish?"
+      ]
+    },
+    {
+      "id": "EnglishKindOfQuestion",
+      "language": "en",
+      "template": "Is {x} a kind/type/species of {y}?",
+      "regex": "^(?:is|are)\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:an?\\s+)?(?:kind|type|sort|form|species|variety|breed|member|subtype)s?\\s+of\\s+(?:the\\s+|an?\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} is a kind of {y}.",
+      "response_false": "No: {x} is not a kind of {y}.",
+      "examples": [
+        "Is a dog a kind of mammal?",
+        "Are whales a type of fish?",
+        "Is a poodle a breed of dog?"
+      ]
+    },
+    {
+      "id": "EnglishClassifiedQuestion",
+      "language": "en",
+      "template": "Is {x} classified/considered (as) {y}?",
+      "regex": "^(?:is|are)\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:classified|considered|categorized|categorised|counted)\\s+(?:as\\s+)?(?:an?\\s+|the\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} is classified as {y}.",
+      "response_false": "No: {x} is not classified as {y}.",
+      "examples": [
+        "Is a whale classified as a mammal?",
+        "Are tomatoes considered fruit?"
+      ]
+    },
+    {
+      "id": "EnglishBelongsQuestion",
+      "language": "en",
+      "template": "Does {x} belong to / count as {y}?",
+      "regex": "^(?:does|do)\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:belong\\s+to|count\\s+as|fall\\s+under|qualify\\s+as)\\s+(?:an?\\s+|the\\s+)?(?:(?:class|group|category|family)\\s+of\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} belongs to {y}.",
+      "response_false": "No: {x} does not belong to {y}.",
+      "examples": [
+        "Does a dog belong to the mammals?",
+        "Do bats count as birds?"
+      ]
+    },
+    {
+      "id": "EnglishIsQuestion",
+      "language": "en",
+      "template": "Is a {x} a {y}? (an article before Y)",
+      "regex": "^(?:is|are)\\s+(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:an?|the)\\s+(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} is a {y}.",
+      "response_false": "No: {x} is not a {y}.",
+      "examples": [
+        "Is a dog a mammal?",
+        "Is the golden retriever a dog?"
+      ]
+    },
+    {
+      "id": "EnglishShortQuestion",
+      "language": "en",
+      "template": "Are {x} {y}? (one-word X)",
+      "regex": "^(?:is|are)\\s+(?<x>\\S+)\\s+(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} are {y}.",
+      "response_false": "No: {x} are not {y}.",
+      "examples": [
+        "Are dogs mammals?",
+        "Is wood material?"
+      ]
+    },
+    {
+      "id": "EnglishAllAre",
+      "language": "en",
+      "template": "All/Every {x} is/are {y}",
+      "regex": "^(?:all|every|each)\\s+(?<x>.+?)\\s+(?:is|are)\\s+(?:an?\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: every {x} is a {y}!",
+      "response_false": "FALSE: not every {x} is a {y}.",
+      "examples": [
+        "All dogs are mammals",
+        "Every whale is a mammal"
+      ]
+    },
+    {
+      "id": "EnglishKindOf",
+      "language": "en",
+      "template": "{x} is a kind/type/species of {y}",
+      "regex": "^(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:an?\\s+)?(?:kind|type|sort|form|species|variety|breed|member|subtype)s?\\s+of\\s+(?:the\\s+|an?\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' is a kind of '{y}'!",
+      "response_false": "FALSE: '{x}' is not a kind of '{y}'.",
+      "examples": [
+        "A dog is a kind of mammal",
+        "Poodles are a breed of dog"
+      ]
+    },
+    {
+      "id": "EnglishClassified",
+      "language": "en",
+      "template": "{x} is classified/considered as {y}",
+      "regex": "^(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:classified|considered|categorized|categorised|counted)\\s+(?:as\\s+)?(?:an?\\s+|the\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' is classified as '{y}'!",
+      "response_false": "FALSE: '{x}' is not classified as '{y}'.",
+      "examples": [
+        "A whale is classified as a mammal"
+      ]
+    },
+    {
+      "id": "EnglishBelongs",
+      "language": "en",
+      "template": "{x} belongs to / counts as {y}",
+      "regex": "^(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:belongs?\\s+to|counts?\\s+as|falls?\\s+under)\\s+(?:an?\\s+|the\\s+)?(?:(?:class|group|category|family)\\s+of\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' belongs to '{y}'!",
+      "response_false": "FALSE: '{x}' does not belong to '{y}'.",
+      "examples": [
+        "A dog belongs to the mammals",
+        "Bats count as mammals"
+      ]
+    },
+    {
+      "id": "EnglishNegative",
+      "language": "en",
+      "template": "{x} is not (a) {y}",
+      "regex": "^(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:is|are)\\s*(?:not|n['’]t)\\s+(?:an?\\s+|the\\s+)?(?:(?:kind|type|sort|form|species|variety|breed|member|subtype)s?\\s+of\\s+(?:the\\s+|an?\\s+)?)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "FALSE: '{x}' IS a '{y}'.",
+      "response_false": "CORRECT: '{x}' is not a '{y}'.",
+      "examples": [
+        "A whale is not a fish",
+        "Bats aren't birds"
+      ]
+    },
+    {
+      "id": "EnglishDefault",
+      "language": "en",
+      "template": "{x} is (a) {y}",
+      "regex": "^(?:an?\\s+|the\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:an?\\s+|the\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' is a '{y}'!",
+      "response_false": "FALSE: '{x}' is not a '{y}'.",
+      "examples": [
+        "A dog is a mammal",
+        "Dogs are mammals"
+      ]
+    }
+  ]
+}

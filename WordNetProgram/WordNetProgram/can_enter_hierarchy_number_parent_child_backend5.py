@@ -790,7 +790,7 @@ def main():
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         if node_id == focused_offset:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#FFE0B2" penwidth=2]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#DDD6FE" penwidth=2]')
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
 
@@ -873,4 +873,4 @@ def main():
         sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    main()

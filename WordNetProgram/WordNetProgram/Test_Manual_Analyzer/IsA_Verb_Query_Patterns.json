@@ -1,0 +1,202 @@
+{
+  "relation": "is-a (verb)",
+  "polite_tail_regex": "(?:\\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\\s*[?？]*$",
+  "typo_normalizations": [
+    {
+      "wrong_pattern": "จริงรึเปล่าที่เขาว่า|จิงหรือเปล่าที่เขาว่า|จริงป่าวที่เขาว่า|จิงป่าวที่เขาว่า",
+      "canonical": "จริงหรือเปล่าที่เขาว่า"
+    },
+    {
+      "wrong_pattern": "จริงรึเปล่าที่|จิงหรือเปล่าที่|จริงป่าวที่|จิงป่าวที่",
+      "canonical": "จริงหรือเปล่าที่"
+    },
+    {
+      "wrong_pattern": "เป็ย|เปน|เป้น|เป๊น|เป็ฯ|เป็นน",
+      "canonical": "เป็น"
+    },
+    {
+      "wrong_pattern": "หรือป่าว|รึเปล่า|รึป่าว|หรอเปล่า|หรือเป่า|หรือปล่าว|อะเปล่า|อะป่าว|อ่ะเปล่า|อ่ะป่าว",
+      "canonical": "หรือเปล่า"
+    },
+    {
+      "wrong_pattern": "หรา|เหรา|เหยอ|หรออ|เหรออ",
+      "canonical": "หรอ"
+    },
+    {
+      "wrong_pattern": "มั้ย|มัย|ไม(?![่้ค])|ม้าย|ไหมม",
+      "canonical": "ไหม"
+    },
+    {
+      "wrong_pattern": "ใข่|ใข(?![่้])|ช่าย|ใช่ย",
+      "canonical": "ใช่"
+    },
+    {
+      "wrong_pattern": "มั๊ย|ไม๊",
+      "canonical": "มั้ย"
+    }
+  ],
+  "patterns": [
+    {
+      "id": "ThaiHearsayTruth",
+      "language": "th",
+      "template": "จริงหรือเปล่า/จริงไหมที่ {x} เป็น(การ) {y} ?",
+      "regex": "^จริง(?:หรือเปล่า|ไหม|มั้ย)ที่(?:เขาว่า|ว่า)?\\s*(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?:(?:ชนิด|ประเภท|แบบ|รูปแบบ|วิธี|ลักษณะ|จำพวก|ท่า)(?:หนึ่ง)?(?:ของ|ใน))?\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "เป็นความจริงครับ {x} เป็น {y} ชนิดหนึ่ง",
+      "response_false": "ไม่จริงครับ ความจริงแล้ว {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "จริงไหมที่วิ่งเป็นการเดินทาง?",
+        "จริงหรือเปล่าที่เขาว่าการจ็อกกิ้งเป็นการวิ่งแบบหนึ่ง"
+      ]
+    },
+    {
+      "id": "ThaiTaxonomicClassifier",
+      "language": "th",
+      "template": "{x} เป็นวิธีหนึ่ง/รูปแบบหนึ่ง/ชนิดหนึ่งของ {y} ไหม?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?:ชนิด|ประเภท|แบบ|รูปแบบ|วิธี|ลักษณะ|จำพวก|ท่า)(?:หนึ่ง)?(?:ของ|ใน)\\s*(?<y>.+?)(?:\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่|ใช่หรือเปล่า|หรือเปล่า|หรอ|เหรอ))?{POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็นรูปแบบหนึ่งของ {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็นรูปแบบหนึ่งของ {y}",
+      "examples": [
+        "วิ่งเป็นวิธีหนึ่งของการเดินทางไหม?",
+        "จ็อกกิ้งเป็นรูปแบบหนึ่งของการวิ่ง"
+      ]
+    },
+    {
+      "id": "ThaiIsOrNot",
+      "language": "th",
+      "template": "{x} เป็น(การ) {y} (แบบหนึ่ง) หรือเปล่า?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?\\s*(?:ใช่หรือเปล่า|หรือเปล่า){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็น {y} ชนิดหนึ่ง",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "วิ่งเป็นการเดินทางหรือเปล่า?",
+        "จ็อกกิ้งเป็นการวิ่งแบบหนึ่งรึเปล่า"
+      ]
+    },
+    {
+      "id": "ThaiCasualSurprise",
+      "language": "th",
+      "template": "{x} เป็น(การ) {y} หรอ?/เหรอ?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?\\s*(?:จริงหรอ|จริงเหรอ|หรอ|เหรอ){POLITE_TAIL}",
+      "response_true": "ใช่แล้วครับ {x} เป็น {y} จริงๆ",
+      "response_false": "เปล่าครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "เดินทางเป็นการวิ่งหรอ?"
+      ]
+    },
+    {
+      "id": "ThaiClassifyOrNot",
+      "language": "th",
+      "template": "{x} ใช่(การ) {y} หรือเปล่า?",
+      "regex": "^(?<x>.+?)\\s*ใช่\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?\\s*หรือเปล่า{POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} จัดเป็น {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้จัดเป็น {y}",
+      "examples": [
+        "จ็อกกิ้งใช่การวิ่งหรือเปล่า"
+      ]
+    },
+    {
+      "id": "ThaiConfirmMai",
+      "language": "th",
+      "template": "{x} ใช่(การ) {y} ไหม?",
+      "regex": "^(?<x>.+?)\\s*ใช่\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?\\s*(?:ไหม|มั้ย){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} คือ {y}",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ใช่ {y}",
+      "examples": [
+        "จ็อกกิ้งใช่การวิ่งไหม"
+      ]
+    },
+    {
+      "id": "ThaiStandardYesNo",
+      "language": "th",
+      "template": "{x} เป็น(การ) {y} (แบบหนึ่ง) ไหม?/ใช่ไหม?",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?\\s*(?:ใช่ไหม|ไหม|มั้ย|ใช่หรือไม่|หรือไม่){POLITE_TAIL}",
+      "response_true": "ใช่ครับ {x} เป็น {y} ชนิดหนึ่ง",
+      "response_false": "ไม่ใช่ครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "วิ่งเป็นการเดินทางไหม?",
+        "การจ็อกกิ้งเป็นการวิ่งแบบหนึ่งใช่ไหม"
+      ]
+    },
+    {
+      "id": "ThaiStatement",
+      "language": "th",
+      "template": "{x} เป็น(การ) {y} (แบบหนึ่ง)",
+      "regex": "^(?<x>.+?)\\s*(?:ถือว่าเป็น|ถือเป็น|นับเป็น|จัดเป็น|เป็น|คือ)\\s*(?<y>.+?)(?:\\s*(?:ชนิด|แบบ|รูปแบบ|อย่าง|วิธี|ประเภท|ลักษณะ|ท่า)หนึ่ง)?{POLITE_TAIL}",
+      "response_true": "ถูกต้องครับ {x} เป็น {y} ชนิดหนึ่ง",
+      "response_false": "ไม่ถูกต้องครับ {x} ไม่ได้เป็น {y}",
+      "examples": [
+        "วิ่งเป็นการเดินทาง",
+        "จ็อกกิ้งคือการวิ่งแบบหนึ่ง"
+      ]
+    },
+    {
+      "id": "EnglishKindOfQuestion",
+      "language": "en",
+      "template": "Is {x} a kind/type/way of {y}?",
+      "regex": "^(?:is|are)\\s+(?:to\\s+)?(?<x>.+?)\\s+(?:a\\s+|an\\s+)?(?:kind|type|sort|form|way|manner|variety|means|mode)\\s+(?:of|to)\\s+(?:the\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} is a kind of {y}.",
+      "response_false": "No: {x} is not a kind of {y}.",
+      "examples": [
+        "Is running a kind of travelling?",
+        "Is jog a type of run?"
+      ]
+    },
+    {
+      "id": "EnglishCountAs",
+      "language": "en",
+      "template": "Does {x} count as {y}?",
+      "regex": "^(?:does|do|would|can)\\s+(?<x>.+?)\\s+count\\s+as\\s+(?:a\\s+|an\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} counts as {y}.",
+      "response_false": "No: {x} does not count as {y}.",
+      "examples": [
+        "Does jogging count as running?"
+      ]
+    },
+    {
+      "id": "EnglishToIsTo",
+      "language": "en",
+      "template": "To {x} is to {y}",
+      "regex": "^(?:is\\s+)?to\\s+(?<x>.+?)\\s+(?:is\\s+)?to\\s+(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: to {x} is to {y}!",
+      "response_false": "FALSE: to {x} is not (a way) to {y}.",
+      "examples": [
+        "To run is to travel",
+        "Is to jog to run?"
+      ]
+    },
+    {
+      "id": "EnglishKindOf",
+      "language": "en",
+      "template": "{x} is a kind/type/way of {y}",
+      "regex": "^(?:to\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:a\\s+|an\\s+)?(?:kind|type|sort|form|way|manner|variety|means|mode)\\s+(?:of|to)\\s+(?:the\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' is a kind of '{y}'!",
+      "response_false": "FALSE: '{x}' is not a kind of '{y}'.",
+      "examples": [
+        "Running is a way of travelling",
+        "jog is a kind of run"
+      ]
+    },
+    {
+      "id": "EnglishIsQuestion",
+      "language": "en",
+      "template": "Is {x} {y}? (one-word X, e.g. Is jogging running?)",
+      "regex": "^(?:is|are)\\s+(?<x>\\S+)\\s+(?:a\\s+|an\\s+)?(?<y>.+?)\\s*[?？]*$",
+      "response_true": "Yes: {x} is {y}.",
+      "response_false": "No: {x} is not {y}.",
+      "examples": [
+        "Is jogging running?"
+      ]
+    },
+    {
+      "id": "EnglishDefault",
+      "language": "en",
+      "template": "{x} is {y}",
+      "regex": "^(?:to\\s+)?(?<x>.+?)\\s+(?:is|are)\\s+(?:a\\s+|an\\s+)?(?<y>.+?)\\s*[?？.]*$",
+      "response_true": "PROVED: '{x}' is '{y}'!",
+      "response_false": "FALSE: '{x}' is not '{y}'.",
+      "examples": [
+        "jogging is running"
+      ]
+    }
+  ]
+}

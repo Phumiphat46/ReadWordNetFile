@@ -817,9 +817,9 @@ def main():
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         if node_id == focused_offset:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#86f8a6" penwidth=2]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#99F6E4" penwidth=2]')
         elif node_id == target_offset:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#DDFCE6" penwidth=1.5]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#F0FDFA" penwidth=1.5]')
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
 
@@ -979,4 +979,4 @@ if __name__ == "__main__":
         sys.stdin.reconfigure(encoding="utf-8")
         run_server(sys.argv[2])
     else:
-        main()
+        main()

@@ -54,6 +54,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private HashSet<string> goalOffsets = new HashSet<string>();
         private int proofSteps = 0;
         private bool isProved = false;
+
+        // The answer already found for this question: Y reached by the proving route in Manual mode,
+        // or Auto mode's verdict. It stays on screen while the user keeps exploring other nodes,
+        // and is cleared only by Analyze or Reset.
+        private bool? settledVerdict = null;
+        private string settledAnswer = string.Empty;
+        private string settledHow = string.Empty;
         private string lastAutoStatus = string.Empty;
         private List<string> lastAutoPath = new List<string>();
         private List<string> currentEvidenceSteps = new List<string>();
@@ -603,12 +610,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         private static class Ui
         {
-            public static readonly Color Accent = Color.FromArgb(37, 99, 235);
-            public static readonly Color AccentHover = Color.FromArgb(29, 78, 216);
-            public static readonly Color AccentPressed = Color.FromArgb(30, 64, 175);
-            public static readonly Color AccentSoft = Color.FromArgb(219, 234, 254);
-            public static readonly Color AccentWash = Color.FromArgb(239, 246, 255);
-            public static readonly Color AccentDisabled = Color.FromArgb(147, 197, 253);
+            public static readonly Color Accent = Color.FromArgb(124, 58, 237);
+            public static readonly Color AccentHover = Color.FromArgb(109, 40, 217);
+            public static readonly Color AccentPressed = Color.FromArgb(91, 33, 182);
+            public static readonly Color AccentSoft = Color.FromArgb(237, 233, 254);
+            public static readonly Color AccentWash = Color.FromArgb(245, 243, 255);
+            public static readonly Color AccentDisabled = Color.FromArgb(167, 139, 250);
             public static readonly Color Canvas = Color.FromArgb(243, 245, 248);
             public static readonly Color Border = Color.FromArgb(221, 225, 231);
             public static readonly Color RowLine = Color.FromArgb(240, 241, 243);
@@ -618,6 +625,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
             public static readonly Color Muted = Color.FromArgb(107, 114, 128);
             public static readonly Color Success = Color.FromArgb(22, 128, 61);
             public static readonly Color Danger = Color.FromArgb(185, 28, 28);
+
+            // Program identity (same scheme in all eight programs):
+            // relation color = Accent* above (Is-A violet, Part-Of teal, Cause amber), part of speech = badge
+            public const string ThemeRelation = "Is-A";
+            public const string ThemeKind = "Sentence analyzer";
+            public const string ThemePos = "NOUN";
+            public static readonly Color PosBadgeBack = Color.FromArgb(224, 242, 254);
+            public static readonly Color PosBadgeText = Color.FromArgb(7, 89, 133);
 
             // Segoe UI for interface text; Leelawadee UI renders Thai cleanly. Falls back to Tahoma.
             public static readonly string UiFamily = PickFont("Segoe UI", "Tahoma");
@@ -765,6 +780,48 @@ namespace WordNetProgram.Test_Manual_Analyzer
             };
         }
 
+
+        // Colored bar + "Relation · kind" + NOUN/VERB badge at the top of the sidebar,
+        // so users can tell the eight programs apart at a glance
+        private Panel BuildThemeStrip()
+        {
+            Panel strip = new Panel { Dock = DockStyle.Top, Height = Dpi(32), BackColor = Color.White };
+            Panel bar = new Panel { Dock = DockStyle.Top, Height = Dpi(4), BackColor = Ui.Accent };
+
+            Label lblRelation = new Label
+            {
+                AutoSize = true,
+                UseMnemonic = false,
+                Text = Ui.ThemeRelation + "  ·  " + Ui.ThemeKind,
+                Font = Ui.F(9f, FontStyle.Bold),
+                ForeColor = Ui.AccentPressed,
+                BackColor = Color.White
+            };
+            Label lblPos = new Label
+            {
+                AutoSize = true,
+                UseMnemonic = false,
+                Text = Ui.ThemePos,
+                Font = Ui.F(7.5f, FontStyle.Bold),
+                ForeColor = Ui.PosBadgeText,
+                BackColor = Ui.PosBadgeBack,
+                Padding = new Padding(Dpi(4), Dpi(1), Dpi(4), Dpi(1))
+            };
+
+            void Place()
+            {
+                int midY = bar.Height + (strip.Height - bar.Height) / 2;
+                lblRelation.Location = new Point(Dpi(14), midY - lblRelation.PreferredHeight / 2);
+                lblPos.Location = new Point(lblRelation.Left + lblRelation.PreferredWidth + Dpi(8), midY - lblPos.PreferredHeight / 2);
+            }
+            strip.Layout += (s, e) => Place();
+
+            strip.Controls.Add(lblRelation);
+            strip.Controls.Add(lblPos);
+            strip.Controls.Add(bar);
+            Place();
+            return strip;
+        }
         private void InitializeManualLayout()
         {
             this.SuspendLayout();
@@ -1037,6 +1094,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             pnlLeft.Controls.Add(pnlProofTrail);
             pnlLeft.Controls.Add(pnlProofStatus);
             pnlLeft.Controls.Add(pnlSentenceInput);
+            pnlLeft.Controls.Add(BuildThemeStrip());   // added last = docked on top
 
             // ------------------------------------------
             // RIGHT PANEL (toolbar + graph + legend)
@@ -1634,6 +1692,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
+            ClearSettledAnswer();
             lastAutoStatus = string.Empty;
             lastAutoPath.Clear();
             currentEvidenceSteps.Clear();
@@ -1671,6 +1730,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
+            ClearSettledAnswer();
             lastAutoStatus = string.Empty;
             lastAutoPath.Clear();
             currentEvidenceSteps.Clear();
@@ -1749,6 +1809,34 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 adjustingBanner = false;
             }
+        }
+
+        // Remember the answer. A proof (true) is never replaced; a "no" can still be replaced by a proof.
+        private void SettleAnswer(bool verdict, string answer, string how)
+        {
+            if (settledVerdict == true) return;
+            settledVerdict = verdict;
+            settledAnswer = answer;
+            settledHow = how;
+        }
+
+        private void ClearSettledAnswer()
+        {
+            settledVerdict = null;
+            settledAnswer = string.Empty;
+            settledHow = string.Empty;
+        }
+
+        // Show the remembered answer, plus where the user is now
+        private void ShowSettledAnswer(string currentNode)
+        {
+            bool ok = settledVerdict == true;
+            isProved = ok;
+            SetProofBanner(
+                ok ? Color.FromArgb(232, 245, 233) : Color.FromArgb(255, 235, 238),
+                ok ? Color.FromArgb(27, 94, 32) : Color.FromArgb(183, 28, 28),
+                settledAnswer,
+                $"{settledHow} · now at step {proofSteps}: {currentNode}");
         }
 
         private void SetProofBanner(Color backColor, Color foreColor, string statusText, string stepText)
@@ -1896,6 +1984,10 @@ namespace WordNetProgram.Test_Manual_Analyzer
                             $"Steps: 0{exploreHint}");
                         break;
                 }
+
+                // Keep Auto mode's answer when the user goes on to explore with the arrow keys
+                if (lastAutoStatus != "GOAL_NOT_FOUND")
+                    SettleAnswer(isProved, lblProofStatus.Text, $"Answered by Auto mode ({lastAutoStatus})");
                 return;
             }
 
@@ -1928,6 +2020,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 return;
             }
 
+            bool provesNow = goalOffsets.Contains(currentFocusedOffset)
+                             && currentFocusDepth <= 0 && currentLateralAncestorLevel == 0;
+            if (settledVerdict.HasValue && !provesNow)
+            {
+                ShowSettledAnswer(nodeSummary);
+                return;
+            }
+
             if (goalOffsets.Contains(currentFocusedOffset))
             {
                 if (currentFocusDepth <= 0 && currentLateralAncestorLevel == 0)
@@ -1938,6 +2038,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         Color.FromArgb(27, 94, 32),
                         FormatAnswerResponse(true, currentStartX, currentGoalY),
                         $"Reached ancestor goal in {proofSteps} step(s) — Goal Offset: {currentFocusedOffset}");
+                    bool firstProof = settledVerdict != true;
+                    SettleAnswer(true, lblProofStatus.Text, $"Proved at step {proofSteps} ({currentFocusedOffset})");
+                    if (firstProof && recordStep)
+                    {
+                        lstProofPath.Items.Add("   ✔ Y reached: the statement is proved. Keep exploring if you like; the answer stays.");
+                        lstProofPath.TopIndex = lstProofPath.Items.Count - 1;
+                    }
                 }
                 else if (currentFocusDepth > 0 && currentLateralAncestorLevel == 0)
                 {
@@ -4471,7 +4578,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 if (ctrl is Button b)
                 {
                     b.FlatAppearance.BorderSize = (b == activeBtn) ? 2 : 1;
-                    b.FlatAppearance.BorderColor = (b == activeBtn) ? Color.FromArgb(230, 126, 34) : Color.LightGray;
+                    b.FlatAppearance.BorderColor = (b == activeBtn) ? Ui.Accent : Color.LightGray;
                 }
             }
 
