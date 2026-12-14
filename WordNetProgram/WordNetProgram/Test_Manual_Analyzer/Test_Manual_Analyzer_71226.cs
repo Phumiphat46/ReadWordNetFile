@@ -28,7 +28,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // Path to your Query Patterns JSON file
         //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\query_patterns.json";
         private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\mini_query_patterns.json";
-
+        
         // ==========================================
         // CORE STATE
         // ==========================================

@@ -30,8 +30,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // Path to your Query Patterns JSON file
         //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\query_patterns.json";
         // "X เป็นส่วนหนึ่งของ Y" sentence patterns
-        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\IsA_Verb_Query_Patterns.json";
+        //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\IsA_Verb_Query_Patterns.json";
 
+        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\IsA_Verb_Query_Patterns_v2.json";
         // ==========================================
         // CORE STATE
         // ==========================================
@@ -183,7 +184,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // ==========================================
         private class QueryPatternConfig
         {
-            public string Relation { get; set; } = "is-a (verb)";
+            public string Relation { get; set; } = " is -a (verb)";
             public string PoliteTailRegex { get; set; } = @"(?:\s*(?:นะครับ|นะคะ|ครับ|ค่ะ|คะ|นะ))?\s*[?？]*$";
             public List<TypoNormalizationRule> TypoNormalizations { get; set; } = new List<TypoNormalizationRule>();
             public List<QueryPatternRule> Patterns { get; set; } = new List<QueryPatternRule>();
@@ -1527,11 +1528,11 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         // Fallback scanner: catches ANY 1-character typo (wrong, missing or extra letter) inside the
         // Is-A connectors, e.g. "ถือเปนการ" -> "ถือเป็นการ", "เป็นกาน" -> "เป็นการ".
-        // Longest connectors first so "ถือว่าเป็น" wins over "ถือเป็น".
+        // Longest connectors first (the same connectors as IsA_Verb_Query_Patterns.json).
         private static string RepairFuzzyConnectorInSentence(string input, out bool repaired)
         {
             repaired = false;
-            string[] targets = { "ถือว่าเป็น", "ถือเป็น", "นับเป็น", "จัดเป็น", "เป็นการ" };
+            string[] targets = { "เป็นรูปแบบหนึ่งของ", "จัดอยู่ในกลุ่มของ", "จัดเป็น", "ถือเป็น", "นับเป็น", "คือการ", "เป็นการ" };
 
             foreach (string target in targets)
             {
@@ -5478,4 +5479,4 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
     }
-}
+}

@@ -30,8 +30,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // Path to your Query Patterns JSON file
         //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\query_patterns.json";
         // "X เป็นส่วนหนึ่งของ Y" sentence patterns
-        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\Cause_Query_Patterns.json";
-
+        //private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\Cause_Query_Patterns.json";
+        private string patternJsonFile = @"C:\Users\phumi\OneDrive\Desktop\Sem2\ReadWordNetFile\WordNetProgram\WordNetProgram\Test_Manual_Analyzer\Cause_Query_Patterns_v2.json";
         // ==========================================
         // CORE STATE
         // ==========================================
