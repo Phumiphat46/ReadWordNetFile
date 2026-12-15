@@ -8,6 +8,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using ThaiNLPToolR2.Kawpun2.Real_Program.Final_Stage_Merge_Thai_and_Eng_Word.Last_Time_is_Now_18_Sep_2026_._4Sep2026;
@@ -21,6 +22,60 @@ namespace WordNetProgram
             WriteIndented = true,
             Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
         };
+
+        // ==========================================
+        // POINTER FIELDS ALLOWED FOR EACH SYNSET TYPE
+        // ==========================================
+        // WordNet defines a different set of pointer types for every synset type, so the
+        // JSON of one part of speech should not carry the pointer fields of another
+        // (no Holonyms/Meronyms in the verb file, no VerbGroups or Frames in the noun file).
+        // An empty pointer list is written only when WordNet allows that pointer for the
+        // synset type. A list that actually holds pointers is always written, so no data
+        // is ever lost (data.noun, for example, holds a few "\" pointers of its own).
+
+        // a : adjective, s : adjective satellite  -> same pointer set
+        private static readonly HashSet<string> _adjPointerFields = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "Antonyms", "SimilarTo", "ParticipleOfVerb", "PertainymsOrDerivedFromAdj",
+            "Attributes", "AlsoSee", "DerivationallyRelated",
+            "DomainTopic", "DomainRegion", "DomainUsage"
+        };
+
+        private static readonly Dictionary<string, HashSet<string>> _pointerFieldsByPos =
+            new Dictionary<string, HashSet<string>>(StringComparer.Ordinal)
+            {
+                // n : noun
+                ["n"] = new HashSet<string>(StringComparer.Ordinal)
+                {
+                    "Antonyms", "Hypernyms", "InstanceHypernyms", "Hyponyms", "InstanceHyponyms",
+                    "HolonymsMember", "HolonymsSubstance", "HolonymsPart",
+                    "MeronymsMember", "MeronymsSubstance", "MeronymsPart",
+                    "Attributes", "DerivationallyRelated",
+                    "DomainTopic", "DomainRegion", "DomainUsage",
+                    "MemberDomainTopic", "MemberDomainRegion", "MemberDomainUsage"
+                },
+                // v : verb
+                ["v"] = new HashSet<string>(StringComparer.Ordinal)
+                {
+                    "Antonyms", "Hypernyms", "Hyponyms", "Entailments", "Causes", "CausedBy",
+                    "AlsoSee", "VerbGroups", "DerivationallyRelated",
+                    "DomainTopic", "DomainRegion", "DomainUsage",
+                    "Frames" // sentence frames: not a pointer, but verb-only all the same
+                },
+                ["a"] = _adjPointerFields,
+                ["s"] = _adjPointerFields,
+                // r : adverb
+                ["r"] = new HashSet<string>(StringComparer.Ordinal)
+                {
+                    "Antonyms", "PertainymsOrDerivedFromAdj", "DerivationallyRelated",
+                    "DomainTopic", "DomainRegion", "DomainUsage"
+                }
+            };
+
+        // Every pointer (and frame) field there is, so that the trimming below only ever
+        // touches those lists and leaves Words, ThaiWords, Gloss and the rest of the entry alone.
+        private static readonly HashSet<string> _allPointerFields =
+            new HashSet<string>(_pointerFieldsByPos.Values.SelectMany(fields => fields), StringComparer.Ordinal);
 
         public ConvertDatatoJSON()
         {
@@ -776,6 +831,27 @@ namespace WordNetProgram
                         }
                     }
 
+                    // Verb synsets end with their sentence frames: f_cnt, then "+ f_num w_num"
+                    // for each one. w_num 00 means the frame applies to every word in the synset.
+                    if (currentIdx < tokens.Length)
+                    {
+                        int frameCount = Convert.ToInt32(tokens[currentIdx]);
+                        currentIdx++;
+
+                        for (int i = 0; i < frameCount; i++)
+                        {
+                            if (currentIdx + 2 < tokens.Length && tokens[currentIdx] == "+")
+                            {
+                                entry.Frames.Add(new WordNetFrame
+                                {
+                                    FrameNumber = tokens[currentIdx + 1],
+                                    WordNumber = tokens[currentIdx + 2]
+                                });
+                                currentIdx += 3;
+                            }
+                        }
+                    }
+
                     int thIndex = rightSide.IndexOf("TH:");
                     if (thIndex >= 0)
                     {
@@ -850,7 +926,7 @@ namespace WordNetProgram
                 for (int i = 0; i < jsonEntries.Count; i++)
                 {
                     var entry = jsonEntries[i];
-                    string jsonString = JsonSerializer.Serialize(entry, _jsonOptions);
+                    string jsonString = SerializeEntryForPos(entry);
 
                     // Indent the JSON string visually to match standard serialization formatting
                     jsonString = "  " + jsonString.Replace("\n", "\n  ");
@@ -893,6 +969,41 @@ namespace WordNetProgram
             File.WriteAllLines(outputTsvPath, tsvLines, Encoding.UTF8);
         }
 
+        // Serializes one synset, keeping only the pointer fields that belong to its
+        // synset type (ss_type). Fields that hold pointers are always kept.
+        private string SerializeEntryForPos(WordNetJsonEntry entry)
+        {
+            string json = JsonSerializer.Serialize(entry, _jsonOptions);
+
+            if (!_pointerFieldsByPos.TryGetValue(entry.SynsetType ?? "", out var allowedFields))
+            {
+                return json; // unknown synset type: keep every field rather than guess
+            }
+
+            JsonObject synsetObject = JsonNode.Parse(json).AsObject();
+
+            var fieldsToDrop = new List<string>();
+            foreach (var field in synsetObject)
+            {
+                if (!_allPointerFields.Contains(field.Key) || allowedFields.Contains(field.Key))
+                {
+                    continue;
+                }
+
+                if (field.Value == null || (field.Value is JsonArray pointers && pointers.Count == 0))
+                {
+                    fieldsToDrop.Add(field.Key);
+                }
+            }
+
+            foreach (string field in fieldsToDrop)
+            {
+                synsetObject.Remove(field);
+            }
+
+            return synsetObject.ToJsonString(_jsonOptions);
+        }
+
         private void AddPointerToEntry(WordNetJsonEntry entry, string symbol, WordNetPointer ptr)
         {
             switch (symbol)
@@ -917,6 +1028,15 @@ namespace WordNetProgram
                 case "-r": entry.MemberDomainRegion.Add(ptr); break;
                 case "-u": entry.MemberDomainUsage.Add(ptr); break;
                 case ">": entry.Causes.Add(ptr); break;
+                case "*": entry.Entailments.Add(ptr); break;             // verb
+                case "$": entry.VerbGroups.Add(ptr); break;              // verb
+                case "^": entry.AlsoSee.Add(ptr); break;                 // verb, adjective
+                case "&": entry.SimilarTo.Add(ptr); break;               // adjective
+                case "<": entry.ParticipleOfVerb.Add(ptr); break;        // adjective
+                case "\\": entry.PertainymsOrDerivedFromAdj.Add(ptr); break; // adjective: pertainym, adverb: derived from adjective
+                default:
+                    Console.WriteLine($"Unknown pointer symbol '{symbol}' in synset {entry.Offset}");
+                    break;
             }
         }
 
@@ -1133,11 +1253,12 @@ namespace WordNetProgram
             if (e.RowIndex >= 0 && dgvMergedAdjJson.Columns[e.ColumnIndex].Name == "ViewColumn")
             {
                 var selectedItem = (TsvIndexViewModel)dgvMergedAdjJson.Rows[e.RowIndex].DataBoundItem;
-                string jsonPath = Path.Combine(tbFolderPath.Text, "Merged_Thai_Adj.json");
+                string jsonOutputFolder = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON");
+                string jsonPath = Path.Combine(jsonOutputFolder, "Merged_Thai_Adj.json");
 
                 if (!File.Exists(jsonPath))
                 {
-                    MessageBox.Show("Merged_Thai_Adj.json missing from the selected directory.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Merged_Thai_Adj.json not found at:\n{jsonPath}\n\nConvert the Adj data first.", "File Missing", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -1249,11 +1370,12 @@ namespace WordNetProgram
             if (e.RowIndex >= 0 && dgvMergedVerbJson.Columns[e.ColumnIndex].Name == "ViewColumn")
             {
                 var selectedItem = (TsvIndexViewModel)dgvMergedVerbJson.Rows[e.RowIndex].DataBoundItem;
-                string jsonPath = Path.Combine(tbFolderPath.Text, "Merged_Thai_Verb.json");
+                string jsonOutputFolder = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON");
+                string jsonPath = Path.Combine(jsonOutputFolder, "Merged_Thai_Verb.json");
 
                 if (!File.Exists(jsonPath))
                 {
-                    MessageBox.Show("Merged_Thai_Verb.json missing from the selected directory.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Merged_Thai_Verb.json not found at:\n{jsonPath}\n\nConvert the Verb data first.", "File Missing", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
@@ -1363,11 +1485,12 @@ namespace WordNetProgram
             if (e.RowIndex >= 0 && dgvMergedAdvJson.Columns[e.ColumnIndex].Name == "ViewColumn")
             {
                 var selectedItem = (TsvIndexViewModel)dgvMergedAdvJson.Rows[e.RowIndex].DataBoundItem;
-                string jsonPath = Path.Combine(tbFolderPath.Text, "Merged_Thai_Adv.json");
+                string jsonOutputFolder = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data", "merged_JSON");
+                string jsonPath = Path.Combine(jsonOutputFolder, "Merged_Thai_Adv.json");
 
                 if (!File.Exists(jsonPath))
                 {
-                    MessageBox.Show("Merged_Thai_Adv.json missing from the selected directory.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Merged_Thai_Adv.json not found at:\n{jsonPath}\n\nConvert the Adv data first.", "File Missing", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 

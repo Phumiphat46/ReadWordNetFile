@@ -41,5 +41,12 @@ namespace WordNetProgram
         public List<WordNetPointer> Causes { get; set; } = new List<WordNetPointer>();
         // Reverse of Causes. WordNet has no pointer for it, so ConvertAndIndexFile builds it.
         public List<WordNetPointer> CausedBy { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> Entailments { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> VerbGroups { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> AlsoSee { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> SimilarTo { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> ParticipleOfVerb { get; set; } = new List<WordNetPointer>();
+        public List<WordNetPointer> PertainymsOrDerivedFromAdj { get; set; } = new List<WordNetPointer>();
+        public List<WordNetFrame> Frames { get; set; } = new List<WordNetFrame>();
     }
 }
