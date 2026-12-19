@@ -51,6 +51,16 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private DateTime loadedPatternLastWriteUtc = DateTime.MinValue;
         private QueryPatternRule currentMatchedPattern = null;
 
+        // STEP 1: the professor's segmentation + search each POS + longest match (SegmentationLongestMatch.cs)
+        // Merged_Thai_data.noun/.verb/.adj/.adv are in the same folder as the merged_JSON folder.
+        private string mergedThaiDataFolder = Path.Combine(AppContext.BaseDirectory, "Data", "merged_data");
+        private const string SegmentationPos = "verb";   // X and Y of this analyzer are verbs
+        private readonly SegmentationLongestMatch segmenter = new SegmentationLongestMatch();
+        private Task segmenterLoadTask = null;
+        private SegmentationResult lastSegmentation = null;
+        private bool lastXYFromSegmentation = false;   // true when Step 2 found X/Y on the words
+        private List<string> segmentationTrail = new List<string>();
+
         // Proof / Sentence Analyzer State
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
@@ -269,6 +279,9 @@ namespace WordNetProgram.Test_Manual_Analyzer
         public IsA_Verb_Analyzer()
         {
             EnsurePatternsLoaded(showWarningIfMissing: true);
+
+            // Load the professor's PatternDB and the Thai words of every POS in the background
+            segmenterLoadTask = Task.Run(() => segmenter.Load(mergedThaiDataFolder));
 
             InitializeManualLayout();
             InitializeEntitiesTabLayout();
@@ -1594,6 +1607,32 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return false;
         }
 
+        // STEP 1 + STEP 2 for one candidate sentence:
+        //   1. professor's segmentation -> syllables -> search each POS -> longest match (words)
+        //   2. query patterns find X and Y, not cutting through a word found in the data
+        // If the words don't fit any pattern (or segmentation isn't loaded), the old regex-only way is used.
+        private bool TryMatchWithSegmentation(string candidate, out string x, out string y, out QueryPatternRule matchedRule)
+        {
+            x = string.Empty;
+            y = string.Empty;
+            matchedRule = null;
+            lastXYFromSegmentation = false;
+
+            if (segmenter.IsReady)
+            {
+                lastSegmentation = segmenter.Analyze(candidate);
+                if (lastSegmentation.Ok && patternConfig?.Patterns != null &&
+                    segmenter.TryFindXY(candidate, lastSegmentation, patternConfig.Patterns, r => r.ExpandedRegex,
+                                        out x, out y, out matchedRule, SegmentationPos))
+                {
+                    lastXYFromSegmentation = true;
+                    return true;
+                }
+            }
+
+            return TryMatchSentenceRules(candidate, out x, out y, out matchedRule);
+        }
+
         private bool TryParseSentence(
             string sentence,
             out string x,
@@ -1615,7 +1654,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             // Pass 1: Normalize Thai slang/typos from JSON BEFORE matching patterns
             // so catch-all rules (like ThaiStatement) don't swallow unnormalized endings like "อะป่าว"
             string normalized = NormalizeThaiTypos(cleaned, out bool typoFixed);
-            if (TryMatchSentenceRules(normalized, out x, out y, out matchedRule))
+            if (TryMatchWithSegmentation(normalized, out x, out y, out matchedRule))
             {
                 wasAutoCorrected = typoFixed;
                 normalizedSentence = normalized;
@@ -1624,7 +1663,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             // Pass 2: Sliding-window Levenshtein distance 1 repair on core connectors ("เป็น", "ใช่", "คือ")
             string fuzzyRepaired = RepairFuzzyConnectorInSentence(normalized, out bool fuzzyFixed);
-            if (fuzzyFixed && TryMatchSentenceRules(fuzzyRepaired, out x, out y, out matchedRule))
+            if (fuzzyFixed && TryMatchWithSegmentation(fuzzyRepaired, out x, out y, out matchedRule))
             {
                 wasAutoCorrected = true;
                 normalizedSentence = fuzzyRepaired;
@@ -1668,15 +1707,48 @@ namespace WordNetProgram.Test_Manual_Analyzer
             autoCorrectedHint = string.Empty;
             string sentence = tbSentence.Text.Trim();
 
+            // STEP 1 needs the PatternDB and the POS word lists (loaded in the background when the window opens)
+            lastSegmentation = null;
+            segmentationTrail.Clear();
+            if (!string.IsNullOrEmpty(sentence) && segmenterLoadTask != null && !segmenterLoadTask.IsCompleted)
+            {
+                btAnalyze.Enabled = false;
+                this.Cursor = Cursors.WaitCursor;
+                await segmenterLoadTask;
+                this.Cursor = Cursors.Default;
+                btAnalyze.Enabled = true;
+            }
+
             if (!string.IsNullOrEmpty(sentence))
             {
-                if (TryParseSentence(
+                bool parsedOk = TryParseSentence(
                     sentence,
                     out string parsedX,
                     out string parsedY,
                     out QueryPatternRule matchedRule,
                     out string normalizedSentence,
-                    out bool wasAutoCorrected))
+                    out bool wasAutoCorrected);
+
+                // Show the final X and Y (with their POS) at the end of Step 1
+                if (lastSegmentation != null)
+                {
+                    if (parsedOk)
+                        lastSegmentation.SetChosen(parsedX, parsedY, matchedRule?.Id, lastXYFromSegmentation, segmenter, SegmentationPos);
+                    else
+                        lastSegmentation.SetNoMatch();
+                }
+
+                segmentationTrail = lastSegmentation != null
+                    ? lastSegmentation.ToTrailLines()
+                    : new List<string>
+                      {
+                          SegmentationResult.Step1Header,
+                          "Segmentation not loaded: " + (string.IsNullOrEmpty(segmenter.LoadError) ? "unknown error" : segmenter.LoadError),
+                      };
+                lstProofPath.Items.Clear();
+                lstProofPath.Items.AddRange(segmentationTrail.ToArray());
+
+                if (parsedOk)
                 {
                     tbNodeX.Text = parsedX;
                     tbNodeY.Text = parsedY;
@@ -1736,6 +1808,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             lastAutoPath.Clear();
             currentEvidenceSteps.Clear();
             lstProofPath.Items.Clear();
+            lstProofPath.Items.AddRange(segmentationTrail.ToArray());   // keep Step 1 visible while Python runs
 
             ResetFiltersToZeroState();
 
@@ -1766,6 +1839,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             currentGoalY = string.Empty;
             autoCorrectedHint = string.Empty;
             currentMatchedPattern = null;
+            lastSegmentation = null;
+            segmentationTrail.Clear();
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
@@ -1913,10 +1988,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         private void DisplayEvidenceInTrail()
         {
-            if (currentEvidenceSteps.Count == 0) return;
+            if (currentEvidenceSteps.Count == 0 && segmentationTrail.Count == 0) return;
 
             lstProofPath.Items.Clear();
-            lstProofPath.Items.Add("=== Evidence-Based Analysis (Verb Is-A) ===");
+            lstProofPath.Items.AddRange(segmentationTrail.ToArray());   // Step 1: segmentation + longest match
+            lstProofPath.Items.Add(segmentationTrail.Count > 0
+                ? "=== Step 2: Evidence-Based Analysis (Verb Is-A) ==="
+                : "=== Evidence-Based Analysis (Verb Is-A) ===");
             foreach (string step in currentEvidenceSteps)
             {
                 lstProofPath.Items.Add(step);

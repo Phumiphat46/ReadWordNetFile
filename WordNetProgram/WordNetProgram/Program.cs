@@ -17,7 +17,7 @@ namespace WordNetProgram
             //Application.Run(new modified_ConvertDatatoJSON());
             Application.Run(new MainMenu());
             Application.Run(new Sentence_Analyzer_Menu());
-           // Application.Run(new modified_131126_Parent_Child_Of_Verb());
+           Application.Run(new modified_131126_Parent_Child_Of_Verb());
             //Application.Run(new modified_111126_Parent_Child_Of_Noun());
             //Application.Run(new modified_141126_Part_Holonym_Part_Meronym_of_Noun());
             //Application.Run(new Cause_Effect_Of_Verb());

@@ -53,6 +53,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private readonly SegmentationLongestMatch segmenter = new SegmentationLongestMatch();
         private Task segmenterLoadTask = null;
         private SegmentationResult lastSegmentation = null;
+        private bool lastXYFromSegmentation = false;   // true when Step 2 found X/Y on the words
         private List<string> segmentationTrail = new List<string>();
 
         // Proof / Sentence Analyzer State
@@ -1583,13 +1584,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         // STEP 1 + STEP 2 for one candidate sentence:
         //   1. professor's segmentation -> syllables -> search each POS -> longest match (words)
-        //   2. query patterns find X and Y, with X ending where a word ends
+        //   2. query patterns find X and Y, not cutting through a word found in the data
         // If the words don't fit any pattern (or segmentation isn't loaded), the old regex-only way is used.
         private bool TryMatchWithSegmentation(string candidate, out string x, out string y, out QueryPatternRule matchedRule)
         {
             x = string.Empty;
             y = string.Empty;
             matchedRule = null;
+            lastXYFromSegmentation = false;
 
             if (segmenter.IsReady)
             {
@@ -1598,6 +1600,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     segmenter.TryFindXY(candidate, lastSegmentation, patternConfig.Patterns, r => r.ExpandedRegex,
                                         out x, out y, out matchedRule))
                 {
+                    lastXYFromSegmentation = true;
                     return true;
                 }
             }
@@ -1701,11 +1704,20 @@ namespace WordNetProgram.Test_Manual_Analyzer
                     out string normalizedSentence,
                     out bool wasAutoCorrected);
 
+                // Show the final X and Y (with their POS) at the end of Step 1
+                if (lastSegmentation != null)
+                {
+                    if (parsedOk)
+                        lastSegmentation.SetChosen(parsedX, parsedY, matchedRule?.Id, lastXYFromSegmentation, segmenter, "noun");
+                    else
+                        lastSegmentation.SetNoMatch();
+                }
+
                 segmentationTrail = lastSegmentation != null
                     ? lastSegmentation.ToTrailLines()
                     : new List<string>
                       {
-                          "=== Step 1: Segmentation (ตัดพยางค์) ===",
+                          SegmentationResult.Step1Header,
                           "Segmentation not loaded: " + (string.IsNullOrEmpty(segmenter.LoadError) ? "unknown error" : segmenter.LoadError),
                       };
                 lstProofPath.Items.Clear();
@@ -5518,4 +5530,5 @@ namespace WordNetProgram.Test_Manual_Analyzer
             gate.Dispose();
         }
     }
-}
+}
+
