@@ -21,4 +21,9 @@
     <Folder Include="Backend\" />
   </ItemGroup>
 
+  <!-- Professor's segmentation (folder ThaiNLPTool) reads its PatternDB with Newtonsoft.Json -->
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+
 </Project>

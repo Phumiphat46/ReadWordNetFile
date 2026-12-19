@@ -1,0 +1,4886 @@
+﻿<!DOCTYPE html>
+<HTML lang="th" >
+<head>
+<title>Test Report</title>
+<style>
+table, td
+{
+border:thin solid black;
+}
+th
+{
+border:thin solid black;
+background-color:LightCyan;
+}
+.ValueTd
+{
+background-color:HoneyDew;
+}
+.ValueTdWarning
+{
+background-color:HoneyDew;
+color:Orange;
+}
+.ValueTdError
+{
+background-color:HoneyDew;
+color:Red;
+}
+.NoWrap
+{
+white-space:nowrap;
+}
+.WrongPattern
+{
+color:red;
+}
+.Section
+{
+background-color:LightYellow;
+}
+</style>
+</head>
+<body>
+<h1>Test Report</h1>
+<table>
+<tr>
+<td>Project</td>
+<td class="ValueTd">Thai NLP Tool</td>
+</tr>
+<tr>
+<td>Author</td>
+<td class="ValueTd">Sarayut Chaisuriya</td>
+</tr>
+<tr>
+<td>Method to be tested</td>
+<td class="ValueTd">WrongGrammar_SaraUee</td>
+</tr>
+<tr>
+<td>Version</td>
+<td class="ValueTd">1</td>
+</tr>
+<tr>
+<td>Update Date</td>
+<td class="ValueTd">2024-12-31 12:00:00 AM</td>
+</tr>
+<tr>
+<td>Test date</td>
+<td class="ValueTd">2025-01-07 8:23:28 PM</td>
+</tr>
+<tr>
+<td>Number of Test cases</td>
+<td class="ValueTd">334</td>
+</tr>
+<tr>
+<td>Number of Success cases</td>
+<td class="ValueTd">334</td>
+</tr>
+<tr>
+<td>Number of Fail cases</td>
+<td class="ValueTd">0</td>
+</tr>
+<tr>
+<td>Number of Warning cases</td>
+<td class="ValueTd">0</td>
+</tr>
+</table>
+<br/>
+<table>
+<thead>
+<th>ID</th>
+<th>Test Pattern</th>
+<th>Check Position</th>
+<th>Expect Return</th>
+<th>Test result</th>
+<th>Expect Rule Code</th>
+<th>Detect Rule Code</th>
+<th>Wrong Length</th>
+<th>Wrong Pattern</th>
+<th>Severity Level</th>
+<th>Message</th>
+<th>LineNo</th>
+<tbody>
+<tr>
+<td class="Section" colspan="12">base on UEE1.1 กรณีพยัญชนะ+สระอือ - สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ),,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.1-W-1</td>
+<td title>ญื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>10</td>
+<tr>
+<td class="NoWrap">UEE1.1-W-2</td>
+<td title>สื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>11</td>
+<tr>
+<td class="NoWrap">UEE1.1-W-3</td>
+<td title>มื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>12</td>
+<tr>
+<td class="NoWrap">UEE1.1-W-4</td>
+<td title>กื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>13</td>
+<tr>
+<td class="NoWrap">UEE1.1-W-5</td>
+<td title>บื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>14</td>
+<tr>
+<td class="NoWrap">UEE1.1-W-6</td>
+<td title>นื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.1</td>
+<td style="color:Green;">UEE1.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>15</td>
+<tr>
+<td class="NoWrap">UEE1.1-C-1</td>
+<td title>คือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>16</td>
+<tr>
+<td class="NoWrap">UEE1.1-C-2</td>
+<td title>มือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>17</td>
+<tr>
+<td class="NoWrap">UEE1.1-C-3</td>
+<td title>บือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>18</td>
+<tr>
+<td class="NoWrap">UEE1.1-C-4</td>
+<td title>ปืน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>19</td>
+<tr>
+<td class="Section" colspan="12">base on UEE2.1 ไม่พบการใช้ ฆญฎฏฐฑฒณธภฤฦศษฬ ร่วมกับ อือ ในพจนานุกรมไทย,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE2.1-W-1</td>
+<td title>ญืน</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญื]</span>น</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>21</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-2</td>
+<td title>ญือ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญื]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>22</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-3</td>
+<td title>ฎืก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎื]</span>ก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>23</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-4</td>
+<td title>ฏืก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏื]</span>ก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>24</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-5</td>
+<td title>ฐือ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐื]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>25</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-6</td>
+<td title>ฒืก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฒื]</span>ก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>26</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-7</td>
+<td title>ณืธ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ณื]</span>ธ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>27</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-8</td>
+<td title>ธือ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ธื]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>28</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-9</td>
+<td title>ภืน</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ภื]</span>น</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>29</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-10</td>
+<td title>ฤือ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฤื]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>30</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-11</td>
+<td title>ฬือ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฬื]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>31</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-12</td>
+<td title>ศืก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศื]</span>ก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>32</td>
+<tr>
+<td class="NoWrap">UEE2.1-W-13</td>
+<td title>ษืน</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.1</td>
+<td style="color:Green;">UEE2.1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษื]</span>น</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ญ ฎ ฏ ฐ ฑ ฒ ณ ธ ภ ฤ ฦ ศ ษ ฬ ร่วมกับ สระอือในพจนานุกรมไทย</td>
+<td>33</td>
+<tr>
+<td class="NoWrap">UEE2.1-C-1</td>
+<td title>มือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>34</td>
+<tr>
+<td class="NoWrap">UEE2.1-C-1</td>
+<td title>กือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>35</td>
+<tr>
+<td class="NoWrap">UEE2.1-C-1</td>
+<td title>กื้อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>36</td>
+<tr>
+<td class="Section" colspan="12">base on UEE2.2 ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE2.2-W-1</td>
+<td title>ถื่อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.2</td>
+<td style="color:Green;">UEE2.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถื่]</span>อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>38</td>
+<tr>
+<td class="NoWrap">UEE2.2-W-2</td>
+<td title>ถื้น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.2</td>
+<td style="color:Green;">UEE2.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถื้]</span>น</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>39</td>
+<tr>
+<td class="NoWrap">UEE2.2-W-3</td>
+<td title>ถื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.2</td>
+<td style="color:Green;">UEE2.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถื๊]</span>ง</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>40</td>
+<tr>
+<td class="NoWrap">UEE2.2-W-4</td>
+<td title>ถื๋ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.2</td>
+<td style="color:Green;">UEE2.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถื๋]</span>ด</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>41</td>
+<tr>
+<td class="NoWrap">UEE2.2-W-5</td>
+<td title>ถื่ตร</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.2</td>
+<td style="color:Green;">UEE2.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถื่]</span>ตร</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ถ ร่วมกับสระอือ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>42</td>
+<tr>
+<td class="NoWrap">UEE2.2-C-1</td>
+<td title>ถือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>43</td>
+<tr>
+<td class="NoWrap">UEE2.2-C-2</td>
+<td title>ถือไป</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>44</td>
+<tr>
+<td class="Section" colspan="12">base on UEE1.2 กรณีพยัญชนะ+สระอือ+วรรณยุกต์ - สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ),,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.2-W-1</td>
+<td title>สื่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื่]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>46</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-2</td>
+<td title>อื้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื้]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>47</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-3</td>
+<td title>คื๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื๋]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>48</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-4</td>
+<td title>อื่กา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื่]</span>กา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>49</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-5</td>
+<td title>คื้หา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื้]</span>หา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>50</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-6</td>
+<td title>มื้ดี</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื้]</span>ดี</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>51</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-7</td>
+<td title>ชื่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ชื่]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>52</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-8</td>
+<td title>บื่ไป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บื่]</span>ไป</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>53</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-9</td>
+<td title>กื่ไก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื่]</span>ไก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>54</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-10</td>
+<td title>ขื้เก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื้]</span>เก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>55</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-11</td>
+<td title>คื่1ก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื่]</span>1ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>56</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-12</td>
+<td title>นื่นา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื่]</span>นา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>57</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-13</td>
+<td title>มื้แก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื้]</span>แก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>58</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-14</td>
+<td title>อื๋เอ</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื๋]</span>เอ</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>59</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-15</td>
+<td title>ทื่กะ</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ทื่]</span>กะ</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>60</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-16</td>
+<td title>ดื้แล้ว</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดื้]</span>แล้ว</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>61</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-17</td>
+<td title>ตื้มา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ตื้]</span>มา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>62</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-18</td>
+<td title>บื้นา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บื้]</span>นา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>63</td>
+<tr>
+<td class="NoWrap">UEE1.2-W-19</td>
+<td title>หื้หา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.2</td>
+<td style="color:Green;">UEE1.2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หื้]</span>หา</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>64</td>
+<tr>
+<td class="NoWrap">UEE1.2-C-1</td>
+<td title>อือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>65</td>
+<tr>
+<td class="NoWrap">UEE1.2-C-2</td>
+<td title>คืน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>66</td>
+<tr>
+<td class="NoWrap">UEE1.2-C-3</td>
+<td title>คืนนี้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>67</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.1 ใช้ สระอือ ร่วมกับพยัญชนะที่เป็นตัวสะกดไม่ได้,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.1-W-1</td>
+<td title>สื่ฉ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื่ฉ]</span></td>
+<td>Noticeable Errors</td>
+<td>'ส' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>69</td>
+<tr>
+<td class="NoWrap">UEE3.1-W-2</td>
+<td title>กื่ฮ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื่ฮ]</span></td>
+<td>Noticeable Errors</td>
+<td>'ก' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>70</td>
+<tr>
+<td class="NoWrap">UEE3.1-W-3</td>
+<td title>กื้ฉ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื้ฉ]</span></td>
+<td>Noticeable Errors</td>
+<td>'ก' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>71</td>
+<tr>
+<td class="NoWrap">UEE3.1-W-4</td>
+<td title>กื๋ห</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื๋ห]</span></td>
+<td>Noticeable Errors</td>
+<td>'ก' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>72</td>
+<tr>
+<td class="NoWrap">UEE3.1-W-5</td>
+<td title>กื๋ผ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื๋ผ]</span></td>
+<td>Noticeable Errors</td>
+<td>'ก' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>73</td>
+<tr>
+<td class="NoWrap">UEE3.1-W-6</td>
+<td title>กื่ฝ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.1</td>
+<td style="color:Green;">UEE3.1</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื่ฝ]</span></td>
+<td>Noticeable Errors</td>
+<td>'ก' ใช้เป็นตัวสะกดไม่ได้ </td>
+<td>74</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-1</td>
+<td title>ชือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>75</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-2</td>
+<td title>ชื่อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>76</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-3</td>
+<td title>มื้อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>77</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-4</td>
+<td title>ชื่น</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>78</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.2 สระอือ:ไม่พบการใช้ C1+อือ+C2 แบบพยัญชนะต้นกับตัวสะกด,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.2-W-1</td>
+<td title>ขื่ข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.2</td>
+<td style="color:Green;">UEE3.2</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื่ข]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ข' ใช้ร่วมกับ ข' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>80</td>
+<tr>
+<td class="NoWrap">UEE3.2-W-2</td>
+<td title>ขื่ฎ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.2</td>
+<td style="color:Green;">UEE3.2</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื่ฎ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ข' ใช้ร่วมกับ ฎ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>81</td>
+<tr>
+<td class="NoWrap">UEE3.2-W-3</td>
+<td title>กื้ฆ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.2</td>
+<td style="color:Green;">UEE3.2</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื้ฆ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ก' ใช้ร่วมกับ ฆ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>82</td>
+<tr>
+<td class="NoWrap">UEE3.2-W-4</td>
+<td title>มื่ภ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.2</td>
+<td style="color:Green;">UEE3.2</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื่ภ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ม' ใช้ร่วมกับ ภ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>83</td>
+<tr>
+<td class="NoWrap">UEE3.2-C-1</td>
+<td title>ชื้น</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>84</td>
+<tr>
+<td class="NoWrap">UEE3.2-C-2</td>
+<td title>ลื่น</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>85</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.3 การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ อืด อื้ก อื๊ก อื๋ก,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.3-W-1</td>
+<td title>อื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>87</td>
+<tr>
+<td class="NoWrap">UEE3.3-W-2</td>
+<td title>กื่ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กื่ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>88</td>
+<tr>
+<td class="NoWrap">UEE3.3-W-3</td>
+<td title>จื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>89</td>
+<tr>
+<td class="NoWrap">UEE3.3-W-4</td>
+<td title>ดื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>90</td>
+<tr>
+<td class="NoWrap">UEE3.3-W-5</td>
+<td title>อื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>91</td>
+<tr>
+<td class="NoWrap">UEE3.3-W-6</td>
+<td title>อื่บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.3</td>
+<td style="color:Green;">UEE3.3</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อื่บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรกลางคำตายผันได้เฉพาะรูป สามัญ โท ตรี จัตวา อาทิ จืด อื้ก อื๊ก อื๋ก</td>
+<td>92</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-1</td>
+<td title>จืด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>93</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-2</td>
+<td title>จื้ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>94</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-3</td>
+<td title>จื๊ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>95</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-4</td>
+<td title>จื๋ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>96</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-5</td>
+<td title>อืด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>97</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-6</td>
+<td title>อื้ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>98</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-7</td>
+<td title>อื๊ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>99</td>
+<tr>
+<td class="NoWrap">UEE3.3-C-8</td>
+<td title>อื๋ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>100</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.4 การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.4-W-1</td>
+<td title>คื๊อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื๊อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>103</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-2</td>
+<td title>คื๋ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื๋ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>104</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-3</td>
+<td title>ขื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>105</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-4</td>
+<td title>ขื๋น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื๋น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>106</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-5</td>
+<td title>งื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[งื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>107</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-6</td>
+<td title>งื๋อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[งื๋อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>108</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-7</td>
+<td title>สื๊อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื๊อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>109</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-8</td>
+<td title>สื๋น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื๋น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>110</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-9</td>
+<td title>ยื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ยื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>111</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-10</td>
+<td title>ยื๋น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ยื๋น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>112</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-11</td>
+<td title>นื๊อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื๊อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>113</td>
+<tr>
+<td class="NoWrap">UEE3.4-W-12</td>
+<td title>นื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.4</td>
+<td style="color:Green;">UEE3.4</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื๋ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง/อักษรต่ำ คำเป็นผันได้เฉพาะรูป สามัญ เอก โท อาทิ คือ คื่อ คื้อ ขือ ขื่อ ข้อ งือ งื่อ งื้อ</td>
+<td>114</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-1</td>
+<td title>คือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>115</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-2</td>
+<td title>ลื้ญ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>116</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-3</td>
+<td title>คื้อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>117</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-4</td>
+<td title>ขืง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>118</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-5</td>
+<td title>ขื้อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>119</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-6</td>
+<td title>ขื้น</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>120</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-7</td>
+<td title>งืม</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>121</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-8</td>
+<td title>งื่อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>122</td>
+<tr>
+<td class="NoWrap">UEE3.1-C-9</td>
+<td title>งื้ล</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>123</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.5 อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื่บ คื๋บ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.5-W-1</td>
+<td title>คื๊พ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คื๊พ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>125</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-2</td>
+<td title>นื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>126</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-3</td>
+<td title>นื้บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื้บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>127</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-4</td>
+<td title>ชื๊ป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ชื๊ป]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>128</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-5</td>
+<td title>ชื้ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ชื้ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>129</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-6</td>
+<td title>นื้พ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื้พ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>130</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-7</td>
+<td title>นื๊บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นื๊บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>131</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-8</td>
+<td title>ยื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ยื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>132</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-9</td>
+<td title>ยื้บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ยื้บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>133</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-10</td>
+<td title>พื้บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[พื้บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>134</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-11</td>
+<td title>ฟื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฟื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>135</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-12</td>
+<td title>มื้บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื้บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>136</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-13</td>
+<td title>มื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>137</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-14</td>
+<td title>พื้ป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[พื้ป]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>138</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-15</td>
+<td title>ฟื๊บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฟื๊บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>139</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-16</td>
+<td title>ซื้ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ซื้ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>140</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-17</td>
+<td title>ซื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ซื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>141</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-18</td>
+<td title>ฮื้ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฮื้ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>142</td>
+<tr>
+<td class="NoWrap">UEE3.5-W-19</td>
+<td title>งื๊บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.5</td>
+<td style="color:Green;">UEE3.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[งื๊บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรต่ำ คำตายผันได้เฉพาะรูป สามัญ เอก จัตวา อาทิ คืบ คื้บ คื๋บ</td>
+<td>143</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-1</td>
+<td title>ทืบ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>144</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-2</td>
+<td title>นื่ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>145</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-3</td>
+<td title>ทื๋บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>146</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-4</td>
+<td title>คืบ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>147</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-5</td>
+<td title>คื่บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>148</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-6</td>
+<td title>คื๋บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>149</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-7</td>
+<td title>พื๋ท</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>150</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-8</td>
+<td title>งื่ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>151</td>
+<tr>
+<td class="NoWrap">UEE3.5-C-9</td>
+<td title>งืก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>152</td>
+<tr>
+<td class="Section" colspan="12">base on UEE3.6 อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE3.6-W-1</td>
+<td title>สื่ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื่ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>154</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-2</td>
+<td title>สื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>155</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-3</td>
+<td title>สื๋ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สื๋ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>156</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-4</td>
+<td title>ขื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>157</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-5</td>
+<td title>ขื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>158</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-6</td>
+<td title>ขื๋ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื๋ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>159</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-7</td>
+<td title>ฉื่บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉื่บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>160</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-8</td>
+<td title>ฉื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>161</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-9</td>
+<td title>ฉื๋ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉื๋ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>162</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-10</td>
+<td title>ผื่บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผื่บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>163</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-11</td>
+<td title>ผื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>164</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-12</td>
+<td title>ผื๊บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผื๊บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>165</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-13</td>
+<td title>ขื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>166</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-14</td>
+<td title>ฉื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>167</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-15</td>
+<td title>ฝื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>168</td>
+<tr>
+<td class="NoWrap">UEE3.6-W-16</td>
+<td title>หื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE3.6</td>
+<td style="color:Green;">UEE3.6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: อักษรสูง คำตายผันได้เฉพาะรูป สามัญ โท อาทิ คือ สืบ สื้บ</td>
+<td>169</td>
+<tr>
+<td class="NoWrap">UEE3.6-C-1</td>
+<td title>สืบ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>170</td>
+<tr>
+<td class="NoWrap">UEE3.6-C-2</td>
+<td title>สื้บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>171</td>
+<tr>
+<td class="Section" colspan="12">base on UEE1.3 สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.3-W-1</td>
+<td title>หืแ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หืแ]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>173</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-2</td>
+<td title>หืไก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หืไ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>174</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-3</td>
+<td title>หืแก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หืแ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>175</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-4</td>
+<td title>หื2ห</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หื2]</span>ห</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>176</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-5</td>
+<td title>หืโก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หืโ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>177</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-6</td>
+<td title>ชืไก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ชืไ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>178</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-7</td>
+<td title>ฉืาก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉืา]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>179</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-8</td>
+<td title>มืใก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มืใ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>180</td>
+<tr>
+<td class="NoWrap">UEE1.3-W-9</td>
+<td title>นืไน</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.3</td>
+<td style="color:Green;">UEE1.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นืไ]</span>น</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับพยัญชนะเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>181</td>
+<tr>
+<td class="NoWrap">UEE1.3-C-1</td>
+<td title>กืน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>182</td>
+<tr>
+<td class="Section" colspan="12">base on UEE2.3 ไม่พบการใช้ 'c1' ใช้ร่วมกับ c2 แบบ พยัญชนะต้นกับตัวสะกด</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE2.3-W-1</td>
+<td title>ฟืข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฟืข]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ฟ' ใช้ร่วมกับ ข' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>184</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-2</td>
+<td title>ฟืฌ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฟืฌ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ฟ' ใช้ร่วมกับ ฌ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>185</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-3</td>
+<td title>ปืข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ปืข]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ป' ใช้ร่วมกับ ข' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>186</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-4</td>
+<td title>ฝืข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝืข]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ฝ' ใช้ร่วมกับ ข' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>187</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-5</td>
+<td title>ฝืฆ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝืฆ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ฝ' ใช้ร่วมกับ ฆ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>188</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-6</td>
+<td title>ฝืฎ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝืฎ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ฝ' ใช้ร่วมกับ ฎ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>189</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-7</td>
+<td title>ผืข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผืข]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ผ' ใช้ร่วมกับ ข' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>190</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-8</td>
+<td title>ผืฎ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผืฎ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'ผ' ใช้ร่วมกับ ฎ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>191</td>
+<tr>
+<td class="NoWrap">UEE2.3-W-9</td>
+<td title>บืฎ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE2.3</td>
+<td style="color:Green;">UEE2.3</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บืฎ]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ 'บ' ใช้ร่วมกับ ฎ' แบบ พยัญชนะต้นกับตัวสะกด</td>
+<td>192</td>
+<tr>
+<td class="NoWrap">UEE2.3-C-1</td>
+<td title>บืก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>193</td>
+<tr>
+<td class="NoWrap">UEE2.3-C-2</td>
+<td title>บืง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>194</td>
+<tr>
+<td class="NoWrap">UEE2.3-C-3</td>
+<td title>บืญ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>195</td>
+<tr>
+<td class="Section" colspan="12">base on UEE1.4 สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ หรือ)</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.4-W-1</td>
+<td title>หรื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>197</td>
+<tr>
+<td class="NoWrap">UEE1.4-W-2</td>
+<td title>สงื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สงื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>198</td>
+<tr>
+<td class="NoWrap">UEE1.4-W-3</td>
+<td title>หยื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>199</td>
+<tr>
+<td class="NoWrap">UEE1.4-W-4</td>
+<td title>สยื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สยื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>200</td>
+<tr>
+<td class="NoWrap">UEE1.4-W-5</td>
+<td title>ถยื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถยื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>201</td>
+<tr>
+<td class="NoWrap">UEE1.4-W-6</td>
+<td title>ขงื</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.4</td>
+<td style="color:Green;">UEE1.4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขงื]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>202</td>
+<tr>
+<td class="NoWrap">UEE1.4-C-1</td>
+<td title>หรือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>203</td>
+<tr>
+<td class="NoWrap">UEE1.4-C-2</td>
+<td title>สยือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>204</td>
+<tr>
+<td class="NoWrap">UEE1.4-C-3</td>
+<td title>ถนืก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>205</td>
+<tr>
+<td class="Section" colspan="12">base on UEE1.5 สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ หรือ มื้อ)</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.5-W-1</td>
+<td title>หรืเก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.5</td>
+<td style="color:Green;">UEE1.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรืเ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>207</td>
+<tr>
+<td class="NoWrap">UEE1.5-W-2</td>
+<td title>สงืไก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.5</td>
+<td style="color:Green;">UEE1.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สงืไ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>208</td>
+<tr>
+<td class="NoWrap">UEE1.5-W-3</td>
+<td title>ถนืแก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.5</td>
+<td style="color:Green;">UEE1.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนืแ]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>209</td>
+<tr>
+<td class="NoWrap">UEE1.5-W-4</td>
+<td title>ฉนืาก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.5</td>
+<td style="color:Green;">UEE1.5</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉนืา]</span>ก</td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>210</td>
+<tr>
+<td class="NoWrap">UEE1.5-C-1</td>
+<td title>ฉนืนก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>211</td>
+<tr>
+<td class="Section" colspan="12">base on UEE1.6 สระอือ:ไม่พบการใช้ C1+อือ+C2 แบบพยัญชนะต้นกับตัวสะกด,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE1.6-W-1</td>
+<td title>หรื่า</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.6</td>
+<td style="color:Green;">UEE1.6</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื่า]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>213</td>
+<tr>
+<td class="NoWrap">UEE1.6-W-2</td>
+<td title>สงื่ฯ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.6</td>
+<td style="color:Green;">UEE1.6</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สงื่ฯ]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>214</td>
+<tr>
+<td class="NoWrap">UEE1.6-W-3</td>
+<td title>กนื่-</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.6</td>
+<td style="color:Green;">UEE1.6</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กนื่-]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>215</td>
+<tr>
+<td class="NoWrap">UEE1.6-W-3</td>
+<td title>กนื่a</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.6</td>
+<td style="color:Green;">UEE1.6</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กนื่a]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>216</td>
+<tr>
+<td class="NoWrap">UEE1.6-W-4</td>
+<td title>กนื่๒</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE1.6</td>
+<td style="color:Green;">UEE1.6</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กนื่๒]</span></td>
+<td>Noticeable Errors</td>
+<td>สระอือ ต้องใช้ร่วมกับตัวสะกดเสมอ(กรณีแม่ ก กา ต้องใช้ อ อาทิ คือ มือ มื้อ)</td>
+<td>217</td>
+<tr>
+<td class="NoWrap">UEE1.6-C-1</td>
+<td title>หรื้ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>218</td>
+<tr>
+<td class="NoWrap">UEE1.6-C-2</td>
+<td title>สงื่อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>219</td>
+<tr>
+<td class="NoWrap">UEE1.6-C-3</td>
+<td title>กนื่อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>220</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-00</td>
+<td title>หงื๊ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๊ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>222</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 [ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-11</td>
+<td title>หงื๊น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๊น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>224</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-12</td>
+<td title>หงื๋น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๋น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>225</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-13</td>
+<td title>หยื๊ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยื๊ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>226</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-14</td>
+<td title>หยื๋ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยื๋ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>227</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-15</td>
+<td title>หรื๊ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื๊ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>228</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-16</td>
+<td title>หรื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>229</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-17</td>
+<td title>หวื๊ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวื๊ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>230</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-18</td>
+<td title>หวื๋ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวื๋ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>231</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-19</td>
+<td title>หมื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>232</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-110</td>
+<td title>หมื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมื๋ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>233</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-111</td>
+<td title>หลื๊ล</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลื๊ล]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>234</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-112</td>
+<td title>หลื๋ญ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลื๋ญ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>235</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 อักษรสูง [ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-21</td>
+<td title>ขงื๊น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขงื๊น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>237</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-22</td>
+<td title>ฉงื๋น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉงื๋น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>238</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-23</td>
+<td title>ถนื๊ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนื๊ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>239</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-24</td>
+<td title>ถรื๋ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถรื๋ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>240</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-25</td>
+<td title>ผลื๊ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผลื๊ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>241</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-26</td>
+<td title>ฝนื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝนื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>242</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-27</td>
+<td title>ศนื๊ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศนื๊ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>243</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-28</td>
+<td title>ษญื๋ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษญื๋ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>244</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-29</td>
+<td title>สรื๊ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สรื๊ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>245</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-210</td>
+<td title>หนื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หนื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>246</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-211</td>
+<td title>ถนื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนื๋ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>247</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-212</td>
+<td title>ฐงื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐงื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>248</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 อักษรกลาง[ก จ ฎ ฏ ด ต บ ป อ][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-31</td>
+<td title>กงื๊น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กงื๊น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>250</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-32</td>
+<td title>จนื๊น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จนื๊น]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>251</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-33</td>
+<td title>ฎณื๋ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎณื๋ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>252</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-34</td>
+<td title>ฏมื๊ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏมื๊ม]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>253</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-35</td>
+<td title>ดนื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดนื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>254</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-36</td>
+<td title>ตญื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ตญื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>255</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-37</td>
+<td title>บมื๊ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บมื๊ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>256</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-38</td>
+<td title>ปณื๋ว</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ปณื๋ว]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>257</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-39</td>
+<td title>อฬื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อฬื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>258</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-310</td>
+<td title>จรื๋ย</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จรื๋ย]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>259</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-311</td>
+<td title>ดมื๊ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดมื๊ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>260</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-312</td>
+<td title>จมื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จมื๋ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>261</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-313</td>
+<td title>จงื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จงื๋ง]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>262</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 แม่กน มี ญ ณ น ร ล ฬ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-41</td>
+<td title>จญื๋ณ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จญื๋ณ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>264</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-42</td>
+<td title>ดนื๊ญ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดนื๊ญ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>265</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-43</td>
+<td title>สนื๊ร</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สนื๊ร]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>266</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-44</td>
+<td title>ศงื๋ล</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศงื๋ล]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>267</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-45</td>
+<td title>หงื๊ล</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๊ล]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>268</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-46</td>
+<td title>ผยื๊ฬ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผยื๊ฬ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>269</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 correct case</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-C-00</td>
+<td title>หงืง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>271</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 [ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-C-11</td>
+<td title>หงืน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>273</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-12</td>
+<td title>หงื่น</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>274</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-13</td>
+<td title>หยื้ม</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>275</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-14</td>
+<td title>หงื่ล</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>276</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-15</td>
+<td title>หงืฬ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>277</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-15</td>
+<td title>หงื้ว</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>278</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 [ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-C-21</td>
+<td title>ฝนืย</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>280</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-22</td>
+<td title>ศนื่ว</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>281</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-23</td>
+<td title>ษณื้ว</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>282</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-24</td>
+<td title>ฝยื้ม</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>283</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-25</td>
+<td title>ผนื่ล</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>284</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 [ก จ ฎ ฏ ด ต บ ป อ][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-C-31</td>
+<td title>กงืน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>286</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-32</td>
+<td title>ปงื่ง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>287</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-33</td>
+<td title>ดงื้ย</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>288</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-34</td>
+<td title>จวื้ล</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>289</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-35</td>
+<td title>ตมื่ม</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>290</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.1 x[อ] อ ไม่ใช่ตัวสะกด</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.1-W-51</td>
+<td title>กมื๊อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กมื๊อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>292</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-52</td>
+<td title>จนื๋อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จนื๋อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>293</td>
+<tr>
+<td class="NoWrap">UEE4.1-W-52</td>
+<td title>หนื๋อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.1</td>
+<td style="color:Green;">UEE4.1</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หนื๋อ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำเป็น ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรือ หมื่น หลื้อ</td>
+<td>294</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-51</td>
+<td title>หรือ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>295</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-52</td>
+<td title>สรื่อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>296</td>
+<tr>
+<td class="NoWrap">UEE4.1-C-53</td>
+<td title>ถมื้อ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>297</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หยิบ หมื่ก หลื้ด</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-W-00</td>
+<td title>หงื๊บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๊บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>304</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 [ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-W-11</td>
+<td title>หงื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>306</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-12</td>
+<td title>หงื๋ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื๋ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>307</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-13</td>
+<td title>หยื๊ข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยื๊ข]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>308</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-14</td>
+<td title>หยื๋พ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยื๋พ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>309</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-15</td>
+<td title>หรื่ค</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื่ค]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>310</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-16</td>
+<td title>หรื๋ต</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรื๋ต]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>311</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-17</td>
+<td title>หวื่ถ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวื่ถ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>312</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-18</td>
+<td title>หวื๋ท</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวื๋ท]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>313</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-19</td>
+<td title>หมื๊ป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมื๊ป]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>314</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-110</td>
+<td title>หมื๋ค</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมื๋ค]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>315</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-111</td>
+<td title>หลื๊ข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลื๊ข]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>316</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-112</td>
+<td title>หลื๋ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลื๋ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>317</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 อักษรสูง [ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-W-21</td>
+<td title>ขงื่ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขงื่ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>319</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-22</td>
+<td title>ฉงื๋ซ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉงื๋ซ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>320</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-23</td>
+<td title>ถนื๊ช</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนื๊ช]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>321</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-24</td>
+<td title>ถรื่จ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถรื่จ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>322</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-25</td>
+<td title>ผลื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผลื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>323</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-26</td>
+<td title>ฝนื๋ส</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝนื๋ส]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>324</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-27</td>
+<td title>ศนื๊ป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศนื๊ป]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>325</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-28</td>
+<td title>ษญื่ข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษญื่ข]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>326</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-29</td>
+<td title>สรื๊ช</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สรื๊ช]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>327</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-210</td>
+<td title>หนื๋ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หนื๋ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>328</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-211</td>
+<td title>ถนื๋จ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนื๋จ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>329</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-212</td>
+<td title>ฐงื๊ฟ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐงื๊ฟ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>330</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 อักษรกลาง[ก จ ฎ ฏ ด ต บ ป อ][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-W-31</td>
+<td title>กงื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กงื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>332</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-32</td>
+<td title>จนื๊จ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จนื๊จ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>333</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-33</td>
+<td title>ฎณื๋บ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎณื๋บ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>334</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-34</td>
+<td title>ฏมื๊ป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏมื๊ป]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>335</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-35</td>
+<td title>ดนื่จ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดนื่จ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>336</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-36</td>
+<td title>ตญื๋ฏ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ตญื๋ฏ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>337</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-37</td>
+<td title>บมื๊ฎ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บมื๊ฎ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>338</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-38</td>
+<td title>ปณื๋ต</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ปณื๋ต]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>339</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-39</td>
+<td title>อฬื่ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อฬื่ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>340</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-310</td>
+<td title>จรื๋ท</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จรื๋ท]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>341</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-311</td>
+<td title>ดมื๊ต</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดมื๊ต]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>342</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-312</td>
+<td title>จมื๋ฒ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จมื๋ฒ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>343</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-313</td>
+<td title>จงื๋ภ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จงื๋ภ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>344</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 แม่กน มี ญ ณ น ร ล ฬ</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-W-41</td>
+<td title>จญื๋ฐ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จญื๋ฐ]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>346</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-42</td>
+<td title>ดนื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดนื๊ก]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>347</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-43</td>
+<td title>สนื๊ด</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สนื๊ด]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>348</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-44</td>
+<td title>ศงื๋ส</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศงื๋ส]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>349</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-45</td>
+<td title>หงื่ช</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงื่ช]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>350</td>
+<tr>
+<td class="NoWrap">UEE4.2-W-46</td>
+<td title>ผยื๊ข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE4.2</td>
+<td style="color:Green;">UEE4.2</td>
+<td>5</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผยื๊ข]</span></td>
+<td>Noticeable Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอือ: กรณี ห/อักษรสูง/อักษรกลาง นำ อักษรเดี่ยว คำตาย ผันได้เฉพาะรูป สามัญ โท อาทิ หลืบ หลื้บ</td>
+<td>351</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 correct case</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-C-00</td>
+<td title>หงืจ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>353</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 [ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-C-11</td>
+<td title>หงืก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>355</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-12</td>
+<td title>หงื้ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>356</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-13</td>
+<td title>หยื้บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>357</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-14</td>
+<td title>หงื้ป</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>358</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-15</td>
+<td title>หงืค</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>359</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-15</td>
+<td title>หงื้ข</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>360</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 [ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-C-21</td>
+<td title>ฝนืก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>362</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-22</td>
+<td title>ศนื้ด</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>363</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-23</td>
+<td title>ษณื้ป</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>364</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-24</td>
+<td title>ฝยื้บ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>365</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-25</td>
+<td title>ผนืต</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>366</td>
+<tr>
+<td class="Section" colspan="12">base on UEE4.2 [ก จ ฎ ฏ ด ต บ ป อ][ง ญ น ย ณ ร ว ม ฬ ล]</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE4.2-C-31</td>
+<td title>กงืฒ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>368</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-32</td>
+<td title>ปงืฑ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>369</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-33</td>
+<td title>ดงื้ธ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>370</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-34</td>
+<td title>จวื้ท</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>371</td>
+<tr>
+<td class="NoWrap">UEE4.2-C-35</td>
+<td title>ตมื้ษ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>372</td>
+<tr>
+<td class="Section" colspan="12">base on UEE5</td>
+</tr>
+<tr>
+<td class="NoWrap">UEE5-W-1</td>
+<td title>อยื่อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>่อ</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>375</td>
+<tr>
+<td class="NoWrap">UEE5-W-2</td>
+<td title>อยื้ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>้ก</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>376</td>
+<tr>
+<td class="NoWrap">UEE5-W-3</td>
+<td title>อยื่น</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>่น</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>377</td>
+<tr>
+<td class="NoWrap">UEE5-W-4</td>
+<td title>อยื๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>๊ก</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>378</td>
+<tr>
+<td class="NoWrap">UEE5-W-5</td>
+<td title>อยื๋ง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>๋ง</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>379</td>
+<tr>
+<td class="NoWrap">UEE5-W-6</td>
+<td title>อยื๊ม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UEE5</td>
+<td style="color:Green;">UEE5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยื]</span>๊ม</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>380</td>
+<tr>
+<td class="NoWrap">UEE5-C-7</td>
+<td title>อย่า</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>381</td>
+<tr>
+<td class="NoWrap">UEE5-C-2</td>
+<td title>อยู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>382</td>
+<tr>
+<td class="NoWrap">UEE5-C-3</td>
+<td title>อย่าง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>383</td>
+<tr>
+<td class="NoWrap">UEE5-C-4</td>
+<td title>อยาก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>384</td>
+</table>
+</body>
+</HTML>

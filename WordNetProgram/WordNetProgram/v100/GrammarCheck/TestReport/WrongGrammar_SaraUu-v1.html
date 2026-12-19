@@ -1,0 +1,2565 @@
+﻿<!DOCTYPE html>
+<HTML lang="th" >
+<head>
+<title>Test Report</title>
+<style>
+table, td
+{
+border:thin solid black;
+}
+th
+{
+border:thin solid black;
+background-color:LightCyan;
+}
+.ValueTd
+{
+background-color:HoneyDew;
+}
+.ValueTdWarning
+{
+background-color:HoneyDew;
+color:Orange;
+}
+.ValueTdError
+{
+background-color:HoneyDew;
+color:Red;
+}
+.NoWrap
+{
+white-space:nowrap;
+}
+.WrongPattern
+{
+color:red;
+}
+.Section
+{
+background-color:LightYellow;
+}
+</style>
+</head>
+<body>
+<h1>Test Report</h1>
+<table>
+<tr>
+<td>Project</td>
+<td class="ValueTd">Thai NLP Tool</td>
+</tr>
+<tr>
+<td>Author</td>
+<td class="ValueTd">Sarayut Chaisuriya</td>
+</tr>
+<tr>
+<td>Method to be tested</td>
+<td class="ValueTd">WrongGrammar_SaraUu</td>
+</tr>
+<tr>
+<td>Version</td>
+<td class="ValueTd">1</td>
+</tr>
+<tr>
+<td>Update Date</td>
+<td class="ValueTd">2025-01-05 12:00:00 AM</td>
+</tr>
+<tr>
+<td>Test date</td>
+<td class="ValueTd">2025-01-08 10:19:00 AM</td>
+</tr>
+<tr>
+<td>Number of Test cases</td>
+<td class="ValueTd">682</td>
+</tr>
+<tr>
+<td>Number of Success cases</td>
+<td class="ValueTd">174</td>
+</tr>
+<tr>
+<td>Number of Fail cases</td>
+<td class="ValueTd">0</td>
+</tr>
+<tr>
+<td>Number of Warning cases</td>
+<td class="ValueTd">0</td>
+</tr>
+</table>
+<br/>
+<table>
+<thead>
+<th>ID</th>
+<th>Test Pattern</th>
+<th>Check Position</th>
+<th>Expect Return</th>
+<th>Test result</th>
+<th>Expect Rule Code</th>
+<th>Detect Rule Code</th>
+<th>Wrong Length</th>
+<th>Wrong Pattern</th>
+<th>Severity Level</th>
+<th>Message</th>
+<th>LineNo</th>
+<tbody>
+<tr>
+<td class="Section" colspan="12">base on UU1 ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย,,,,,</td>
+</tr>
+<tr>
+<td class="NoWrap">UU1-W-1</td>
+<td title>ฤู</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฤู]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>10</td>
+<tr>
+<td class="NoWrap">UU1-W-2</td>
+<td title>ฦู</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฦู]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>11</td>
+<tr>
+<td class="NoWrap">UU1-W-3</td>
+<td title>ฐู</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐู]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>12</td>
+<tr>
+<td class="NoWrap">UU1-W-4</td>
+<td title>ฒู</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฒู]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>13</td>
+<tr>
+<td class="NoWrap">UU1-C-1</td>
+<td title>ฦา</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>14</td>
+<tr>
+<td class="NoWrap">UU1-C-2</td>
+<td title>ฐาน</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>15</td>
+<tr>
+<td class="Section" colspan="12">base on UU2 ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+</tr>
+<tr>
+<td class="NoWrap">UU2-W-1.1</td>
+<td title>ฆู่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฆู่]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>17</td>
+<tr>
+<td class="NoWrap">UU2-W-1.2</td>
+<td title>ฌู้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฌู้]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>18</td>
+<tr>
+<td class="NoWrap">UU2-W-1.3</td>
+<td title>ญู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญู๊]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>19</td>
+<tr>
+<td class="NoWrap">UU2-W-1.4</td>
+<td title>ฎู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎู๋]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>20</td>
+<tr>
+<td class="NoWrap">UU2-W-1.5</td>
+<td title>ฏู่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏู่]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>21</td>
+<tr>
+<td class="NoWrap">UU2-W-1.6</td>
+<td title>ฑู้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฑู้]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>22</td>
+<tr>
+<td class="NoWrap">UU2-W-1.7</td>
+<td title>ณู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ณู๊]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>23</td>
+<tr>
+<td class="NoWrap">UU2-W-1.8</td>
+<td title>ธู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ธู๋]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>24</td>
+<tr>
+<td class="NoWrap">UU2-W-1.9</td>
+<td title>ศู่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศู่]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>25</td>
+<tr>
+<td class="NoWrap">UU2-W-1.10</td>
+<td title>ษู้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษู้]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>26</td>
+<tr>
+<td class="NoWrap">UU2-W-1.11</td>
+<td title>ฬู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฬู๊]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>27</td>
+<tr>
+<td class="NoWrap">UU2-W-2.1</td>
+<td title>ฆู่กา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฆู่]</span>กา</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>28</td>
+<tr>
+<td class="NoWrap">UU2-W-2.2</td>
+<td title>ฌู้นา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฌู้]</span>นา</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>29</td>
+<tr>
+<td class="NoWrap">UU2-W-2.3</td>
+<td title>ญู๊กื่อ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญู๊]</span>กื่อ</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>30</td>
+<tr>
+<td class="NoWrap">UU2-W-2.4</td>
+<td title>ฎู๊ไป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎู๊]</span>ไป</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>31</td>
+<tr>
+<td class="NoWrap">UU2-W-2.5</td>
+<td title>ฏู๋เก่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏู๋]</span>เก่</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>32</td>
+<tr>
+<td class="NoWrap">UU2-W-2.6</td>
+<td title>ฑู่แห</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฑู่]</span>แห</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>33</td>
+<tr>
+<td class="NoWrap">UU2-W-2.7</td>
+<td title>ณู้ใกล้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ณู้]</span>ใกล้</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>34</td>
+<tr>
+<td class="NoWrap">UU2-W-2.8</td>
+<td title>ธู๊ไท</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ธู๊]</span>ไท</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>35</td>
+<tr>
+<td class="NoWrap">UU2-W-2.9</td>
+<td title>ศู๋ไม่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศู๋]</span>ไม่</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>36</td>
+<tr>
+<td class="NoWrap">UU2-W-2.10</td>
+<td title>ษู๊แก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษู๊]</span>แก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>37</td>
+<tr>
+<td class="NoWrap">UU2-W-2.11</td>
+<td title>ฬู่ยา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฬู่]</span>ยา</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>38</td>
+<tr>
+<td class="NoWrap">UU2-W-2.12</td>
+<td title>ฤู่</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฤู]</span>่</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>39</td>
+<tr>
+<td class="NoWrap">UU2-W-2.13</td>
+<td title>ฦู่</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฦู]</span>่</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>40</td>
+<tr>
+<td class="NoWrap">UU2-C-1</td>
+<td title>กู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>41</td>
+<tr>
+<td class="NoWrap">UU2-C-2</td>
+<td title>นู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>42</td>
+<tr>
+<td class="Section" colspan="12">Based on UU3-การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชู่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+</tr>
+<tr>
+<td class="NoWrap">UU3-W-1.1</td>
+<td title="สูง">ขู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>45</td>
+<tr>
+<td class="NoWrap">UU3-W-1.2</td>
+<td title="สูง">ฃู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฃู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>46</td>
+<tr>
+<td class="NoWrap">UU3-W-1.3</td>
+<td title="สูง">ฉู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>47</td>
+<tr>
+<td class="NoWrap">UU3-W-1.4</td>
+<td title="สูง">ฐู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐู]</span>๋</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>48</td>
+<tr>
+<td class="NoWrap">UU3-W-1.5</td>
+<td title="สูง">ถู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>49</td>
+<tr>
+<td class="NoWrap">UU3-W-1.6</td>
+<td title="สูง">ผู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>50</td>
+<tr>
+<td class="NoWrap">UU3-W-1.7</td>
+<td title="สูง">ฝู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>51</td>
+<tr>
+<td class="NoWrap">UU3-W-1.8</td>
+<td title="สูง">ศู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศู๋]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>52</td>
+<tr>
+<td class="NoWrap">UU3-W-1.9</td>
+<td title="สูง">ษู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษู๊]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>53</td>
+<tr>
+<td class="NoWrap">UU3-W-1.10</td>
+<td title="สูง">สู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>54</td>
+<tr>
+<td class="NoWrap">UU3-W-1.11</td>
+<td title="สูง">หู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>55</td>
+<tr>
+<td class="NoWrap">UU3-W-2.1</td>
+<td title="ต่ำคู่">คู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[คู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>57</td>
+<tr>
+<td class="NoWrap">UU3-W-2.2</td>
+<td title="ต่ำคู่">ฅู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฅู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>58</td>
+<tr>
+<td class="NoWrap">UU3-W-2.3</td>
+<td title="ต่ำคู่">ชู๊เก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ชู]</span>๊เก</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>59</td>
+<tr>
+<td class="NoWrap">UU3-W-2.4</td>
+<td title="ต่ำคู่">ฌู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฌู๋]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>60</td>
+<tr>
+<td class="NoWrap">UU3-W-2.5</td>
+<td title="ต่ำคู่">ซู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ซู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>61</td>
+<tr>
+<td class="NoWrap">UU3-W-2.6</td>
+<td title="ต่ำคู่">ฑู๋ไก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฑู๋]</span>ไก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>62</td>
+<tr>
+<td class="NoWrap">UU3-W-2.7</td>
+<td title="ต่ำคู่">ฒู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU1</td>
+<td style="color:Green;">UU1</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฒู]</span>๊</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย</td>
+<td>63</td>
+<tr>
+<td class="NoWrap">UU3-W-2.8</td>
+<td title="ต่ำคู่">ทู๋ขา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ทู]</span>๋ขา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>64</td>
+<tr>
+<td class="NoWrap">UU3-W-2.9</td>
+<td title="ต่ำคู่">ธู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ธู๊]</span></td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>65</td>
+<tr>
+<td class="NoWrap">UU3-W-2.10</td>
+<td title="ต่ำคู่">พู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[พู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>66</td>
+<tr>
+<td class="NoWrap">UU3-W-2.11</td>
+<td title="ต่ำคู่">ภู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ภู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>67</td>
+<tr>
+<td class="NoWrap">UU3-W-2.12</td>
+<td title="ต่ำคู่">ฟู๊เรา</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฟู]</span>๊เรา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>68</td>
+<tr>
+<td class="NoWrap">UU3-W-3.1</td>
+<td title="ต่ำเดี่ยว">งู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[งู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>70</td>
+<tr>
+<td class="NoWrap">UU3-W-3.2</td>
+<td title="ต่ำเดี่ยว">ญู๋ไก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ญู๋]</span>ไก</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>71</td>
+<tr>
+<td class="NoWrap">UU3-W-3.3</td>
+<td title="ต่ำเดี่ยว">นู๊</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[นู]</span>๊</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>72</td>
+<tr>
+<td class="NoWrap">UU3-W-3.4</td>
+<td title="ต่ำเดี่ยว">ยู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ยู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>73</td>
+<tr>
+<td class="NoWrap">UU3-W-3.5</td>
+<td title="ต่ำเดี่ยว">ณู๊ไม่</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ณู๊]</span>ไม่</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>74</td>
+<tr>
+<td class="NoWrap">UU3-W-3.6</td>
+<td title="ต่ำเดี่ยว">รู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[รู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>75</td>
+<tr>
+<td class="NoWrap">UU3-W-3.7</td>
+<td title="ต่ำเดี่ยว">วู๊แก</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[วู]</span>๊แก</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>76</td>
+<tr>
+<td class="NoWrap">UU3-W-3.8</td>
+<td title="ต่ำเดี่ยว">มู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[มู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>77</td>
+<tr>
+<td class="NoWrap">UU3-W-3.9</td>
+<td title="ต่ำเดี่ยว">ฬู๊ม่า</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU2</td>
+<td style="color:Green;">UU2</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฬู๊]</span>ม่า</td>
+<td>Minor Errors</td>
+<td>ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย</td>
+<td>78</td>
+<tr>
+<td class="NoWrap">UU3-W-3.10</td>
+<td title="ต่ำเดี่ยว">ลู๋</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU3</td>
+<td style="color:Green;">UU3</td>
+<td>2</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ลู]</span>๋</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชึ่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้</td>
+<td>79</td>
+<tr>
+<td class="NoWrap">UU3-C-1</td>
+<td title="กลาง">กู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>81</td>
+<tr>
+<td class="NoWrap">UU3-C-2</td>
+<td title="กลาง">จู้ไป</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>82</td>
+<tr>
+<td class="NoWrap">UU3-C-3</td>
+<td title="กลาง">จู๊</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>83</td>
+<tr>
+<td class="NoWrap">UU3-C-4</td>
+<td title="กลาง">จู๋</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>84</td>
+<tr>
+<td class="NoWrap">UU3-C-5</td>
+<td title="กลาง">จู้จา</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>85</td>
+<tr>
+<td class="NoWrap">UU3-C-6</td>
+<td title="กลาง">ดู่เอ</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>86</td>
+<tr>
+<td class="NoWrap">UU3-C-7</td>
+<td title="สูง">ขู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>87</td>
+<tr>
+<td class="NoWrap">UU3-C-8</td>
+<td title="สูง">ฉู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>88</td>
+<tr>
+<td class="NoWrap">UU3-C-9</td>
+<td title="สูง">สู้เมา</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>89</td>
+<tr>
+<td class="NoWrap">UU3-C-10</td>
+<td title="ต่ำคู่">พู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>90</td>
+<tr>
+<td class="NoWrap">UU3-C-11</td>
+<td title="ต่ำคู่">ทู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>91</td>
+<tr>
+<td class="NoWrap">UU3-C-12</td>
+<td title="ต่ำคู่">ฟู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>92</td>
+<tr>
+<td class="NoWrap">UU3-C-13</td>
+<td title="ต่ำเดี่ยว">งู้ปา</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>93</td>
+<tr>
+<td class="NoWrap">UU3-C-14</td>
+<td title="ต่ำเดี่ยว">ยู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>94</td>
+<tr>
+<td class="NoWrap">UU3-C-15</td>
+<td title="ต่ำเดี่ยว">วู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>95</td>
+<tr>
+<td class="Section" colspan="12">Based on UU4-พบการผสมสระ ไม้หน้า กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+</tr>
+<tr>
+<td class="NoWrap">UU4-W-1</td>
+<td title>ไกู</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU4</td>
+<td style="color:Green;">UU4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ไกู]</span></td>
+<td>Noticeable Errors</td>
+<td>พบการผสมสระ 'ไ' กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+<td>97</td>
+<tr>
+<td class="NoWrap">UU4-W-2</td>
+<td title>ใกู</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU4</td>
+<td style="color:Green;">UU4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ใกู]</span></td>
+<td>Noticeable Errors</td>
+<td>พบการผสมสระ 'ใ' กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+<td>98</td>
+<tr>
+<td class="NoWrap">UU4-W-3</td>
+<td title>เกู</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU4</td>
+<td style="color:Green;">UU4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[เกู]</span></td>
+<td>Noticeable Errors</td>
+<td>พบการผสมสระ 'เ' กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+<td>99</td>
+<tr>
+<td class="NoWrap">UU4-W-4</td>
+<td title>แกู</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU4</td>
+<td style="color:Green;">UU4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[แกู]</span></td>
+<td>Noticeable Errors</td>
+<td>พบการผสมสระ 'แ' กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+<td>100</td>
+<tr>
+<td class="NoWrap">UU4-W-5</td>
+<td title>โกู</td>
+<td>0</td>
+<td>Wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU4</td>
+<td style="color:Green;">UU4</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[โกู]</span></td>
+<td>Noticeable Errors</td>
+<td>พบการผสมสระ 'โ' กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย</td>
+<td>101</td>
+<tr>
+<td class="Section" colspan="12">Based on UU5 อ นำ ย ใช้ได้เฉพาะ อย่า อย่ อย่าง อยาก</td>
+</tr>
+<tr>
+<td class="NoWrap">UU5-W-1</td>
+<td title>อยูอ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span>อ</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>103</td>
+<tr>
+<td class="NoWrap">UU5-W-2</td>
+<td title>อยู้ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span>้ก</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>104</td>
+<tr>
+<td class="NoWrap">UU5-W-3</td>
+<td title>อยู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span>๋</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>105</td>
+<tr>
+<td class="NoWrap">UU5-W-4</td>
+<td title>อยู๊ก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span>๊ก</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>106</td>
+<tr>
+<td class="NoWrap">UU5-W-5</td>
+<td title>อยู</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span></td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>107</td>
+<tr>
+<td class="NoWrap">UU5-W-6</td>
+<td title>อยูม</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU5</td>
+<td style="color:Green;">UU5</td>
+<td>3</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู]</span>ม</td>
+<td>Noticeable Errors</td>
+<td>อ นำ ย ใช้ได้เฉพาะ อย่า อยู่ อย่าง อยาก เท่านั้น</td>
+<td>108</td>
+<tr>
+<td class="NoWrap">UU5-C-7</td>
+<td title>อย่า</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>109</td>
+<tr>
+<td class="NoWrap">UU5-C-2</td>
+<td title>อยู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อยู่]</span></td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>110</td>
+<tr>
+<td class="NoWrap">UU5-C-3</td>
+<td title>อย่าง</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>111</td>
+<tr>
+<td class="NoWrap">UU5-C-4</td>
+<td title>อยาก</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>112</td>
+<tr>
+<td class="Section" colspan="12">Based on UU7 - การผันวรรณยุกต์สำหรับสระอู: ห หรือ อักษรสูง หรือ อักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+</tr>
+<tr>
+<td class="NoWrap">UU6-W-1.1</td>
+<td title>หงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>116</td>
+<tr>
+<td class="NoWrap">UU6-W-1.2</td>
+<td title>หงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>117</td>
+<tr>
+<td class="NoWrap">UU6-W-1.3</td>
+<td title>หญู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หญู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>118</td>
+<tr>
+<td class="NoWrap">UU6-W-1.4</td>
+<td title>หญู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หญู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>119</td>
+<tr>
+<td class="NoWrap">UU6-W-1.5</td>
+<td title>หนู๊กา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หนู๊]</span>กา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>120</td>
+<tr>
+<td class="NoWrap">UU6-W-1.6</td>
+<td title>หนู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หนู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>121</td>
+<tr>
+<td class="NoWrap">UU6-W-1.7</td>
+<td title>หยู๊ระวัง</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยู๊]</span>ระวัง</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>122</td>
+<tr>
+<td class="NoWrap">UU6-W-1.8</td>
+<td title>หยู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>123</td>
+<tr>
+<td class="NoWrap">UU6-W-1.9</td>
+<td title>หณู๊แก</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หณู๊]</span>แก</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>124</td>
+<tr>
+<td class="NoWrap">UU6-W-1.10</td>
+<td title>หณู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หณู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>125</td>
+<tr>
+<td class="NoWrap">UU6-W-1.11</td>
+<td title>หรู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>126</td>
+<tr>
+<td class="NoWrap">UU6-W-1.12</td>
+<td title>หรู๋ไข</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หรู๋]</span>ไข</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>127</td>
+<tr>
+<td class="NoWrap">UU6-W-1.13</td>
+<td title>หวู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>128</td>
+<tr>
+<td class="NoWrap">UU6-W-1.14</td>
+<td title>หวู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หวู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>129</td>
+<tr>
+<td class="NoWrap">UU6-W-1.15</td>
+<td title>หมู๊ไม่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมู๊]</span>ไม่</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>130</td>
+<tr>
+<td class="NoWrap">UU6-W-1.16</td>
+<td title>หมู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>131</td>
+<tr>
+<td class="NoWrap">UU6-W-1.17</td>
+<td title>หฬู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หฬู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>132</td>
+<tr>
+<td class="NoWrap">UU6-W-1.18</td>
+<td title>หฬู๋ฬี้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หฬู๋]</span>ฬี้</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>133</td>
+<tr>
+<td class="NoWrap">UU6-W-1.19</td>
+<td title>หลู๊ถา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลู๊]</span>ถา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>134</td>
+<tr>
+<td class="NoWrap">UU6-W-1.20</td>
+<td title>หลู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>135</td>
+<tr>
+<td class="NoWrap">UU6-W-1.21</td>
+<td title>หยู๊นิ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หยู๊]</span>นิ</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>136</td>
+<tr>
+<td class="NoWrap">UU6-W-1.22</td>
+<td title>หมู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หมู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>137</td>
+<tr>
+<td class="NoWrap">UU6-W-2.1</td>
+<td title>กงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>140</td>
+<tr>
+<td class="NoWrap">UU6-W-2.2</td>
+<td title>กญู๋ขา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[กญู๋]</span>ขา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>141</td>
+<tr>
+<td class="NoWrap">UU6-W-2.3</td>
+<td title>จงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>142</td>
+<tr>
+<td class="NoWrap">UU6-W-2.4</td>
+<td title>จนู๋ไป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จนู๋]</span>ไป</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>143</td>
+<tr>
+<td class="NoWrap">UU6-W-2.5</td>
+<td title>ฎณู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎณู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>144</td>
+<tr>
+<td class="NoWrap">UU6-W-2.6</td>
+<td title>ฎนู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฎนู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>145</td>
+<tr>
+<td class="NoWrap">UU6-W-2.7</td>
+<td title>ฏญู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏญู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>146</td>
+<tr>
+<td class="NoWrap">UU6-W-2.8</td>
+<td title>ฏลู๋กา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฏลู๋]</span>กา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>147</td>
+<tr>
+<td class="NoWrap">UU6-W-2.9</td>
+<td title>ดงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>148</td>
+<tr>
+<td class="NoWrap">UU6-W-2.10</td>
+<td title>ดนู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ดนู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>149</td>
+<tr>
+<td class="NoWrap">UU6-W-2.11</td>
+<td title>ตฬู๊ขา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ตฬู๊]</span>ขา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>150</td>
+<tr>
+<td class="NoWrap">UU6-W-2.12</td>
+<td title>ตญู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ตญู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>151</td>
+<tr>
+<td class="NoWrap">UU6-W-2.13</td>
+<td title>บมู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บมู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>152</td>
+<tr>
+<td class="NoWrap">UU6-W-2.14</td>
+<td title>บณู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บณู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>153</td>
+<tr>
+<td class="NoWrap">UU6-W-2.15</td>
+<td title>ปญู๊ระ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ปญู๊]</span>ระ</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>154</td>
+<tr>
+<td class="NoWrap">UU6-W-2.16</td>
+<td title>ปรู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ปรู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>155</td>
+<tr>
+<td class="NoWrap">UU6-W-2.17</td>
+<td title>อรู๊ไม่</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อรู๊]</span>ไม่</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>156</td>
+<tr>
+<td class="NoWrap">UU6-W-2.18</td>
+<td title>อวู๋มะระ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[อวู๋]</span>มะระ</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>157</td>
+<tr>
+<td class="NoWrap">UU6-W-2.19</td>
+<td title>จลู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จลู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>158</td>
+<tr>
+<td class="NoWrap">UU6-W-2.20</td>
+<td title>จวู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จวู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>159</td>
+<tr>
+<td class="NoWrap">UU6-W-2.21</td>
+<td title>จณู๋มา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[จณู๋]</span>มา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>160</td>
+<tr>
+<td class="NoWrap">UU6-W-2.22</td>
+<td title>บลู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บลู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>161</td>
+<tr>
+<td class="NoWrap">UU6-W-2.23</td>
+<td title>บวู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บวู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>162</td>
+<tr>
+<td class="NoWrap">UU6-W-2.24</td>
+<td title>บณู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[บณู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>163</td>
+<tr>
+<td class="Section" colspan="12">อักษรสูงน้ำอักษรเดี่ยว</td>
+</tr>
+<tr>
+<td class="NoWrap">UU6-W-3.1</td>
+<td title>ขงู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขงู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>167</td>
+<tr>
+<td class="NoWrap">UU6-W-3.2</td>
+<td title>ขมู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ขมู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>168</td>
+<tr>
+<td class="NoWrap">UU6-W-3.3</td>
+<td title>ฃงู๊เย้</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฃงู๊]</span>เย้</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>169</td>
+<tr>
+<td class="NoWrap">UU6-W-3.4</td>
+<td title>ฃญู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฃญู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>170</td>
+<tr>
+<td class="NoWrap">UU6-W-3.5</td>
+<td title>ฉญู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉญู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>171</td>
+<tr>
+<td class="NoWrap">UU6-W-3.6</td>
+<td title>ฉญู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฉญู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>172</td>
+<tr>
+<td class="NoWrap">UU6-W-3.7</td>
+<td title>ถนู๊กา</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนู๊]</span>กา</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>173</td>
+<tr>
+<td class="NoWrap">UU6-W-3.8</td>
+<td title>ถนู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ถนู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>174</td>
+<tr>
+<td class="NoWrap">UU6-W-3.9</td>
+<td title>ฐนู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐนู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>175</td>
+<tr>
+<td class="NoWrap">UU6-W-3.10</td>
+<td title>ฐยู๋ไป</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฐยู๋]</span>ไป</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>176</td>
+<tr>
+<td class="NoWrap">UU6-W-3.11</td>
+<td title>ผยู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผยู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>177</td>
+<tr>
+<td class="NoWrap">UU6-W-3.12</td>
+<td title>ผยู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ผยู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>178</td>
+<tr>
+<td class="NoWrap">UU6-W-3.13</td>
+<td title>ฝณู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝณู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>179</td>
+<tr>
+<td class="NoWrap">UU6-W-3.14</td>
+<td title>ฝณู๋ม่า</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ฝณู๋]</span>ม่า</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>180</td>
+<tr>
+<td class="NoWrap">UU6-W-3.15</td>
+<td title>ศณู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศณู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>181</td>
+<tr>
+<td class="NoWrap">UU6-W-3.16</td>
+<td title>ศรู๋น่ะ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ศรู๋]</span>น่ะ</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>182</td>
+<tr>
+<td class="NoWrap">UU6-W-3.17</td>
+<td title>ษรู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษรู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>183</td>
+<tr>
+<td class="NoWrap">UU6-W-3.18</td>
+<td title>ษรู๋ไน</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[ษรู๋]</span>ไน</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>184</td>
+<tr>
+<td class="NoWrap">UU6-W-3.19</td>
+<td title>สวู๊</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สวู๊]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>185</td>
+<tr>
+<td class="NoWrap">UU6-W-3.20</td>
+<td title>สวู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สวู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>186</td>
+<tr>
+<td class="NoWrap">UU6-W-3.21</td>
+<td title>สงู๊เมย์</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สงู๊]</span>เมย์</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>187</td>
+<tr>
+<td class="NoWrap">UU6-W-3.22</td>
+<td title>สงู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[สงู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>188</td>
+<tr>
+<td class="NoWrap">UU6-W-3.23</td>
+<td title>หลู๊แบ</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หลู๊]</span>แบ</td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>189</td>
+<tr>
+<td class="NoWrap">UU6-W-3.24</td>
+<td title>หฬู๋</td>
+<td>0</td>
+<td>wrong</td>
+<td style="color:DarkGreen;">passed</td>
+<td>UU6</td>
+<td style="color:Green;">UU6</td>
+<td>4</td>
+<td class="NoWrap" >
+<span class="WrongPattern">[หฬู๋]</span></td>
+<td>Minor Errors</td>
+<td>การผันวรรณยุกต์สำหรับสระอู ห หรืออักษรสูงหรืออักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้</td>
+<td>190</td>
+<tr>
+<td class="Section" colspan="12">control: correct case</td>
+</tr>
+<tr>
+<td class="NoWrap">UU6-C-1.1</td>
+<td title>หงู</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>192</td>
+<tr>
+<td class="NoWrap">UU6-C-1.2</td>
+<td title>หงู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>193</td>
+<tr>
+<td class="NoWrap">UU6-C-1.3</td>
+<td title>หงู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>194</td>
+<tr>
+<td class="NoWrap">UU6-C-1.4</td>
+<td title>ขมู</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>195</td>
+<tr>
+<td class="NoWrap">UU6-C-1.5</td>
+<td title>ขมู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>196</td>
+<tr>
+<td class="NoWrap">UU6-C-1.6</td>
+<td title>ขมู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>197</td>
+<tr>
+<td class="NoWrap">UU6-C-1.7</td>
+<td title>จงู</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>198</td>
+<tr>
+<td class="NoWrap">UU6-C-1.8</td>
+<td title>จงู่</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>199</td>
+<tr>
+<td class="NoWrap">UU6-C-1.9</td>
+<td title>จงู้</td>
+<td>0</td>
+<td>Correct</td>
+<td style="color:DarkGreen;">passed</td>
+<td>(empty)</td>
+<td style="color:Green;">(empty)</td>
+<td>0</td>
+<td class="NoWrap" >
+</td>
+<td>Correct Grammar</td>
+<td>No wrong grammar found</td>
+<td>200</td>
+</table>
+</body>
+</HTML>

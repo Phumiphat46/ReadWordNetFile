@@ -1,0 +1,201 @@
+﻿Title,Test case for Grammar Check,,,,
+Project,Thai NLP Tool,,,,
+Author,Sarayut Chaisuriya,,,,
+Method to be tested,WrongGrammar_SaraUu,,,,
+Version,1,,,,
+Date,2025-01-05,,,,
+Purpose,Test the logic of WrongGrammar_SaraUu(),,,,
+ID,Test Pattern,Check Position,Expect Return,Expect Rule Code,Comment
+##base on UU1 ไม่พบการใช้ ฐ ฒ ฤ ฦ ร่วมกับสระอู ในพจนานุกรมไทย,,,,,
+UU1-W-1,ฤู,0,wrong,UU1,
+UU1-W-2,ฦู,0,wrong,UU1,
+UU1-W-3,ฐู,0,wrong,UU1,
+UU1-W-4,ฒู,0,wrong,UU1,
+UU1-C-1,ฦา,0,Correct,,
+UU1-C-2,ฐาน,0,Correct,,
+##base on UU2 ไม่พบการใช้ ฆ ฌ ญ ฎ ฏ ฑ ณ ธ ศ ษ ฬ ร่วมกับสระอุ+วรรณยุกต์ ในพจนานุกรมไทย
+UU2-W-1.1,ฆู่,0,wrong,UU2,
+UU2-W-1.2,ฌู้,0,wrong,UU2,
+UU2-W-1.3,ญู๊,0,wrong,UU2,
+UU2-W-1.4,ฎู๋,0,wrong,UU2,
+UU2-W-1.5,ฏู่,0,wrong,UU2,
+UU2-W-1.6,ฑู้,0,wrong,UU2,
+UU2-W-1.7,ณู๊,0,wrong,UU2,
+UU2-W-1.8,ธู๋,0,wrong,UU2,
+UU2-W-1.9,ศู่,0,wrong,UU2,
+UU2-W-1.10,ษู้,0,wrong,UU2,
+UU2-W-1.11,ฬู๊,0,wrong,UU2,
+UU2-W-2.1,ฆู่กา,0,wrong,UU2,
+UU2-W-2.2,ฌู้นา,0,wrong,UU2,
+UU2-W-2.3,ญู๊กื่อ,0,wrong,UU2,
+UU2-W-2.4,ฎู๊ไป,0,wrong,UU2,
+UU2-W-2.5,ฏู๋เก่,0,wrong,UU2,
+UU2-W-2.6,ฑู่แห,0,wrong,UU2,
+UU2-W-2.7,ณู้ใกล้,0,wrong,UU2,
+UU2-W-2.8,ธู๊ไท,0,wrong,UU2,
+UU2-W-2.9,ศู๋ไม่,0,wrong,UU2,
+UU2-W-2.10,ษู๊แก,0,wrong,UU2,
+UU2-W-2.11,ฬู่ยา,0,wrong,UU2,
+UU2-W-2.12,ฤู่,0,Wrong,UU1,
+UU2-W-2.13,ฦู่,0,Wrong,UU1,
+UU2-C-1,กู่,0,Correct,,
+UU2-C-2,นู้,0,Correct,,
+##Based on UU3-การผันวรรณยุกต์สำหรับสระอู อักษรสูง/อักษรต่ำ+แม่ ก กา(ชู่งเป็นคำเป็น) ผันได้เฉพาะรูป สามัญ เอก โท อาทิ สู สู่ สู้ คู คู่ คู้
+#ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห
+UU3-W-1.1,ขู๊,0,Wrong,UU3,สูง
+UU3-W-1.2,ฃู๋,0,Wrong,UU3,สูง
+UU3-W-1.3,ฉู๊,0,Wrong,UU3,สูง
+UU3-W-1.4,ฐู๋,0,Wrong,UU1,สูง
+UU3-W-1.5,ถู๊,0,Wrong,UU3,สูง
+UU3-W-1.6,ผู๋,0,Wrong,UU3,สูง
+UU3-W-1.7,ฝู๊,0,Wrong,UU3,สูง
+UU3-W-1.8,ศู๋,0,Wrong,UU2,สูง
+UU3-W-1.9,ษู๊,0,Wrong,UU2,สูง
+UU3-W-1.10,สู๋,0,Wrong,UU3,สูง
+UU3-W-1.11,หู๊,0,Wrong,UU3,สูง
+#ค ฅ ฆ ช ฌ ซ ฑ ฒ ท ธ พ ภ ฟ ฮ
+UU3-W-2.1,คู๊,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.2,ฅู๋,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.3,ชู๊เก,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.4,ฌู๋,0,Wrong,UU2,ต่ำคู่
+UU3-W-2.5,ซู๊,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.6,ฑู๋ไก,0,Wrong,UU2,ต่ำคู่
+UU3-W-2.7,ฒู๊,0,Wrong,UU1,ต่ำคู่
+UU3-W-2.8,ทู๋ขา,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.9,ธู๊,0,Wrong,UU2,ต่ำคู่
+UU3-W-2.10,พู๊,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.11,ภู๋,0,Wrong,UU3,ต่ำคู่
+UU3-W-2.12,ฟู๊เรา,0,Wrong,UU3,ต่ำคู่
+#ง ญ น ย ณ ร ว ม ฬ ล
+UU3-W-3.1,งู๊,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.2,ญู๋ไก,0,Wrong,UU2,ต่ำเดี่ยว
+UU3-W-3.3,นู๊,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.4,ยู๋,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.5,ณู๊ไม่,0,Wrong,UU2,ต่ำเดี่ยว
+UU3-W-3.6,รู๋,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.7,วู๊แก,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.8,มู๋,0,Wrong,UU3,ต่ำเดี่ยว
+UU3-W-3.9,ฬู๊ม่า,0,Wrong,UU2,ต่ำเดี่ยว
+UU3-W-3.10,ลู๋,0,Wrong,UU3,ต่ำเดี่ยว
+#correct cases
+UU3-C-1,กู่,0,Correct,,กลาง
+UU3-C-2,จู้ไป,0,Correct,,กลาง
+UU3-C-3,จู๊,0,Correct,,กลาง
+UU3-C-4,จู๋,0,Correct,,กลาง
+UU3-C-5,จู้จา,0,Correct,,กลาง
+UU3-C-6,ดู่เอ,0,Correct,,กลาง
+UU3-C-7,ขู้,0,Correct,,สูง
+UU3-C-8,ฉู่,0,Correct,,สูง
+UU3-C-9,สู้เมา,0,Correct,,สูง
+UU3-C-10,พู่,0,Correct,,ต่ำคู่
+UU3-C-11,ทู้,0,Correct,,ต่ำคู่
+UU3-C-12,ฟู่,0,Correct,,ต่ำคู่
+UU3-C-13,งู้ปา,0,Correct,,ต่ำเดี่ยว
+UU3-C-14,ยู่,0,Correct,,ต่ำเดี่ยว
+UU3-C-15,วู้,0,Correct,,ต่ำเดี่ยว
+##Based on UU4-พบการผสมสระ ไม้หน้า กับ สระอู ซึ่งผิดหลักไวยากรณ์ไทย
+UU4-W-1,ไกู,0,Wrong,UU4,
+UU4-W-2,ใกู,0,Wrong,UU4,
+UU4-W-3,เกู,0,Wrong,UU4,
+UU4-W-4,แกู,0,Wrong,UU4,
+UU4-W-5,โกู,0,Wrong,UU4,
+##Based on UU5 อ นำ ย ใช้ได้เฉพาะ อย่า อย่ อย่าง อยาก
+UU5-W-1,อยูอ,0,wrong,UU5,
+UU5-W-2,อยู้ก,0,wrong,UU5,
+UU5-W-3,อยู๋,0,wrong,UU5,
+UU5-W-4,อยู๊ก,0,wrong,UU5,
+UU5-W-5,อยู,0,wrong,UU5,
+UU5-W-6,อยูม,0,wrong,UU5,
+UU5-C-7,อย่า,0,Correct,,
+UU5-C-2,อยู่,0,Correct,,
+UU5-C-3,อย่าง,0,Correct,,
+UU5-C-4,อยาก,0,Correct,,
+##Based on UU7 - การผันวรรณยุกต์สำหรับสระอู: ห หรือ อักษรสูง หรือ อักษรกลาง นำ อักษรเดี่ยว ผันได้เฉพาะรูป สามัญ เอก โท อาทิ หรู หรู่ หรู้
+#อักษรเดี่ยว ง ญ น ย ณ ร ว ม ฬ ล
+#ห  นำ อักษรเดี่ยว
+UU6-W-1.1,หงู๊,0,wrong,UU6,
+UU6-W-1.2,หงู๊,0,wrong,UU6,
+UU6-W-1.3,หญู๊,0,wrong,UU6,
+UU6-W-1.4,หญู๋,0,wrong,UU6,
+UU6-W-1.5,หนู๊กา,0,wrong,UU6,
+UU6-W-1.6,หนู๋,0,wrong,UU6,
+UU6-W-1.7,หยู๊ระวัง,0,wrong,UU6,
+UU6-W-1.8,หยู๋,0,wrong,UU6,
+UU6-W-1.9,หณู๊แก,0,wrong,UU6,
+UU6-W-1.10,หณู๋,0,wrong,UU6,
+UU6-W-1.11,หรู๊,0,wrong,UU6,
+UU6-W-1.12,หรู๋ไข,0,wrong,UU6,
+UU6-W-1.13,หวู๊,0,wrong,UU6,
+UU6-W-1.14,หวู๋,0,wrong,UU6,
+UU6-W-1.15,หมู๊ไม่,0,wrong,UU6,
+UU6-W-1.16,หมู๋,0,wrong,UU6,
+UU6-W-1.17,หฬู๊,0,wrong,UU6,
+UU6-W-1.18,หฬู๋ฬี้,0,wrong,UU6,
+UU6-W-1.19,หลู๊ถา,0,wrong,UU6,
+UU6-W-1.20,หลู๋,0,wrong,UU6,
+UU6-W-1.21,หยู๊นิ,0,wrong,UU6,
+UU6-W-1.22,หมู๋,0,wrong,UU6,
+#อักษรกลาง นำ อักษรเดี่ยว
+#อักษรกลาง มี 9 ตัว ได้แก่ ก จ ฎ ฏ ด ต บ ป อ
+UU6-W-2.1,กงู๊,0,wrong,UU6,
+UU6-W-2.2,กญู๋ขา,0,wrong,UU6,
+UU6-W-2.3,จงู๊,0,wrong,UU6,
+UU6-W-2.4,จนู๋ไป,0,wrong,UU6,
+UU6-W-2.5,ฎณู๊,0,wrong,UU6,
+UU6-W-2.6,ฎนู๋,0,wrong,UU6,
+UU6-W-2.7,ฏญู๊,0,wrong,UU6,
+UU6-W-2.8,ฏลู๋กา,0,wrong,UU6,
+UU6-W-2.9,ดงู๊,0,wrong,UU6,
+UU6-W-2.10,ดนู๋,0,wrong,UU6,
+UU6-W-2.11,ตฬู๊ขา,0,wrong,UU6,
+UU6-W-2.12,ตญู๋,0,wrong,UU6,
+UU6-W-2.13,บมู๊,0,wrong,UU6,
+UU6-W-2.14,บณู๋,0,wrong,UU6,
+UU6-W-2.15,ปญู๊ระ,0,wrong,UU6,
+UU6-W-2.16,ปรู๋,0,wrong,UU6,
+UU6-W-2.17,อรู๊ไม่,0,wrong,UU6,
+UU6-W-2.18,อวู๋มะระ,0,wrong,UU6,
+UU6-W-2.19,จลู๋,0,wrong,UU6,
+UU6-W-2.20,จวู๊,0,wrong,UU6,
+UU6-W-2.21,จณู๋มา,0,wrong,UU6,
+UU6-W-2.22,บลู๊,0,wrong,UU6,
+UU6-W-2.23,บวู๋,0,wrong,UU6,
+UU6-W-2.24,บณู๊,0,wrong,UU6,
+##อักษรสูงน้ำอักษรเดี่ยว
+#อักษรสูง: ข ฃ ฉ ฐ ถ ผ ฝ ศ ษ ส ห
+#อักษรเดี่ยว ง ญ น ย ณ ร ว ม ฬ ล
+UU6-W-3.1,ขงู๊,0,wrong,UU6,
+UU6-W-3.2,ขมู๋,0,wrong,UU6,
+UU6-W-3.3,ฃงู๊เย้,0,wrong,UU6,
+UU6-W-3.4,ฃญู๋,0,wrong,UU6,
+UU6-W-3.5,ฉญู๊,0,wrong,UU6,
+UU6-W-3.6,ฉญู๋,0,wrong,UU6,
+UU6-W-3.7,ถนู๊กา,0,wrong,UU6,
+UU6-W-3.8,ถนู๋,0,wrong,UU6,
+UU6-W-3.9,ฐนู๊,0,wrong,UU6,
+UU6-W-3.10,ฐยู๋ไป,0,wrong,UU6,
+UU6-W-3.11,ผยู๊,0,wrong,UU6,
+UU6-W-3.12,ผยู๋,0,wrong,UU6,
+UU6-W-3.13,ฝณู๊,0,wrong,UU6,
+UU6-W-3.14,ฝณู๋ม่า,0,wrong,UU6,
+UU6-W-3.15,ศณู๊,0,wrong,UU6,
+UU6-W-3.16,ศรู๋น่ะ,0,wrong,UU6,
+UU6-W-3.17,ษรู๊,0,wrong,UU6,
+UU6-W-3.18,ษรู๋ไน,0,wrong,UU6,
+UU6-W-3.19,สวู๊,0,wrong,UU6,
+UU6-W-3.20,สวู๋,0,wrong,UU6,
+UU6-W-3.21,สงู๊เมย์,0,wrong,UU6,
+UU6-W-3.22,สงู๋,0,wrong,UU6,
+UU6-W-3.23,หลู๊แบ,0,wrong,UU6,
+UU6-W-3.24,หฬู๋,0,wrong,UU6,
+##control: correct case
+UU6-C-1.1,หงู,0,Correct,,
+UU6-C-1.2,หงู่,0,Correct,,
+UU6-C-1.3,หงู้,0,Correct,,
+UU6-C-1.4,ขมู,0,Correct,,
+UU6-C-1.5,ขมู่,0,Correct,,
+UU6-C-1.6,ขมู้,0,Correct,,
+UU6-C-1.7,จงู,0,Correct,,
+UU6-C-1.8,จงู่,0,Correct,,
+UU6-C-1.9,จงู้,0,Correct,,
+##### end of WrongGrammar_SaraUu-v1.csv #####
