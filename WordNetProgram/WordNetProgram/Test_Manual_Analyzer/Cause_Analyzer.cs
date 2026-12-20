@@ -130,6 +130,12 @@ namespace WordNetProgram.Test_Manual_Analyzer
         private ArrowKeyButton btnArrowRight = null;
         private ContextMenuStrip cmsParentPicker = null;
 
+        // Expand group under the arrow pad: [ − ] [ number ] [ + ]  (ExpandStepControls.cs)
+        // It only changes nudExpand, so the graph is redrawn the same way as the Filter tab's Expand box.
+        private ExpandStepButton btnExpandMinus = null;
+        private ExpandStepButton btnExpandPlus = null;
+        private ExpandValueBox lblExpandValue = null;
+
         private string currentRootOffset = string.Empty;
         private string currentFocusedOffset = string.Empty;
         private int currentFocusDepth = 0;
@@ -1891,6 +1897,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
             {
                 isResettingFilters = false;
             }
+
+            UpdateExpandGroupState();   // back to 0, greyed out until the new graph is drawn
         }
 
         private bool adjustingBanner = false;
@@ -2231,8 +2239,15 @@ namespace WordNetProgram.Test_Manual_Analyzer
             int gap = 4;
             int pad = 6;
 
+            // Under the two rows of arrows: a thin line, the "EXPAND" caption, then − [number] +
+            int arrowsBottom = pad + (btnSize * 2) + gap;
+            int captionTop = arrowsBottom + 7;
+            int captionHeight;
+            using (Font captionFont = Ui.F(7f, FontStyle.Bold)) captionHeight = captionFont.Height + 4;   // a little room so the text is not clipped
+            int expandTop = captionTop + captionHeight + 2;
+
             int panelWidth = (pad * 2) + (btnSize * 3) + (gap * 2);
-            int panelHeight = (pad * 2) + (btnSize * 2) + gap;
+            int panelHeight = expandTop + btnSize + pad;
 
             pnlArrowButtons = new Panel
             {
@@ -2253,9 +2268,135 @@ namespace WordNetProgram.Test_Manual_Analyzer
             btnArrowDown.MouseEnter += (s, e) => ShowParentPickerIfMultiple();   // several effects: choose one
             btnArrowRight = CreateNavArrowButton(ArrowDirectionKP.Right, new Point(pad + (btnSize + gap) * 2, pad + btnSize + gap), btnSize);
 
-            pnlArrowButtons.Controls.AddRange(new Control[] { btnArrowUp, btnArrowLeft, btnArrowDown, btnArrowRight });
+            // Expand group: − under ◀, the number under ▼, + under ▶
+            int innerWidth = panelWidth - 2 - (pad * 2);   // the 1px border takes 2px of the width
+            Panel expandDivider = new Panel
+            {
+                Location = new Point(pad, arrowsBottom + 3),
+                Size = new Size(innerWidth, 1),
+                BackColor = Ui.Border
+            };
+            Label lblExpandCaption = new Label
+            {
+                Text = "EXPAND",
+                AutoSize = false,
+                UseMnemonic = false,
+                Location = new Point(pad, captionTop),
+                Size = new Size(innerWidth, captionHeight),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = Ui.F(7f, FontStyle.Bold),
+                ForeColor = Ui.Muted,
+                BackColor = pnlArrowButtons.BackColor
+            };
+
+            btnExpandMinus = new ExpandStepButton
+            {
+                IsPlus = false,
+                Size = new Size(btnSize, btnSize),
+                Location = new Point(pad, expandTop),
+                CornerRadius = 6
+            };
+            lblExpandValue = new ExpandValueBox
+            {
+                Size = new Size(btnSize, btnSize),
+                Location = new Point(pad + btnSize + gap, expandTop),
+                CornerRadius = 6,
+                Minimum = nudExpand != null ? (int)nudExpand.Minimum : 0,
+                Maximum = nudExpand != null ? (int)nudExpand.Maximum : MaxNewHierarchy,
+                AccentColor = Ui.Accent,
+                FillColor = Ui.AccentSoft,
+                TextColor = Ui.Text,
+                Font = Ui.F(11f, FontStyle.Bold)
+            };
+            btnExpandPlus = new ExpandStepButton
+            {
+                IsPlus = true,
+                Size = new Size(btnSize, btnSize),
+                Location = new Point(pad + (btnSize + gap) * 2, expandTop),
+                CornerRadius = 6
+            };
+
+            ToolTip expandTips = new ToolTip();
+            expandTips.SetToolTip(btnExpandMinus, "Show one layer less");
+            expandTips.SetToolTip(btnExpandPlus, "Show one layer more");
+            expandTips.SetToolTip(lblExpandValue,
+                "Layers shown around X (0–20), the same number as Expand in the Filter tab.\n" +
+                "Click to type a number, then press Enter.\n" +
+                "Grey = you moved with the arrows; − or + goes back to Expand.");
+
+            pnlArrowButtons.Controls.AddRange(new Control[]
+            {
+                btnArrowUp, btnArrowLeft, btnArrowDown, btnArrowRight,
+                expandDivider, lblExpandCaption, btnExpandMinus, lblExpandValue, btnExpandPlus
+            });
             pnlRight.Controls.Add(pnlArrowButtons);
             pnlArrowButtons.BringToFront();
+
+            WireExpandGroup();
+        }
+
+        // ==========================================
+        // EXPAND GROUP UNDER THE ARROW PAD
+        // − / + / typing only change nudExpand.Value. nudExpand.ValueChanged then runs the
+        // existing NudExpand_ValueChanged (redraw, click queue, Auto mode), exactly as when
+        // the user changes Expand in the Filter tab. The group only shows that number.
+        // ==========================================
+        private void WireExpandGroup()
+        {
+            if (nudExpand == null || btnExpandMinus == null || btnExpandPlus == null || lblExpandValue == null) return;
+
+            btnExpandMinus.Click += (s, e) => StepExpandFromGroup(-1);
+            btnExpandPlus.Click += (s, e) => StepExpandFromGroup(+1);
+            lblExpandValue.ValueCommitted += value => SetExpandFromGroup(value);
+
+            // Keep the group in step with the Filter tab's box and with the graph's state
+            nudExpand.ValueChanged += (s, e) => UpdateExpandGroupState();
+            btAnalyze.EnabledChanged += (s, e) => UpdateExpandGroupState();   // every Python run turns Analyze off, then on
+            if (txtLayerOfAncestors != null) txtLayerOfAncestors.TextChanged += (s, e) => UpdateExpandGroupState();
+            if (txtLayerOfDescendants != null) txtLayerOfDescendants.TextChanged += (s, e) => UpdateExpandGroupState();
+
+            UpdateExpandGroupState();
+        }
+
+        private void StepExpandFromGroup(int delta)
+        {
+            if (nudExpand == null) return;
+            SetExpandFromGroup((int)nudExpand.Value + delta);
+        }
+
+        private void SetExpandFromGroup(int requested)
+        {
+            if (nudExpand == null || string.IsNullOrEmpty(currentRootOffset)) return;
+
+            int value = Math.Max((int)nudExpand.Minimum, Math.Min((int)nudExpand.Maximum, requested));
+            if (value != (int)nudExpand.Value)
+            {
+                nudExpand.Value = value;   // fires NudExpand_ValueChanged, the same as the Filter tab
+            }
+            else if (!isBasicExpandMode)
+            {
+                // Same number typed after the arrows took over: ValueChanged won't fire,
+                // so ask for the same Expand redraw directly
+                NudExpand_ValueChanged(nudExpand, EventArgs.Empty);
+            }
+
+            UpdateExpandGroupState();
+        }
+
+        private void UpdateExpandGroupState()
+        {
+            if (nudExpand == null || btnExpandMinus == null || btnExpandPlus == null || lblExpandValue == null) return;
+
+            bool hasGraph = !string.IsNullOrEmpty(currentRootOffset);
+            int value = (int)nudExpand.Value;
+
+            lblExpandValue.Value = value;
+            lblExpandValue.Enabled = hasGraph;
+            lblExpandValue.Dimmed = !isBasicExpandMode;           // the arrows / Advance Filter are in charge
+            lblExpandValue.Busy = hasGraph && isRunningBackend;   // small spinner while Python draws
+
+            btnExpandMinus.Enabled = hasGraph && value > (int)nudExpand.Minimum;
+            btnExpandPlus.Enabled = hasGraph && value < (int)nudExpand.Maximum;
         }
 
         private ArrowKeyButton CreateNavArrowButton(ArrowDirectionKP direction, Point location, int size, ArrowDirectionKP? logicalDirection = null)

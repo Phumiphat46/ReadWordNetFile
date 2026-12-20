@@ -1,0 +1,42 @@
+﻿namespace WordNetProgram
+{
+    partial class ModernSearchData
+    {
+        /// <summary>
+        /// Required designer variable.
+        /// </summary>
+        private System.ComponentModel.IContainer components = null;
+
+        /// <summary>
+        /// Clean up any resources being used.
+        /// </summary>
+        /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        #region Windows Form Designer generated code
+
+        /// <summary>
+        /// Required method for Designer support - do not modify
+        /// the contents of this method with the code editor.
+        /// The layout is built in code (BuildLayout in ModernSearchData.cs).
+        /// </summary>
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.None;
+            this.ClientSize = new System.Drawing.Size(1360, 860);
+            this.Name = "ModernSearchData";
+            this.Text = "Search Data - Thai WordNet";
+            this.ResumeLayout(false);
+        }
+
+        #endregion
+    }
+}

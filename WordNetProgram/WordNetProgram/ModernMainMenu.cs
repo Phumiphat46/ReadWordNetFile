@@ -266,10 +266,10 @@ namespace WordNetProgram
                 "Open Convert Data to JSON", () => OpenDialog(() => new ConvertDatatoJSON())));
 
             exploreCards.Add(new Card(this, CardStyle.Column, IconKind.Graph, "STEP 3", "Watch Relationship Graph",
-                "See a synset's Hypernym–Hyponym tree, or its Part-Of links, drawn as a graph.",
-                "Open graph", () => OpenDialog(() => new WatchGraphMenu()))
+                "See a synset's Hypernym–Hyponym tree, Part-Of links or Cause–Effect links, drawn as a graph.",
+                "Open watchers", () => OpenDialog(() => new Graph_Watcher_Menu()))
             {
-                Chips = new[] { "Noun · Hypernym–Hyponym", "Noun · Part-Of", "Verb · Hypernym–Hyponym" }
+                Chips = new[] { "Noun · Hypernym–Hyponym", "Noun · Part-Of", "Verb · Hypernym–Hyponym", "Verb · Cause–Effect" }
             });
             exploreCards.Add(new Card(this, CardStyle.Column, IconKind.SearchDoc, "STEP 4", "Search Data",
                 "Find a synset by word or offset and read its full record.",
@@ -496,25 +496,11 @@ namespace WordNetProgram
             }
         }
 
-        // Opens Search Data. With a word: fills its search box, ticks every POS and the word/offset
-        // fields, and runs the search (SearchData.cs is not changed: its controls are found by name).
+        // Opens the new Search Data form (ModernSearchData.cs). With a word (Quick search), it searches
+        // as soon as its data has loaded, with exact matches first. The old SearchData.cs is not changed.
         private void OpenSearch(string term)
         {
-            OpenDialog(() =>
-            {
-                var form = new SearchData();
-                if (!string.IsNullOrEmpty(term))
-                {
-                    form.Shown += (s, e) =>
-                    {
-                        if (form.Controls.Find("tbSearch", true).FirstOrDefault() is TextBox tb) tb.Text = term;
-                        foreach (string name in new[] { "cbAll", "cbNoun", "cbVerb", "cbAdj", "cbAdv", "cbSynsetOffset", "cbEngWord", "cbThaiWord" })
-                            if (form.Controls.Find(name, true).FirstOrDefault() is CheckBox cb) cb.Checked = true;
-                        if (form.Controls.Find("btSearch", true).FirstOrDefault() is Button bt) bt.PerformClick();
-                    };
-                }
-                return form;
-            });
+            OpenDialog(() => new ModernSearchData(term ?? string.Empty));
         }
 
         private void ShowHelp()

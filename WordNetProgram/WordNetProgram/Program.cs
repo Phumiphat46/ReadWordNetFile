@@ -15,15 +15,18 @@ namespace WordNetProgram
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             //Application.Run(new modified_ConvertDatatoJSON());
+            Application.Run(new ModernSearchData());
             Application.Run(new ModernMainMenu());
             Application.Run(new MainMenu());
-            Application.Run(new Sentence_Analyzer_Menu());
+            //Application.Run(new Sentence_Analyzer_Menu());
+            //Application.Run(new Test_Manual_Analyzer_71226());
 
             // Graph Watcher program
-            //Application.Run(new modified_111126_Parent_Child_Of_Noun());
-            //Application.Run(new modified_141126_Part_Holonym_Part_Meronym_of_Noun());
+            Application.Run(new Graph_Watcher_Menu());
+            Application.Run(new modified_111126_Parent_Child_Of_Noun());
+            Application.Run(new modified_141126_Part_Holonym_Part_Meronym_of_Noun());
             Application.Run(new modified_131126_Parent_Child_Of_Verb());
-            //Application.Run(new Cause_Effect_Of_Verb());
+            Application.Run(new Cause_Effect_Of_Verb());
 
             //Application.Run(new IsA_Verb_Analyzer());
             //Application.Run(new Cause_Analyzer());
