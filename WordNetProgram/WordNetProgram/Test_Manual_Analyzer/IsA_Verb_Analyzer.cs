@@ -2202,6 +2202,25 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         $"Steps: {proofSteps} | Current: {currentFocusedOffset}");
                 }
             }
+            else if (TryFindGoalShownInGraph(out string shownGoal, out int shownSteps))
+            {
+                // Y is already on screen on X's proving side, e.g. after Expand: the graph itself shows the
+                // whole chain from X to Y (and highlights it), so answer now, the same as reaching Y with the arrows.
+                isProved = true;
+                string shownBy = isBasicExpandMode && nudExpand != null ? $"Expand {nudExpand.Value}" : "The graph";
+                SetProofBanner(
+                    Color.FromArgb(232, 245, 233),
+                    Color.FromArgb(27, 94, 32),
+                    FormatAnswerResponse(true, currentStartX, currentGoalY),
+                    $"{shownBy} shows Y {shownSteps} step(s) from X — Goal Offset: {shownGoal}");
+                bool firstProof = settledVerdict != true;
+                SettleAnswer(true, lblProofStatus.Text, $"Shown by {(shownBy == "The graph" ? "the graph" : shownBy)} ({shownSteps} step(s))");
+                if (firstProof)
+                {
+                    lstProofPath.Items.Add($"   ✔ {shownBy} shows Y {shownSteps} step(s) from X: the statement is proved. Keep exploring if you like; the answer stays.");
+                    lstProofPath.TopIndex = lstProofPath.Items.Count - 1;
+                }
+            }
             else if (focusedParents.Count == 0)
             {
                 isProved = false;
@@ -5042,6 +5061,27 @@ namespace WordNetProgram.Test_Manual_Analyzer
         //   on a side branch           -> it hangs under the main-path node k levels up:
         //                                 lateral level k, lateral depth = levels below that branch's top
         // Worked out from the edges of the graph on screen (the Graphviz source saved next to the SVG).
+        // Is one of Y's synsets already on screen on X's proving side (the side the arrows walk to prove it,
+        // with no side branch)? Uses the same reading of the graph as clicking a synset. Returns the nearest one.
+        private bool TryFindGoalShownInGraph(out string goalOffset, out int steps)
+        {
+            goalOffset = null;
+            steps = int.MaxValue;
+            if (string.IsNullOrEmpty(currentRootOffset)) return false;
+
+            foreach (string goal in goalOffsets)
+            {
+                if (goal == currentRootOffset) continue;   // X itself: handled when the focus is on it
+                if (TryLocateNodeInGraph(goal, out int depth, out int lateralLevel, out int lateralDepth)
+                    && depth < 0 && lateralLevel == 0 && -depth < steps)
+                {
+                    goalOffset = goal;
+                    steps = -depth;
+                }
+            }
+            return goalOffset != null;
+        }
+
         private bool TryLocateNodeInGraph(string offset, out int depth, out int lateralLevel, out int lateralDepth)
         {
             depth = 0; lateralLevel = 0; lateralDepth = 0;

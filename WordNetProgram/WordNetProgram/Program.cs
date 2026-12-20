@@ -15,6 +15,7 @@ namespace WordNetProgram
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             //Application.Run(new modified_ConvertDatatoJSON());
+            Application.Run(new ModernAddThai ());
             Application.Run(new ModernSearchData());
             Application.Run(new ModernMainMenu());
             Application.Run(new MainMenu());
