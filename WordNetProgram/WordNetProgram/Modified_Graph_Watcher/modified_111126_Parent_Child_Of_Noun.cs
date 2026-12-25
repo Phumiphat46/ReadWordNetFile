@@ -270,8 +270,9 @@ namespace WordNetProgram
             public const string ThemePos = "NOUN";
             public static readonly Color PosBadgeBack = Color.FromArgb(224, 242, 254);
             public static readonly Color PosBadgeText = Color.FromArgb(7, 89, 133);
-            public static readonly Color Focus = Color.FromArgb(221, 214, 254);   // same fill as the focused node in the graph (#DDD6FE)
+            public static readonly Color Focus = Color.FromArgb(196, 181, 253);   // same fill as the focused node in the graph (#C4B5FD)
             public static readonly Color FocusBorder = Color.FromArgb(91, 33, 182);
+            public static readonly Color Root = Color.FromArgb(237, 233, 254);   // root node fill in the graph (#EDE9FE)
             public static readonly Color AncestorTag = Color.FromArgb(71, 85, 105);   // gray: the ↑ / ↓ in the title shows the direction
             public static readonly Color DescendantTag = Color.FromArgb(71, 85, 105);
 
@@ -750,6 +751,7 @@ namespace WordNetProgram
 
             // Colors match what the Python backend draws
             items.Controls.Add(MakeLegendItem("Focused node", Ui.Focus, Color.FromArgb(60, 60, 60), thickBorder: true));
+            items.Controls.Add(MakeLegendItem("Root synset", Ui.Root, Color.FromArgb(90, 90, 90)));
             items.Controls.Add(MakeLegendItem("Synset", Color.FromArgb(249, 249, 249), Color.FromArgb(120, 120, 120)));
             items.Controls.Add(MakeLegendItem("Others (+n) = hidden nodes", Color.FromArgb(249, 249, 249), Color.FromArgb(170, 170, 170)));
             items.Controls.Add(MakeLegendItem("Arrow = parent → child", Color.Empty, Color.FromArgb(85, 85, 85), isLine: true));
@@ -4473,18 +4475,18 @@ namespace WordNetProgram
                     Padding = new Padding(8, 0, 6, 0),
                     Font = Ui.Th(9.5f, isFocused || isRoot ? FontStyle.Bold : FontStyle.Regular),
                     ForeColor = Ui.Text,
-                    BackColor = isFocused ? Ui.Focus : Color.White,
+                    BackColor = isFocused ? Ui.Focus : (isRoot ? Ui.Root : Color.White),
                     FlatStyle = FlatStyle.Flat,
                     UseVisualStyleBackColor = false,
                     Cursor = Cursors.Hand
                 };
                 btn.FlatAppearance.BorderColor = isFocused ? Ui.FocusBorder : Ui.Border;
-                btn.FlatAppearance.MouseOverBackColor = isFocused ? Ui.Focus : Ui.AccentWash;
+                btn.FlatAppearance.MouseOverBackColor = isFocused ? Ui.Focus : (isRoot ? Ui.Root : Ui.AccentWash);
                 btn.FlatAppearance.MouseDownBackColor = Ui.AccentSoft;
 
                 string tip = info.ButtonText +
                              (isRoot ? "\n★ Root of this graph" : string.Empty) +
-                             (isFocused ? "\nFocused node (orange in the graph)" : string.Empty) +
+                             (isFocused ? "\nFocused node (violet in the graph)" : string.Empty) +
                              "\nDouble-click to make it the root";
                 entityTips.SetToolTip(btn, tip);
 
@@ -4571,7 +4573,7 @@ namespace WordNetProgram
 
         private void ShowSynsetDetails(SynsetEntityInfo info, Button activeBtn)
         {
-            // Selected button = blue outline; the focused one keeps its orange fill
+            // Selected button = blue outline; the focused one keeps its violet fill
             foreach (Control ctrl in pnlEntityButtons.Controls)
             {
                 if (ctrl is Button b && b.Tag is SynsetEntityInfo)

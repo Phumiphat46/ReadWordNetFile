@@ -790,7 +790,9 @@ def main():
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         if node_id == focused_offset:
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#DDD6FE" penwidth=2]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#C4B5FD" penwidth=2]')
+        elif node_id == target_offset:
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="#EDE9FE" penwidth=1.5]')
         else:
             dot.body.append(f'\t"{node_id}" [label="{label}"]')
 
