@@ -1308,7 +1308,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             items.Controls.Add(MakeLegendItem("Effect (Y)", Color.FromArgb(255, 224, 178), Color.FromArgb(251, 140, 0), false));
             items.Controls.Add(MakeLegendItem("Proved", Color.Empty, Color.FromArgb(0, 200, 83), true));
             items.Controls.Add(MakeLegendItem("Disproved", Color.Empty, Color.FromArgb(229, 57, 53), true, dashed: true));
-            items.Controls.Add(MakeLegendItem("Current node", Color.FromArgb(249, 249, 249), Color.FromArgb(13, 71, 161), false, thickBorder: true));
+            items.Controls.Add(MakeLegendItem("Current node", Color.FromArgb(249, 249, 249), Color.FromArgb(13, 71, 161), false, ring: true));
             items.Controls.Add(MakeLegendItem("Others (+n) = hidden", Color.FromArgb(249, 249, 249), Color.FromArgb(150, 150, 150), false));
 
             legend.Controls.Add(items);
@@ -1316,7 +1316,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             return legend;
         }
 
-        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine, bool dashed = false, bool thickBorder = false)
+        private static Control MakeLegendItem(string text, Color fill, Color stroke, bool isLine, bool dashed = false, bool thickBorder = false, bool ring = false)
         {
             FlowLayoutPanel item = new FlowLayoutPanel
             {
@@ -1328,7 +1328,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 BackColor = Ui.Canvas
             };
 
-            Panel swatch = new Panel { Size = new Size(isLine ? 22 : 14, 14), Margin = new Padding(0, 2, 6, 0), BackColor = Ui.Canvas };
+            Panel swatch = new Panel { Size = new Size(isLine ? 22 : ring ? 18 : 14, 14), Margin = new Padding(0, 2, 6, 0), BackColor = Ui.Canvas };
             swatch.Paint += (s, e) =>
             {
                 e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
@@ -1343,8 +1343,13 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 else
                 {
                     Rectangle r = new Rectangle(1, 1, swatch.Width - 3, swatch.Height - 3);
+                    if (ring)   // a node with its own thin border, and the current-node ring around it
+                    {
+                        using (Pen outer = new Pen(stroke, 2f)) e.Graphics.DrawRectangle(outer, r);
+                        r.Inflate(-4, -3);
+                    }
                     using (SolidBrush brush = new SolidBrush(fill)) e.Graphics.FillRectangle(brush, r);
-                    using (Pen pen = new Pen(stroke, thickBorder ? 2.5f : 1.5f)) e.Graphics.DrawRectangle(pen, r);
+                    using (Pen pen = new Pen(ring ? Color.FromArgb(90, 90, 90) : stroke, ring ? 1f : thickBorder ? 2.5f : 1.5f)) e.Graphics.DrawRectangle(pen, r);
                 }
             };
 

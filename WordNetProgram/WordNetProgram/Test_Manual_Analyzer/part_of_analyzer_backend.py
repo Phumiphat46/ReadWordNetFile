@@ -1226,6 +1226,32 @@ def parse_limit(arg):
         return None
 
 
+# The "current node" sign: the same dark-blue ring around the focused node, whatever that node is.
+# Graphviz gives every border of a node one colour, so the node is drawn with three borders and the
+# SVG is adjusted: the inner one is the node's own border (X, Y, proved, ...), the middle one is
+# removed to leave a gap, and the outer one becomes the ring.
+CURRENT_RING_COLOR = "#0D47A1"
+
+
+def draw_current_node_ring(svg_path, node_id):
+    with open(svg_path, "r", encoding="utf-8", newline="") as f:
+        svg = f.read()
+    start = svg.find(f"<title>{node_id}</title>")
+    if start < 0:
+        return
+    end = svg.find("</g>", start)
+    node = svg[start:end]
+    borders = list(re.finditer(r"<(?:polygon|path)\b[^>]*/>\s*", node))
+    if len(borders) != 3:
+        return
+    middle, outer = borders[1], borders[2]
+    ring = re.sub(r'\sstroke(?:-width)?="[^"]*"', "", outer.group(0))
+    ring = re.sub(r"^<(polygon|path)", rf'<\1 stroke="{CURRENT_RING_COLOR}" stroke-width="3"', ring)
+    node = node[:middle.start()] + ring + node[outer.end():]
+    with open(svg_path, "w", encoding="utf-8", newline="") as f:
+        f.write(svg[:start] + node + svg[end:])
+
+
 def main():
     sys.stdout.reconfigure(encoding='utf-8')
 
@@ -1522,11 +1548,11 @@ def main():
     # NODE COLOURS
     #   Fill   = role:    X (start) light blue, Y (goal) light amber - never changes with the answer
     #   Border = verdict: green = proved, red = disproved, plain role colour = no verdict yet
-    #   Manual-mode focus (the node the arrow keys move from) = thick dark-blue border
+    #   Current node = the same dark-blue ring around any node, outside its own border
     # ------------------------------------------
     X_FILL, X_NEUTRAL = "#BBDEFB", "#1E88E5"
     Y_FILL, Y_NEUTRAL = "#FFE0B2", "#FB8C00"
-    TRUE_BORDER, FALSE_BORDER, FOCUS_BORDER = "#00C853", "#E53935", "#0D47A1"
+    TRUE_BORDER, FALSE_BORDER = "#00C853", "#E53935"
 
     if lst:
         overall_verdict = bool(lst.get("result"))
@@ -1550,20 +1576,17 @@ def main():
     for node_id in sorted(list(all_nodes)):
         label = get_node_label(data_dict, node_id)
         is_focus = node_id == focused_offset
+        ring = " peripheries=3" if is_focus else ""  # finished by draw_current_node_ring()
         if node_id in x_nodes:
             x_verdict = (node_id in proven_x) if lst else overall_verdict
             border = verdict_border(x_verdict, X_NEUTRAL)
-            width = 4 if is_focus else 3
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{X_FILL}" color="{border}" penwidth={width}]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{X_FILL}" color="{border}" penwidth=3{ring}]')
         elif node_id in goal_offsets:
             reached = is_focus and not lst and overall_verdict is None
             border = TRUE_BORDER if reached else verdict_border(overall_verdict, Y_NEUTRAL)
-            width = 4 if is_focus else 3
-            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{Y_FILL}" color="{border}" penwidth={width}]')
-        elif is_focus:
-            dot.body.append(f'\t"{node_id}" [label="{label}" color="{FOCUS_BORDER}" penwidth=3]')
+            dot.body.append(f'\t"{node_id}" [label="{label}" fillcolor="{Y_FILL}" color="{border}" penwidth=3{ring}]')
         else:
-            dot.body.append(f'\t"{node_id}" [label="{label}"]')
+            dot.body.append(f'\t"{node_id}" [label="{label}"{ring}]')
 
     false_path_edges = set()
     if auto_status in ("FALSE_SUBSET", "FALSE_BRANCH") and len(auto_path) > 1:
@@ -1623,6 +1646,7 @@ def main():
     try:
         dot.render(output_filename, format="svg", view=False)
         output_path = os.path.abspath(output_filename + ".svg")
+        draw_current_node_ring(output_path, focused_offset)
 
         print("NAV_START")
         print(f"ROOT|{target_offset}")
