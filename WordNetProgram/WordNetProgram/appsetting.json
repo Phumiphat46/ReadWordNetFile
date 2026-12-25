@@ -5,7 +5,7 @@
 "date":"2025-05-30T21:27:36.4521005+07:00",
 "InstallationFolder":"C:\\Users\\phumi\\OneDrive\\Desktop\\Sem2\\ReadWordNetFile\\WordNetProgram\\WordNetProgram",
 "HomePath":"C:\\Users\\phumi\\OneDrive\\Desktop\\Sem2\\ReadWordNetFile\\WordNetProgram\\WordNetProgram\\v100",
-"DefaultBreakPatternFile":"0010.Th.Helper.v100.json",
+"DefaultBreakPatternFile":"0010.Th.Helper.v200.json",
 "BreakPatternSubfolder":"bruleDB",
 "PhasesSubfolder":"corpus.phases.json",
 "ClassificationSubfolder":"Classification.Corpus.json"

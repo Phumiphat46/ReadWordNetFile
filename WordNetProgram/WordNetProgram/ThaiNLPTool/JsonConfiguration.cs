@@ -31,7 +31,7 @@ namespace ThaiNLPTool
 	//	"date":"2025-05-30T21:27:36.4521005+07:00",
 	//	"InstallationFolder":"D:\\YutData\\DistributedHome\\cdti\\ThaiNLPToolR2\\ThaiNLPToolR2",
 	//	"HomePath": "D:\\YutData\\Dropbox\\ThaiEngine\\home\\NLPTools\\version1\\ongoing\\v100",
-	//	"DefaultBreakPatternFile": "0010.Th.Helper.v100.json",
+	//	"DefaultBreakPatternFile": " 0010.Th.Helper.v100.json",
 	//	"BreakPatternSubfolder": "bruleDB",
 	//	"PhasesSubfolder": "corpus.phases.json",
 	//	"ClassificationSubfolder": "Classification.Corpus.json",

@@ -5461,12 +5461,27 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 Process.Start("explorer.exe", $"/select,\"{currentSvgPath}\"");
         }
 
+        // The control that really has the keyboard. The inputs sit inside splitMain, so
+        // this.ActiveControl only returns the SplitContainer: walk down to the inner control.
+        private Control GetFocusedControl()
+        {
+            Control c = this.ActiveControl;
+            while (c is ContainerControl cc && cc.ActiveControl != null)
+                c = cc.ActiveControl;
+            return c;
+        }
+
+        // F = full screen graph, but not while the user is typing in an input box
         private void IsA_Verb_Analyzer_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.F && !(this.ActiveControl is TextBox))
+            Control focused = GetFocusedControl();
+            bool typing = (focused is TextBoxBase box && !box.ReadOnly) || focused is UpDownBase;
+
+            if (e.KeyCode == Keys.F && !e.Control && !e.Alt && !typing)
             {
                 OpenGraphFullScreen();
                 e.Handled = true;
+                e.SuppressKeyPress = true;
             }
         }
 

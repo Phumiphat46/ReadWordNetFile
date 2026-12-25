@@ -1342,7 +1342,7 @@ namespace ThaiNLPTool
             /* ฝ 0x0D not spelling consonant */
             OptionRows[ui16Code].setCharOption((int )0x13);
             
-            /* OptionRows[ui16Code].setCharOption((int )0x14);ฑ 0x14 ไม่สามารถนำมาเป็นตัวสะกด */
+            OptionRows[ui16Code].setCharOption((int )0x14); /* ด : ติด ตูด ตีด */
             OptionRows[ui16Code].setCharOption((int )0x16);
             
             /*OptionRows[ui16Code].setCharOption((int )0x17); ท 0x17 ไม่สามารถนำมาเป็นตัวสะกด */

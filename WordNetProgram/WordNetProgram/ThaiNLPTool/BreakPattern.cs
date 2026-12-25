@@ -54,10 +54,17 @@ namespace ThaiNLPTool
 			int iIdx=0;
 			foreach (string strSection in strNewPattern_arr)
 			{
-				strFullPattern += strSection.Trim();
-				strPattern_arr[iIdx] = strSection;
+				/* skip empty syllable (e.g. from a trailing comma, "ร่าง," => "ร่าง",""), and
+				   remove space around syllable, so syllables always join to strFullPattern */
+				string strSyllable = ( strSection==null ) ? "" : strSection.Trim();
+				if ( strSyllable.Length <= 0 )
+/*			^<--*/	continue;
+				strFullPattern += strSyllable;
+				strPattern_arr[iIdx] = strSyllable;
 				iIdx++;
 			}
+			if ( iIdx < iCount )
+				Array.Resize(ref strPattern_arr, iIdx);
 			return 0;
 		}
 		/// <summary>

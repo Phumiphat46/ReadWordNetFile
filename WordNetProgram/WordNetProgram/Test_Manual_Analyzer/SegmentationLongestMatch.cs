@@ -127,7 +127,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // Folder of the professor's data (bruleDB, dict). Read from ThaiNLPTool's appsetting.json
         // ("HomePath") when that file exists, otherwise this default is used.
         public const string DefaultHomePath = @"C:\Users\phumi\OneDrive\Desktop\Project_Work\v100";
-        public const string DefaultPatternDbFile = "0010.Th.Helper.v100.json";
+        public const string DefaultPatternDbFile = "0010.Th.Helper.v200.json";
 
         private static readonly (string Pos, string File)[] PosFiles =
         {
