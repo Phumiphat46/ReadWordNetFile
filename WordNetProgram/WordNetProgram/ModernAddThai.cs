@@ -315,7 +315,7 @@ namespace WordNetProgram
             flow.Controls.Add(dataInfo);
 
             // Step 2
-            Control step2 = StepHeader(2, "Thai sources, in priority order", "For each synset, the first source with Thai words is used");
+            Control step2 = StepHeader(2, "Thai sources, in priority order", "Picks Thai source to add Thai words into the WordNet file");
             step2.Margin = new Padding(0, Dpi(22), 0, 0);
             flow.Controls.Add(step2);
             cardOmw = new SourceCard(this, 1, "OMW", "Open Multilingual Wordnet") { Margin = new Padding(0, Dpi(10), 0, 0), Tag = "full" };

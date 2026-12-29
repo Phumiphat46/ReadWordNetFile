@@ -260,10 +260,10 @@ namespace WordNetProgram
             // ---------- Cards ----------
             buildCards.Add(new Card(this, CardStyle.Row, IconKind.BookPlus, "STEP 1", "Add Thai to WordNet",
                 "Attach Thai words to WordNet synsets from the OMW, Gemini and Dhanon lists.",
-                "Open Add Thai to WordNet", () => OpenDialog(() => new Add_Thai_To_WordNet_18_Sep_2026())));
+                "Open Add Thai to WordNet", () => OpenDialog(() => new ModernAddThai())));
             buildCards.Add(new Card(this, CardStyle.Row, IconKind.Braces, "STEP 2", "Convert Data to JSON",
                 "Turn the merged noun, verb, adj and adv files into the JSON the graphs and analyzers read.",
-                "Open Convert Data to JSON", () => OpenDialog(() => new ConvertDatatoJSON())));
+                "Open Convert Data to JSON", () => OpenDialog(() => new Convert_Data_To_JSON_Modern())));
 
             exploreCards.Add(new Card(this, CardStyle.Column, IconKind.Graph, "STEP 3", "Watch Relationship Graph",
                 "See a synset's Hypernym–Hyponym tree, Part-Of links or Cause–Effect links, drawn as a graph.",
@@ -519,10 +519,7 @@ namespace WordNetProgram
 
         private void ShowAbout()
         {
-            MessageBox.Show(
-                "Thai WordNet\nTaxonomy of Thai Word (อนุกรมวิธานของคำภาษาไทย)\n\n" +
-                "A Thai WordNet that shows how synsets relate as a hierarchy graph.\nC# Windows Forms",
-                "About", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            OpenDialog(() => new ModernAboutForm(darkMode));
         }
 
         private void ConfirmExit()
