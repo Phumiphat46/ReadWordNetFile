@@ -14,10 +14,11 @@ namespace WordNetProgram
             // To customize application configuration such as set high DPI settings or default font,
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
+            Application.Run(new ModernSearchData());
             Application.Run(new Convert_Data_To_JSON_Modern());
             //Application.Run(new Add_Thai_To_WordNet_Modern()); // unused
             Application.Run(new ModernAddThai ()); // first modern add thai
-            Application.Run(new ModernSearchData());
+            
             Application.Run(new ModernMainMenu());
             Application.Run(new MainMenu());
             //Application.Run(new Sentence_Analyzer_Menu());

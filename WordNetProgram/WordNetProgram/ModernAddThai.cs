@@ -217,16 +217,11 @@ namespace WordNetProgram
             RepaintOnResize(header);
             header.Paint += (s, e) => { using (Pen p = new Pen(Border)) e.Graphics.DrawLine(p, 0, header.Height - 1, header.Width, header.Height - 1); };
 
-            Button btBack = MakeButton("←  Main menu", primary: false);
-            btBack.Size = new Size(Dpi(132), Dpi(40));
-            btBack.Location = new Point(Dpi(24), Dpi(13));
-            btBack.Click += (s, e) => Close();
-
-            Panel icon = new Panel { Size = new Size(Dpi(40), Dpi(40)), Location = new Point(Dpi(172), Dpi(13)), BackColor = Color.White };
+            Panel icon = new Panel { Size = new Size(Dpi(40), Dpi(40)), Location = new Point(Dpi(24), Dpi(13)), BackColor = Color.White };
             icon.Paint += (s, e) => DrawBookIcon(e.Graphics, icon.ClientRectangle);
 
-            Label lblTitle = new Label { Text = "Add Thai to WordNet", AutoSize = true, Font = F(12.5f, FontStyle.Bold), ForeColor = TextColor, Location = new Point(Dpi(222), Dpi(12)) };
-            Label lblSub = new Label { Text = "Thai WordNet · Step 1", AutoSize = true, Font = F(8.5f), ForeColor = Muted, Location = new Point(Dpi(223), Dpi(36)) };
+            Label lblTitle = new Label { Text = "Add Thai to WordNet", AutoSize = true, Font = F(12.5f, FontStyle.Bold), ForeColor = TextColor, Location = new Point(Dpi(74), Dpi(12)) };
+            Label lblSub = new Label { Text = "Thai WordNet · Step 1", AutoSize = true, Font = F(8.5f), ForeColor = Muted, Location = new Point(Dpi(75), Dpi(36)) };
 
             lblFolderStatus = new Label
             {
@@ -239,7 +234,7 @@ namespace WordNetProgram
                 Text = "●  Looking for the Data folder…",
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
-            header.Controls.AddRange(new Control[] { btBack, icon, lblTitle, lblSub, lblFolderStatus });
+            header.Controls.AddRange(new Control[] { icon, lblTitle, lblSub, lblFolderStatus });
             header.Resize += (s, e) => lblFolderStatus.Location = new Point(header.ClientSize.Width - lblFolderStatus.Width - Dpi(24), (header.Height - lblFolderStatus.Height) / 2);
 
             // ---------- Body ----------
@@ -939,8 +934,7 @@ namespace WordNetProgram
 
         private void OpenStep2()
         {
-            using (Form f = new ConvertDatatoJSON())
-                f.ShowDialog(this);
+            using (Form f = new Convert_Data_To_JSON_Modern()) ;
         }
 
         // ==========================================

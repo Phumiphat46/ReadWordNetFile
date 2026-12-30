@@ -216,16 +216,11 @@ namespace WordNetProgram
             RepaintOnResize(header);
             header.Paint += (s, e) => { using (Pen p = new Pen(Border)) e.Graphics.DrawLine(p, 0, header.Height - 1, header.Width, header.Height - 1); };
 
-            Button btBack = MakeButton("←  Main menu", primary: false);
-            btBack.Size = new Size(Dpi(132), Dpi(40));
-            btBack.Location = new Point(Dpi(24), Dpi(13));
-            btBack.Click += (s, e) => Close();
-
-            Panel icon = new Panel { Size = new Size(Dpi(40), Dpi(40)), Location = new Point(Dpi(172), Dpi(13)), BackColor = Color.White };
+            Panel icon = new Panel { Size = new Size(Dpi(40), Dpi(40)), Location = new Point(Dpi(24), Dpi(13)), BackColor = Color.White };
             icon.Paint += (s, e) => DrawSearchIcon(e.Graphics, icon.ClientRectangle);
 
-            Label lblTitle = new Label { Text = "Search Data", AutoSize = true, Font = F(12.5f, FontStyle.Bold), ForeColor = TextColor, Location = new Point(Dpi(222), Dpi(12)) };
-            Label lblSub = new Label { Text = "Thai WordNet · Step 4", AutoSize = true, Font = F(8.5f), ForeColor = Muted, Location = new Point(Dpi(223), Dpi(36)) };
+            Label lblTitle = new Label { Text = "Search Data", AutoSize = true, Font = F(12.5f, FontStyle.Bold), ForeColor = TextColor, Location = new Point(Dpi(74), Dpi(12)) };
+            Label lblSub = new Label { Text = "Thai WordNet · Step 4", AutoSize = true, Font = F(8.5f), ForeColor = Muted, Location = new Point(Dpi(75), Dpi(36)) };
 
             lblDataStatus = new Label
             {
@@ -250,7 +245,7 @@ namespace WordNetProgram
                 Visible = false,
                 Anchor = AnchorStyles.Top | AnchorStyles.Right
             };
-            header.Controls.AddRange(new Control[] { btBack, icon, lblTitle, lblSub, lblDataStatus, lblDataWarning });
+            header.Controls.AddRange(new Control[] { icon, lblTitle, lblSub, lblDataStatus, lblDataWarning });
 
             // Status on the right: one line, or two when there is a warning
             void PlaceStatus()
