@@ -63,6 +63,8 @@ namespace WordNetProgram.Test_Manual_Analyzer
         // Proof / Sentence Analyzer State
         private string currentStartX = string.Empty;
         private string currentGoalY = string.Empty;
+        private string chosenGoalY = string.Empty;      // Y with the meaning(s) the user chose (synset offsets); empty = Y as typed
+        private string GoalForBackend => string.IsNullOrEmpty(chosenGoalY) ? currentGoalY : chosenGoalY;
         private string autoCorrectedHint = string.Empty;
         private HashSet<string> goalOffsets = new HashSet<string>();
         private int proofSteps = 0;
@@ -1809,6 +1811,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
             currentStartX = startX;
             currentGoalY = goalY;
+            chosenGoalY = string.Empty;
             goalOffsets.Clear();
             proofSteps = 0;
             isProved = false;
@@ -1846,6 +1849,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             tbNodeY.Text = string.Empty;
             currentStartX = string.Empty;
             currentGoalY = string.Empty;
+            chosenGoalY = string.Empty;
             autoCorrectedHint = string.Empty;
             currentMatchedPattern = null;
             lastSegmentation = null;
@@ -3097,14 +3101,14 @@ namespace WordNetProgram.Test_Manual_Analyzer
 
         private string BuildAutoFilterConfigBase64(int expandLevel)
         {
-            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(currentGoalY)}\"";
+            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(GoalForBackend)}\"";
             string json = $"{{\"mode\":\"auto\",\"expand\":{expandLevel}{goalJson}}}";
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
         }
 
         private string BuildExpandFilterConfigBase64(int expandLevel)
         {
-            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(currentGoalY)}\"";
+            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $",\"goal_query\":\"{EscapeJson(GoalForBackend)}\"";
             string json = $"{{\"mode\":\"expand\",\"expand\":{expandLevel}{goalJson}}}";
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
         }
@@ -3153,7 +3157,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             var descEntries = newFilterDropdownSections.Where(s => !s.IsAncestor).Select(FormatDescendantJson);
 
             string focusedJson = string.IsNullOrEmpty(currentFocusedOffset) ? "" : $"\"focused_offset\":\"{currentFocusedOffset}\",";
-            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $"\"goal_query\":\"{EscapeJson(currentGoalY)}\",";
+            string goalJson = string.IsNullOrEmpty(currentGoalY) ? "" : $"\"goal_query\":\"{EscapeJson(GoalForBackend)}\",";
 
             string json = $"{{{focusedJson}{goalJson}\"ancestor_layers\":{ancestorLayers},\"descendant_layers\":{descendantLayers},\"ancestors\":{{{string.Join(",", ancEntries)}}},\"descendants\":{{{string.Join(",", descEntries)}}}}}";
             return Convert.ToBase64String(Encoding.UTF8.GetBytes(json));
@@ -3215,6 +3219,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 {
                     List<string> options = new List<string>();
                     string polysemyTerm = null;
+                    bool askingY = false;      // which word is being asked about: X or Y
                     string[] lines = output.Split(new[] { "\r\n", "\r", "\n" }, StringSplitOptions.RemoveEmptyEntries);
                     bool capture = false;
 
@@ -3228,9 +3233,17 @@ namespace WordNetProgram.Test_Manual_Analyzer
                                 string resolved = line.Substring("RESOLVED_X|".Length).Trim();
                                 ApplyResolvedWordCorrections(resolved, string.Empty);
                             }
+                            else if (line.StartsWith("RESOLVED_Y|"))
+                            {
+                                ApplyResolvedWordCorrections(string.Empty, line.Substring("RESOLVED_Y|".Length).Trim());
+                            }
+                            else if (line.StartsWith("POLYSEMY_ROLE|"))
+                            {
+                                askingY = line == "POLYSEMY_ROLE|Y";
+                            }
                             else if (line.StartsWith("POLYSEMY_TERM|"))
                             {
-                                // Set only when X is a list (e.g. "สุนัขและlancelet"): names
+                                // Set only when X or Y is a list (e.g. "สุนัขและlancelet"): names
                                 // just the ambiguous word, so the rest of the list is left alone.
                                 polysemyTerm = line.Substring("POLYSEMY_TERM|".Length).Trim();
                             }
@@ -3242,12 +3255,39 @@ namespace WordNetProgram.Test_Manual_Analyzer
                         if (line == "POLYSEMY_START") capture = true;
                     }
 
-                    string dialogTitle = polysemyTerm ?? currentStartX;
-                    string chosenOffset = ShowPolysemyDialog(options, dialogTitle);
+                    string dialogTitle = polysemyTerm ?? (askingY ? currentGoalY : currentStartX);
+                    string chosenOffset = ShowPolysemyDialog(options, dialogTitle, askingY ? "Effect (Y)" : "Cause (X)");
                     if (!string.IsNullOrEmpty(chosenOffset))
                     {
                         string nextQuery;
-                        if (polysemyTerm != null)
+                        if (askingY)
+                        {
+                            // Only the text sent to Python changes; currentGoalY keeps the word for the answer
+                            string baseGoal = GoalForBackend, nextGoal = chosenOffset;
+                            if (polysemyTerm != null)
+                            {
+                                int idx = baseGoal.IndexOf(polysemyTerm, StringComparison.OrdinalIgnoreCase);
+                                nextGoal = idx >= 0
+                                    ? baseGoal.Substring(0, idx) + chosenOffset + baseGoal.Substring(idx + polysemyTerm.Length)
+                                    : baseGoal.Replace(polysemyTerm.Replace(" ", "_"), chosenOffset);
+                            }
+
+                            // Never re-ask with an unchanged goal: that would repeat the same prompt forever
+                            if (string.Equals(nextGoal, baseGoal, StringComparison.Ordinal))
+                            {
+                                SetProofBanner(
+                                    Color.FromArgb(255, 248, 225),
+                                    Color.FromArgb(130, 85, 0),
+                                    $"Could not apply the meaning chosen for '{dialogTitle}'. Try typing its offset ({chosenOffset}) in Effect (Y) instead.",
+                                    "Stopped to avoid asking again");
+                                return;
+                            }
+
+                            chosenGoalY = nextGoal;
+                            tbNodeY.Text = nextGoal;
+                            nextQuery = query;
+                        }
+                        else if (polysemyTerm != null)
                         {
                             // Substitute only the ambiguous word in place, keeping the
                             // rest of the X list (and its connectors) exactly as typed.
@@ -5206,7 +5246,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
             }
         }
 
-        private string ShowPolysemyDialog(List<string> options, string originalQuery)
+        private string ShowPolysemyDialog(List<string> options, string originalQuery, string role)
         {
             // Keep each option's original text so the returned offset is always the chosen one
             var meanings = options
@@ -5242,7 +5282,7 @@ namespace WordNetProgram.Test_Manual_Analyzer
                 };
                 Label lblSub = new Label
                 {
-                    Text = $"'{originalQuery}' belongs to {meanings.Count} synsets. Pick one to use as Cause (X). Double-click a card to choose it.",
+                    Text = $"'{originalQuery}' belongs to {meanings.Count} synsets. Pick one to use as {role}. Double-click a card to choose it.",
                     Dock = DockStyle.Top,
                     UseMnemonic = false,
                     Font = Ui.Th(9.5f),

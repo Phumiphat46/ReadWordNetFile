@@ -1131,6 +1131,23 @@ def split_query(data_dict, text):
     return split_terms(text, get_vocab(data_dict)) if text else ([], "and")
 
 
+def ask_meaning(data_dict, offsets, role, resolved="", term=""):
+    """Prints the meanings of one ambiguous word for the form to show, then stops.
+    role: "X" or "Y". term: set only when X or Y is a list, the one word being asked about."""
+    print("POLYSEMY_START")
+    print(f"POLYSEMY_ROLE|{role}")
+    if term:
+        print(f"POLYSEMY_TERM|{term}")
+    else:
+        print(f"RESOLVED_{role}|{resolved}")
+    for off in offsets:
+        e = data_dict[off]
+        gloss = e.get("Gloss", "No gloss available").replace("\n", " ").replace("|", "/")
+        print(f"{off}|{', '.join(e.get('Words', []))}|{', '.join(e.get('ThaiWords', []))}|{gloss}")
+    print("POLYSEMY_END")
+    sys.exit(0)
+
+
 def prepare_list(data_dict, query, goal_query):
     """None for a single X and Y. Otherwise all paths and results for the X/Y lists."""
     xs, x_op = split_query(data_dict, query)
@@ -1144,24 +1161,21 @@ def prepare_list(data_dict, query, goal_query):
     x_senses = {x: senses(x) for x in xs}
     y_senses = {y: senses(y) for y in ys}
 
-    # Ask which meaning is wanted, one ambiguous X word at a time.
+    # Ask which meaning is wanted, one ambiguous word at a time: first the X words, then the Y words.
     # Only the ambiguous word itself is shown/asked about; the rest of the
     # list (e.g. "lancelet" in "สุนัขและlancelet") is left untouched.
     for x in xs:
         if len(x_senses[x]) > 1:
-            print("POLYSEMY_START")
-            print(f"POLYSEMY_TERM|{x}")
-            for off in x_senses[x]:
-                e = data_dict[off]
-                gloss = e.get("Gloss", "").replace("\n", " ").replace("|", "/")
-                print(f"{off}|{', '.join(e.get('Words', []))}|{', '.join(e.get('ThaiWords', []))}|{gloss}")
-            print("POLYSEMY_END")
-            sys.exit(0)
+            ask_meaning(data_dict, x_senses[x], "X", term=x)
 
     roots = [x_senses[x][0] for x in xs if x_senses[x]]
     if not roots:
         print(f"NOT_FOUND_X|{query}")
         sys.exit(0)
+
+    for y in ys:
+        if len(y_senses[y]) > 1:
+            ask_meaning(data_dict, y_senses[y], "Y", term=y)
 
     info = {"roots": roots, "goals": list(dict.fromkeys(o for y in ys for o in y_senses[y])),
             "path_edges": set(), "false_edges": set(), "path_nodes": [], "proven": [],
@@ -1372,16 +1386,7 @@ def main():
         if len(exact_match) == 1:
             target_synset = exact_match[0]
         else:
-            print("POLYSEMY_START")
-            print(f"RESOLVED_X|{resolved_start_word}")
-            for s in target_synsets:
-                offset = s["Offset"]
-                words = ", ".join(s.get("Words", []))
-                thai_words = ", ".join(s.get("ThaiWords", []))
-                gloss = s.get("Gloss", "No gloss available").replace("\n", " ")
-                print(f"{offset}|{words}|{thai_words}|{gloss}")
-            print("POLYSEMY_END")
-            sys.exit(0)
+            ask_meaning(data_dict, [s["Offset"] for s in target_synsets], "X", resolved=resolved_start_word)
     else:
         target_synset = target_synsets[0]
 
@@ -1406,6 +1411,9 @@ def main():
         if goal_query:
             goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
+            # Y has more than one meaning: ask which one, the same way as for X
+            if not lst and len(goal_offsets) > 1:
+                ask_meaning(data_dict, goal_offsets, "Y", resolved=resolved_goal_word)
 
         if lst:
             goal_offsets, resolved_goal_word = lst["goals"], ""

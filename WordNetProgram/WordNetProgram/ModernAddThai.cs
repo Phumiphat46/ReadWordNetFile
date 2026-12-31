@@ -188,6 +188,7 @@ namespace WordNetProgram
         private Panel filterRow;
         private readonly Dictionary<string, ChipToggle> filterChips = new Dictionary<string, ChipToggle>();
         private TextBox tbFind;
+        private Panel findBox;                                          // rounded frame around tbFind
         private System.Windows.Forms.Timer findTimer;
         private DataGridView grid;
         private Label lblGridEmpty, lblGridFooter;
@@ -459,22 +460,36 @@ namespace WordNetProgram
 
             // Filter row (Result tab only)
             filterRow = new Panel { Dock = DockStyle.Top, Height = Dpi(52), BackColor = Color.White };
-            FlowLayoutPanel chips = new FlowLayoutPanel { Location = new Point(Dpi(14), Dpi(10)), AutoSize = true, WrapContents = false, BackColor = Color.White };
             foreach (var c in new[] { ("all", "All"), ("thai", "With Thai"), ("none", "No Thai"), ("OMW", "From OMW"), ("Dhanon", "From Dhanon"), ("Gemini", "From Gemini") })
             {
                 ChipToggle chip = new ChipToggle(this) { Text = c.Item2, Checked = c.Item1 == "all" };
                 string key = c.Item1;
                 chip.Click += (s, e) => SetResultFilter(key);
                 filterChips[key] = chip;
-                chips.Controls.Add(chip);
+                filterRow.Controls.Add(chip);
+                chip.SizeChanged += (s, e) => PlaceFilterRow();      // the counts change the width
             }
-            tbFind = new TextBox { BorderStyle = BorderStyle.FixedSingle, Font = Th(10f), PlaceholderText = "Find (offset, English or Thai)", Width = Dpi(220), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            tbFind = new TextBox { BorderStyle = BorderStyle.None, BackColor = Color.White, ForeColor = TextColor, Font = Th(10f), PlaceholderText = "Find (offset, English or Thai)" };
+
+            // A TextBox cannot be rounded, so it has no border and sits in a panel that draws a rounded one
+            findBox = new Panel { Size = new Size(Dpi(220), Dpi(32)), BackColor = Color.White, Cursor = Cursors.IBeam };
+            RepaintOnResize(findBox);
+            findBox.Paint += (s, e) =>
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (GraphicsPath p = Rounded(new Rectangle(1, 1, findBox.Width - 3, findBox.Height - 3), Dpi(10)))
+                using (Pen pen = new Pen(tbFind.Focused ? Accent : Color.FromArgb(201, 207, 216), tbFind.Focused ? 2f : 1f))
+                    e.Graphics.DrawPath(pen, p);
+            };
+            findBox.Click += (s, e) => tbFind.Focus();
+            tbFind.GotFocus += (s, e) => findBox.Invalidate();
+            tbFind.LostFocus += (s, e) => findBox.Invalidate();
+            findBox.Controls.Add(tbFind);
             findTimer = new System.Windows.Forms.Timer { Interval = 300 };
             findTimer.Tick += (s, e) => { findTimer.Stop(); ShowResultRows(); };
             tbFind.TextChanged += (s, e) => { findTimer.Stop(); findTimer.Start(); };
-            filterRow.Controls.Add(chips);
-            filterRow.Controls.Add(tbFind);
-            filterRow.Resize += (s, e) => tbFind.Location = new Point(filterRow.Width - tbFind.Width - Dpi(16), (filterRow.Height - tbFind.Height) / 2);
+            filterRow.Controls.Add(findBox);
+            filterRow.Resize += (s, e) => PlaceFilterRow();
 
             // Footer
             lblGridFooter = new Label { Dock = DockStyle.Bottom, Height = Dpi(34), Padding = new Padding(Dpi(16), 0, 0, 0), TextAlign = ContentAlignment.MiddleLeft, Font = F(8.5f), ForeColor = Muted, BackColor = Color.White, Text = "" };
@@ -900,6 +915,7 @@ namespace WordNetProgram
             filterChips["Dhanon"].Count = summary.Dhanon;
             filterChips["Gemini"].Count = summary.Gemini;
             filterChips["Dhanon"].Visible = currentPos.DhanonSuffix != null;
+            PlaceFilterRow();
         }
 
         private void SetBanner(string kind, string title, string sub, bool revealVisible, bool step2 = false)
@@ -1212,6 +1228,33 @@ namespace WordNetProgram
                 LinkBehavior = LinkBehavior.HoverUnderline,
                 BackColor = Color.Transparent
             };
+        }
+
+        // Chips from the left, Find box in the space that is left (it shrinks with the window).
+        // When there is too little space, the chips and the Find box continue on the next line, so nothing overlaps.
+        private void PlaceFilterRow()
+        {
+            if (findBox == null || findBox.Parent == null) return;
+            int left = Dpi(14), right = filterRow.ClientSize.Width - Dpi(16);
+            int chipH = Dpi(32), lineH = chipH + Dpi(6), x = left, y = Dpi(10);
+
+            foreach (var kv in filterChips)
+            {
+                if (kv.Key == "Dhanon" && currentPos?.DhanonSuffix == null) continue;      // hidden: Dhanon has nouns only
+                ChipToggle chip = kv.Value;
+                if (x > left && x + chip.Width > right) { x = left; y += lineH; }
+                chip.Location = new Point(x, y);
+                x += chip.Width + Dpi(6);
+            }
+
+            int room = right - x - Dpi(6);
+            if (room < Dpi(110)) { y += lineH; room = right - left; }
+            int boxW = Math.Max(Dpi(60), Math.Min(Dpi(220), room));
+            findBox.SetBounds(right - boxW, y, boxW, chipH);
+            tbFind.SetBounds(Dpi(10), (chipH - tbFind.Height) / 2, boxW - Dpi(20), tbFind.Height);
+
+            int height = y + chipH + Dpi(10);
+            if (filterRow.Height != height) filterRow.Height = height;
         }
 
         private Button MakeButton(string text, bool primary)

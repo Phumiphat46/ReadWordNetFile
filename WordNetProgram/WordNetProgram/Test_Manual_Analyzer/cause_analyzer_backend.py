@@ -83,41 +83,6 @@ def ensure_caused_by(data):
                 effect["CausedBy"].append({"Target": off, "POS": entry.get("SynsetType", "v"), "SourceTarget": "0000"})
 
 
-def short_name(data_dict, offset):
-    e = data_dict.get(offset, {})
-    th = e.get("ThaiWords", [])
-    en = e.get("Words", [offset])
-    return f"{th[0]} ({en[0]})" if th else en[0]
-
-
-def cause_link_summary(data_dict, entry):
-    bits = []
-    if entry.get("Causes"):
-        bits.append("causes " + ", ".join(short_name(data_dict, p["Target"]) for p in entry["Causes"]))
-    if entry.get("CausedBy"):
-        bits.append("caused by " + ", ".join(short_name(data_dict, p["Target"]) for p in entry["CausedBy"]))
-    return ("[Cause link: " + "; ".join(bits) + "]") if bits else "[No cause link]"
-
-
-def senses_linked_to(data_dict, x_offsets, y_offsets):
-    """Senses of X that have a direct cause link with any sense of Y (either direction, or a shared effect)."""
-    ys = set(y_offsets)
-    linked = []
-    for xo in x_offsets:
-        e = data_dict.get(xo, {})
-        x_effects = {p["Target"] for p in e.get("Causes", [])}
-        x_causers = {p["Target"] for p in e.get("CausedBy", [])}
-        shared = any(x_effects & {p["Target"] for p in data_dict.get(yo, {}).get("Causes", [])} for yo in ys)
-        if (x_effects & ys) or (x_causers & ys) or shared:
-            linked.append(xo)
-    return linked
-
-
-def order_senses(data_dict, entries):
-    """Senses with a cause link first (stable: WordNet order kept inside each group)."""
-    return sorted(entries, key=lambda e: 0 if (e.get("Causes") or e.get("CausedBy")) else 1)
-
-
 # Word -> offsets lookup tables, built once per loaded JSON.
 # Replaces a full scan of every synset (and a very slow difflib scan for typos) on every query.
 def get_word_index(data_dict):
@@ -1230,6 +1195,23 @@ def split_query(data_dict, text):
     return split_terms(text, get_vocab(data_dict)) if text else ([], "and")
 
 
+def ask_meaning(data_dict, offsets, role, resolved="", term=""):
+    """Prints the meanings of one ambiguous word for the form to show, then stops.
+    role: "X" or "Y". term: set only when X or Y is a list, the one word being asked about."""
+    print("POLYSEMY_START")
+    print(f"POLYSEMY_ROLE|{role}")
+    if term:
+        print(f"POLYSEMY_TERM|{term}")
+    else:
+        print(f"RESOLVED_{role}|{resolved}")
+    for off in offsets:
+        e = data_dict[off]
+        gloss = e.get("Gloss", "No gloss available").replace("\n", " ").replace("|", "/")
+        print(f"{off}|{', '.join(e.get('Words', []))}|{', '.join(e.get('ThaiWords', []))}|{gloss}")
+    print("POLYSEMY_END")
+    sys.exit(0)
+
+
 def prepare_list(data_dict, query, goal_query):
     """None for a single X and Y. Otherwise all paths and results for the X/Y lists."""
     xs, x_op = split_query(data_dict, query)
@@ -1242,33 +1224,22 @@ def prepare_list(data_dict, query, goal_query):
 
     x_senses = {x: senses(x) for x in xs}
     y_senses = {y: senses(y) for y in ys}
-    all_y = [o for y in ys for o in y_senses[y]]
-    for x in xs:
-        linked = senses_linked_to(data_dict, x_senses[x], all_y)
-        if len(linked) == 1:
-            x_senses[x] = linked          # only one meaning of X is cause-linked to Y: use it
-        else:
-            x_senses[x] = [e["Offset"] for e in order_senses(data_dict, [data_dict[o] for o in x_senses[x]])]
 
-    # Ask which meaning is wanted, one ambiguous X word at a time.
+    # Ask which meaning is wanted, one ambiguous word at a time: first the X words, then the Y words.
     # Only the ambiguous word itself is shown/asked about; the rest of the
     # list (e.g. "lancelet" in "สุนัขและlancelet") is left untouched.
     for x in xs:
         if len(x_senses[x]) > 1:
-            print("POLYSEMY_START")
-            print(f"POLYSEMY_TERM|{x}")
-            for off in x_senses[x]:
-                e = data_dict[off]
-                gloss = e.get("Gloss", "").replace("\n", " ").replace("|", "/")
-                gloss = f"{cause_link_summary(data_dict, e)}  {gloss}"
-                print(f"{off}|{', '.join(e.get('Words', []))}|{', '.join(e.get('ThaiWords', []))}|{gloss}")
-            print("POLYSEMY_END")
-            sys.exit(0)
+            ask_meaning(data_dict, x_senses[x], "X", term=x)
 
     roots = [x_senses[x][0] for x in xs if x_senses[x]]
     if not roots:
         print(f"NOT_FOUND_X|{query}")
         sys.exit(0)
+
+    for y in ys:
+        if len(y_senses[y]) > 1:
+            ask_meaning(data_dict, y_senses[y], "Y", term=y)
 
     info = {"roots": roots, "goals": list(dict.fromkeys(o for y in ys for o in y_senses[y])),
             "path_edges": set(), "false_edges": set(), "path_nodes": [], "proven": [],
@@ -1474,32 +1445,13 @@ def main():
         sys.exit(0)
 
     # === POLYSEMY CHECK ===
-    # Verbs have many meanings (kill has 15). If exactly one meaning of X has a cause link
-    # with Y, use it without asking; otherwise ask, with the cause-linked meanings first.
-    if len(target_synsets) > 1 and goal_query and not lst:
-        y_try = [m["Offset"] for m in find_target_synsets_with_fuzzy(data_dict, goal_query)[0]]
-        linked = senses_linked_to(data_dict, [s["Offset"] for s in target_synsets], y_try)
-        if len(linked) == 1:
-            target_synsets = [data_dict[linked[0]]]
-        elif not y_try:
-            target_synsets = order_senses(data_dict, target_synsets)[:1]   # Y not found: no need to ask
-    target_synsets = order_senses(data_dict, target_synsets) if target_synsets else target_synsets
+    # X has more than one meaning: always ask which one (same as Is-A Noun).
     if len(target_synsets) > 1:
         exact_match = [s for s in target_synsets if s["Offset"] == query]
         if len(exact_match) == 1:
             target_synset = exact_match[0]
         else:
-            print("POLYSEMY_START")
-            print(f"RESOLVED_X|{resolved_start_word}")
-            for s in target_synsets:
-                offset = s["Offset"]
-                words = ", ".join(s.get("Words", []))
-                thai_words = ", ".join(s.get("ThaiWords", []))
-                gloss = s.get("Gloss", "No gloss available").replace("\n", " ").replace("|", "/")
-                gloss = f"{cause_link_summary(data_dict, s)}  {gloss}"
-                print(f"{offset}|{words}|{thai_words}|{gloss}")
-            print("POLYSEMY_END")
-            sys.exit(0)
+            ask_meaning(data_dict, [s["Offset"] for s in target_synsets], "X", resolved=resolved_start_word)
     else:
         target_synset = target_synsets[0]
 
@@ -1524,6 +1476,9 @@ def main():
         if goal_query:
             goal_matches, resolved_goal_word = find_target_synsets_with_fuzzy(data_dict, goal_query)
             goal_offsets = [m["Offset"] for m in goal_matches]
+            # Y has more than one meaning: ask which one, the same way as for X
+            if not lst and len(goal_offsets) > 1:
+                ask_meaning(data_dict, goal_offsets, "Y", resolved=resolved_goal_word)
 
         if lst:
             goal_offsets, resolved_goal_word = lst["goals"], ""
