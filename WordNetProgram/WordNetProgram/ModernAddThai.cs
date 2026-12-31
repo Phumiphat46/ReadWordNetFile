@@ -934,7 +934,8 @@ namespace WordNetProgram
 
         private void OpenStep2()
         {
-            using (Form f = new Convert_Data_To_JSON_Modern()) ;
+            using (Form f = new Convert_Data_To_JSON_Modern())
+                f.ShowDialog(this);
         }
 
         // ==========================================

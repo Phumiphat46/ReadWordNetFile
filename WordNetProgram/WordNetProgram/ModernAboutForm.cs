@@ -43,8 +43,8 @@ namespace WordNetProgram
         private readonly List<Font> fonts = new List<Font>();      // disposed with the form
 
         private readonly Panel content, footer;
-        private readonly Button btnLanguage, btnSite, btnCredits, btnClose;
-        private bool thai = false;
+        private readonly Button btnSite, btnCredits, btnClose;
+        private readonly bool thai = false;      // true shows the Thai page
 
         private int Dpi(int px) { return (int)Math.Round(px * this.DeviceDpi / 96.0); }
 
@@ -70,7 +70,6 @@ namespace WordNetProgram
             footer = new Panel { Dock = DockStyle.Bottom, Height = Dpi(66), BackColor = surface };
             footer.Paint += (s, e) => { using (Pen p = new Pen(border)) e.Graphics.DrawLine(p, 0, 0, footer.Width, 0); };
 
-            btnLanguage = MakeButton();
             btnSite = MakeButton();
             btnCredits = MakeButton();
             btnClose = MakeButton();
@@ -79,12 +78,11 @@ namespace WordNetProgram
             btnClose.FlatAppearance.BorderColor = btnClose.BackColor;
             btnClose.DialogResult = DialogResult.OK;
 
-            btnLanguage.Click += (s, e) => { thai = !thai; ShowPage(); };
             btnSite.Click += (s, e) => OpenSite();
             btnCredits.Click += (s, e) => { using (CreditsForm f = new CreditsForm(dark)) f.ShowDialog(this); };
 
-            btnLanguage.TabIndex = 0; btnSite.TabIndex = 1; btnCredits.TabIndex = 2; btnClose.TabIndex = 3;
-            footer.Controls.AddRange(new Control[] { btnLanguage, btnSite, btnCredits, btnClose });
+            btnSite.TabIndex = 0; btnCredits.TabIndex = 1; btnClose.TabIndex = 2;
+            footer.Controls.AddRange(new Control[] { btnSite, btnCredits, btnClose });
 
             // ---------- Content ----------
             content = new Panel { Dock = DockStyle.Fill, BackColor = surface, AutoScroll = true };
@@ -115,15 +113,15 @@ namespace WordNetProgram
                 y = AddText(TitleTh, 12f, FontStyle.Regular, text, y, 2);
                 y = AddText("Version " + AppVersion + " (" + Year + ")", 10f, FontStyle.Bold, accent, y, 6);
 
-                y = AddText("This program shows how Thai words are related to each other. It adds Thai words to Princeton " +
-                            "WordNet and draws the relations between synsets (groups of words with the same meaning) " +
-                            "as a hierarchy graph.", 10f, FontStyle.Regular, text, y, 14);
+                y = AddText("This program lets you:", 10f, FontStyle.Bold, text, y, 14);
+                y = AddItem("1.", "Add Thai words to WordNet data.", y);
+                y = AddItem("2.", "See how Thai words are related to each other, shown as a hierarchy graph.", y);
+                y = AddItem("3.", "Enter a Thai sentence and check if it is true according to WordNet. " +
+                                  "The answer is shown as a graph.", y);
 
-                y = AddText("With this program, you can:", 10f, FontStyle.Bold, text, y, 14);
-                y = AddBullet("Search by Thai word, English word or synset offset", y);
-                y = AddBullet("View Is-A, Part-Of and Cause relations as graphs", y);
-                y = AddBullet("Ask a yes/no question in Thai, such as “แมวเป็นสัตว์เลี้ยงลูกด้วยนมไหม?”, " +
-                              "and see the proof in the graph", y);
+                y = AddText("Relationships:", 10f, FontStyle.Bold, text, y, 14);
+                y = AddBullet("Noun: Is-A (Hypernym-Hyponym), Part-Of (Part Holonym-Part Meronym)", y);
+                y = AddBullet("Verb: Is-A (Hypernym-Hyponym), Cause", y);
 
                 y = AddRow("Project", "Undergraduate project", y, 16);
                 y = AddRow("Developer", AuthorName, y, 4);
@@ -158,7 +156,6 @@ namespace WordNetProgram
                             "เป็นไปตามสัญญาอนุญาตของเจ้าของ ดูรายละเอียดที่หน้าเครดิต", 9.5f, FontStyle.Regular, muted, y, 16);
             }
 
-            btnLanguage.Text = thai ? "English" : "ภาษาไทย";
             btnSite.Text = "CDTI";
             btnCredits.Text = thai ? "เครดิต" : "Credits";
             btnClose.Text = thai ? "ปิด" : "Close";
@@ -184,7 +181,6 @@ namespace WordNetProgram
         private void LayoutFooter(int pad)
         {
             int top = (footer.Height - btnClose.Height) / 2;
-            btnLanguage.Location = new Point(pad, top);
             int x = this.ClientSize.Width - pad;
             foreach (Button b in new[] { btnClose, btnCredits, btnSite })
             {
@@ -206,11 +202,14 @@ namespace WordNetProgram
             return AddLabel(s, MakeFont(s, size, style), color, Dpi(28), y + Dpi(gap), PageWidth).Bottom;
         }
 
-        private int AddBullet(string s, int y)
+        private int AddBullet(string s, int y) { return AddItem("•", s, y); }
+
+        // One line of a list: marker is "•" or a number such as "1."
+        private int AddItem(string marker, string s, int y)
         {
-            int top = y + Dpi(4), indent = Dpi(18);
+            int top = y + Dpi(4), indent = Dpi(marker.Length > 1 ? 26 : 18);      // "1." needs more room than "•"
             Font font = MakeFont(s, 10f, FontStyle.Regular);
-            AddLabel("•", font, accent, Dpi(28), top, indent);
+            AddLabel(marker, font, accent, Dpi(28), top, indent).AutoSize = true;   // one line: a wrapped marker would cover the next one
             return AddLabel(s, font, text, Dpi(28) + indent, top, PageWidth - indent).Bottom;
         }
 

@@ -21,6 +21,7 @@ namespace WordNetProgram
     //      The ones that need converting are ticked when the window opens.
     //   2. "Convert to JSON" writes Merged_Thai_<Pos>.json and Index_Merged_Thai_<Pos>.tsv
     //      in Data\merged_data\merged_JSON (the work is in MergedToJsonConverter.cs).
+    //      Afterwards "Go to Step 3" opens Graph_Watcher_Menu.
     //   3. The table shows what is in the JSON; choose a row to see that synset's JSON beside it.
     // Everything is built in code, so there is no Designer file.
     // ==========================================
@@ -56,6 +57,7 @@ namespace WordNetProgram
 
         private readonly Part[] parts;
         private bool busy = false;
+        private bool showNext = false;     // true after a conversion: "Go to Step 3" is on the screen
         private int loadRun = 0;           // goes up when another table is asked for, so late results are ignored
 
         // ------------------------------------------
@@ -103,7 +105,7 @@ namespace WordNetProgram
         private Label lblTitle, lblFooter, lblJson;
         private RoundCard cardParts, cardTable;
         private StatusLine status;
-        private PillButton btConvert, btReveal;
+        private PillButton btConvert, btNext, btReveal;
         private TabPills tabs;
         private RoundBox boxSearch, boxJson;
         private TextBox tbSearch;
@@ -193,6 +195,9 @@ namespace WordNetProgram
             btConvert = new PillButton(Dpi(16)) { Text = "Convert to JSON", Look = PillLook.Primary, Font = new Font(UiFamily, 12.5f, FontStyle.Bold) };
             btConvert.Click += async (s, e) => await ConvertAsync();
             cardParts.Controls.Add(status);
+            btNext = new PillButton(Dpi(16)) { Text = "Go to Step 3  →", Look = PillLook.Primary, Font = btConvert.Font, Visible = false };   // shown after a conversion
+            btNext.Click += (s, e) => OpenStep3();
+            cardParts.Controls.Add(btNext);
             cardParts.Controls.Add(btConvert);
 
             tabs = new TabPills(Dpi(16), Dpi(12), Dpi(4), Dpi(16));
@@ -293,7 +298,9 @@ namespace WordNetProgram
             y += cardH + Dpi(18);
             int convertW = TextRenderer.MeasureText("Convert 4 files to JSON", btConvert.Font).Width + Dpi(48);
             btConvert.SetBounds(pad + inner - convertW, y, convertW, Dpi(56));
-            status.SetBounds(pad, y + Dpi(2), btConvert.Left - Dpi(20) - pad, Dpi(52));
+            int nextW = TextRenderer.MeasureText(btNext.Text, btNext.Font).Width + Dpi(40);
+            btNext.SetBounds(btConvert.Left - Dpi(12) - nextW, y, nextW, Dpi(56));
+            status.SetBounds(pad, y + Dpi(2), (showNext ? btNext : btConvert).Left - Dpi(20) - pad, Dpi(52));
             cardParts.SetBounds(side, lblTitle.Bottom + Dpi(14), w, y + Dpi(56) + Dpi(20));
 
             // ---------- What is in the JSON ----------
@@ -345,6 +352,7 @@ namespace WordNetProgram
             btConvert.Text = busy ? "Converting…" : n < 2 ? "Convert to JSON" : "Convert " + n + " files to JSON";
             btConvert.Look = n > 0 ? PillLook.Primary : PillLook.Quiet;      // still clickable: it says what is missing
             btConvert.Enabled = !busy;
+            btNext.Look = n > 0 ? PillLook.Soft : PillLook.Primary;          // only one strong button at a time
             foreach (Part p in parts) p.Card.Enabled = !busy && p.State != JsonState.NoSource;
         }
 
@@ -371,6 +379,7 @@ namespace WordNetProgram
             if (chosen.Count == 0) { status.Show(Tone.Error, "Tick at least one file first."); return; }
 
             busy = true;
+            ShowNextStep(false);
             UseWaitCursor = true;
             RefreshButton();
             var done = new List<Part>();
@@ -416,7 +425,28 @@ namespace WordNetProgram
             }
             if (error != null) status.Show(Tone.Error, error);
             else if (skipped > 0) status.Show(Tone.Error, "Saved, but " + skipped.ToString("N0") + " lines could not be read and are not in the JSON.");
-            else status.Show(Tone.Ok, "Done. " + synsets.ToString("N0") + " synsets saved in Data\\merged_data\\merged_JSON.");
+            else status.Show(Tone.Ok, "Done. " + synsets.ToString("N0") + " synsets saved. Next: Watch Relationship Graph.");
+            ShowNextStep(error == null);
+        }
+
+        private void ShowNextStep(bool on)
+        {
+            showNext = on;
+            btNext.Visible = on;
+            PlaceControls();       // the message line is shorter while the button is there
+        }
+
+        private void OpenStep3()
+        {
+            try
+            {
+                using (Form f = new Graph_Watcher_Menu())
+                    f.ShowDialog(this);
+            }
+            catch (Exception ex)
+            {
+                status.Show(Tone.Error, "Could not open the graph menu: " + ex.Message);
+            }
         }
 
         // ==========================================

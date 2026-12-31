@@ -136,8 +136,8 @@ namespace WordNetProgram
         private void BuildContent()
         {
             Card about = AddCard();
-            about.Add(Body("This program shows the relations between Thai words as a hierarchy graph, and checks " +
-                           "Thai sentences using WordNet relations (Is-A, Part-Of and Cause)."), 0);
+            about.Add(Body("This program shows the relations between Thai words as a hierarchy graph, and verifies " +
+                           "the correctness of Thai sentences based on the knowledge contained in WordNet. (Is-A, Part-Of and Cause)."), 0);
             about.Add(new Row(Body("Project"), Strong("Undergraduate project")), 12);
             about.Add(new Row(Body("Developer"), Strong($"{AuthorName}")), 4);
             about.Add(new Row(Body("Advisor"), Strong(AdvisorName)), 4);
